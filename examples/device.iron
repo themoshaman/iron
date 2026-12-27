@@ -1,0 +1,13 @@
+use std.gpu.map as gpu
+
+kernel score(x: Int[-1024..1024]) -> Int {
+  x * x + 3
+}
+
+pub fn batch(xs: [Int]) -> [Int] needs { Compute.Gpu } {
+  gpu(score, xs)
+}
+
+verify "Kernel arithmetic" { score(4) == 19 }
+emit batch([1, 2, 3, 4])
+emit batch([-2, 0, 2])

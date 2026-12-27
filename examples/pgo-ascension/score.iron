@@ -1,0 +1,9 @@
+# Pure scalar native profile candidate. A hot input has three data-dependent
+# integer divisions while all other inputs retain the exact general fallback.
+fn score(x:Int[1..1000])->Int {
+    if x % 2 == 0 {
+        123456789 / x + 234567891 / (x + 1) + 345678912 / (x + 2)
+    } else {
+        987654321 / x + 876543219 / (x + 1) + 765432198 / (x + 2)
+    }
+}

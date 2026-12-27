@@ -1,0 +1,23 @@
+mode strict
+use Clock.now as time
+use Random.draw
+use Compute.Gpu.map as gpu
+
+kernel score(x: Int[-1024..1024]) -> Int {
+  x * x + 3
+}
+
+fn jitter() -> Int { draw(20) }
+
+pub fn sample(values: [Int]) -> [Int]
+  needs { Clock, Random, Compute.Gpu } {
+  let stamp = time()
+  let seed = jitter()
+  [stamp, seed] + gpu(score, values)
+}
+
+verify "Arithmetic stays exact" {
+  score(4) == 19
+}
+
+emit sample([1, 2, 3, 4])

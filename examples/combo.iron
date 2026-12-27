@@ -1,0 +1,12 @@
+# A toy combat model with a deliberate bug.
+# The combo should work with either grip.
+fn combo(hands: Int, stamina: Int) -> Bool {
+  hands == 2 and stamina >= 20
+}
+
+verify "Both grips work at 20 stamina"
+  for hands in [1, 2], stamina in [19, 20, 21] {
+  combo(hands, stamina) == (stamina >= 20)
+}
+
+emit "Both grips passed the model check"

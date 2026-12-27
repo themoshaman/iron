@@ -1,0 +1,25 @@
+# This pass runs in IRON. The frontend supplies declaration and call facts.
+input names: [Text]
+input calls: [Text]
+input exported: [Text]
+input inputs: [Text]
+input reads: [Text]
+input checks: Int
+input guards: Int
+input emits: Int
+input effects: Int
+
+fn unused(n: Text, references: [Text]) -> Bool {
+  not (n in references) and not starts(n, "_")
+}
+let dead = [n for n in names if unused(n, calls) and not (n in exported)]
+let ignored = [n for n in inputs if unused(n, reads)]
+let policy = if emits > 0 and guards == 0 and effects > 0 {
+  ["An effectful program emits without a guard."]
+} else { [] }
+let coverage = if checks == 0 and emits > 0 {
+  ["Add a verify block for the emitted result."]
+} else { [] }
+emit dead
+emit ignored
+emit policy + coverage

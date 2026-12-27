@@ -1,0 +1,8 @@
+{"tick":{"expectEpoch":0,"inputs":[1,2,3]}}
+{"migrate":{"expectEpoch":1,"kernel":"examples/schema-live/score-v2.iron","rename":{"total":"scoreSum"},"add":{"ready":{"type":"Bool","default":true}},"fault":{"worker":1,"phase":"finalize","kind":"reject"}}}
+{"status":true}
+{"migrate":{"expectEpoch":1,"kernel":"examples/schema-live/score-v2.iron","rename":{"total":"scoreSum"},"add":{"ready":{"type":"Bool","default":true}}}}
+{"migrate":{"expectEpoch":2,"add":{"pending":{"type":"Bool","default":true}},"fault":{"worker":1,"phase":"commit","kind":"crash"}}}
+{"status":true}
+{"recover":{"expectEpoch":2}}
+{"tick":{"expectEpoch":2,"inputs":[2,3,4]}}

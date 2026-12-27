@@ -1,0 +1,64 @@
+{
+  "state": "review required",
+  "name": "rate",
+  "policy": "Return zero for zero denominator",
+  "failure": {
+    "line": 3,
+    "column": 16,
+    "stack": [
+      "rate"
+    ],
+    "locals": {
+      "passed": 0,
+      "total": 0
+    },
+    "callers": [
+      {
+        "name": "main",
+        "line": 6,
+        "column": 6,
+        "locals": {}
+      }
+    ]
+  },
+  "cases": 1024,
+  "preserved": 992,
+  "repaired": 32,
+  "events": 0,
+  "output": [
+    0
+  ],
+  "checks": [],
+  "guarantees": [
+    {
+      "name": "rate",
+      "limits": {
+        "max_alloc": 0,
+        "no_blocking_io": true
+      },
+      "allocationBound": 0
+    },
+    {
+      "name": "rate",
+      "line": 2,
+      "method": "exhaustive finite domain",
+      "cases": 1024
+    }
+  ],
+  "native": {
+    "originalExit": 70,
+    "candidateExit": 0,
+    "output": 0,
+    "bytes": 206
+  },
+  "smt": {
+    "engine": "Z3",
+    "scope": "nonnegative integer arithmetic",
+    "proved": [
+      "preservesDefined",
+      "zeroFallback",
+      "nonnegative",
+      "divisionGuard"
+    ]
+  }
+}

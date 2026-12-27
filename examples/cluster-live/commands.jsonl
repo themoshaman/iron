@@ -1,0 +1,6 @@
+{"tick":{"expectEpoch":0,"inputs":[1,2,3]}}
+{"tick":{"expectEpoch":1,"inputs":[1,99999,3]}}
+{"migrate":{"expectEpoch":1,"kernel":"examples/schema-live/score-v2.iron","rename":{"total":"scoreSum"},"add":{"ready":{"type":"Bool","default":true}}}}
+{"status":true}
+{"rollback":{"expectEpoch":2}}
+{"tick":{"expectEpoch":3,"inputs":[2,3,4]}}

@@ -1,0 +1,9 @@
+use Python.module as py
+use Python.call
+use Python.attr
+use Python.text
+pub fn title() -> Text needs { Python } {
+  let app = call(py("fastapi"), "FastAPI", [])
+  text(attr(app, "title"))
+}
+emit title()

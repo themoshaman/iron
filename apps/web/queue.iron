@@ -1,0 +1,35 @@
+# This file runs unchanged on the host and in the browser.
+mode strict
+input tasks: [Text] = ["Compile IRON", "Verify contracts", "Review release"]
+input completed: Int[0..100] = 0
+input title: Text = "Foundry Queue"
+input action: Text = "render"
+input payload: Text = ""
+
+# Exact same arithmetic kernel is also built to real WebAssembly.
+kernel score(x: Int[0..100]) -> Int { x * x + 3 }
+# Independent reference over checked safe integers. The projection runtime
+# validates the next state range and compares the native WASM result.
+fn scoreReference(x: Int) -> Int { x * x + 3 }
+
+verify "Queue state is valid" {
+  completed <= len(tasks) and len(tasks) <= 100
+}
+let nextTasks = if action == "add" and payload != "" and len(tasks) < 100 {
+  tasks + [payload]
+} else { tasks }
+let nextCompleted = if action == "complete" {
+  min(len(nextTasks), completed + 1)
+} else {
+  if action == "reset" { 0 } else { completed }
+}
+let nextTitle = if action == "rename" and payload != "" { payload } else { title }
+
+# First emit the state in declaration order, then views in manifest order.
+emit nextTasks
+emit nextCompleted
+emit nextTitle
+emit nextTitle
+emit str(nextCompleted) + "/" + str(len(nextTasks))
+emit [if i < nextCompleted { "✓ " + at(nextTasks,i) } else { "○ " + at(nextTasks,i) } for i in range(0,len(nextTasks))]
+emit scoreReference(nextCompleted)

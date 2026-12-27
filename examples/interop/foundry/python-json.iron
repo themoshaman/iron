@@ -1,0 +1,17 @@
+use Python.module as pymod
+use Python.invoke as invoke
+use Python.json as asjson
+use Python.values as values
+use Python.integer as pyint
+pub fn color() -> [Int] needs { Python } {
+  values(invoke(pymod("PIL.ImageColor"), "getrgb", "{\"args\":[\"#123456\"],\"kwargs\":{}}"))
+}
+pub fn choose() -> Int needs { Python } {
+  pyint(invoke(pymod("scipy.special"), "comb", "{\"args\":[52,5],\"kwargs\":{\"exact\":true}}"))
+}
+pub fn data() -> Text needs { Python } {
+  asjson(invoke(pymod("json"), "loads", "{\"args\":[\"{\\\"a\\\":[1,true,null,2.5]}\"],\"kwargs\":{}}"))
+}
+emit color()
+emit choose()
+emit data()

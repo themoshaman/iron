@@ -1,0 +1,613 @@
+{
+  "sourceSha256": "e2f68df69d1126551f62fce90bb4e495d21a86ee3b1670788ba635d51e2bd937",
+  "baselineSha256": "974bdb83c9f5ba4c6dd40f272a615ba6562f3a3a084c249f59719b074534a774",
+  "baselineFailures": 0,
+  "planned": 17,
+  "results": [
+    {
+      "id": "cmp-eq-as-ne",
+      "status": "killed",
+      "fixedPoint": true,
+      "artifactSha256": "7f16411ec35ec331962acc988daa48ad462ebe2eeaf32e649a02ed8cc249bd44",
+      "failureCount": 11,
+      "witnesses": [
+        {
+          "id": "cmp-==",
+          "source": "fn f(x:Int,y:Int)->Bool{x == y}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "-1n",
+            "0n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": true
+          },
+          "want": {
+            "ok": true,
+            "value": false
+          }
+        },
+        {
+          "id": "cmp-==",
+          "source": "fn f(x:Int,y:Int)->Bool{x == y}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "0n",
+            "0n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": false
+          },
+          "want": {
+            "ok": true,
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmp-ne-as-eq",
+      "status": "killed",
+      "fixedPoint": true,
+      "artifactSha256": "af5efc0efb4b9dfbf3caa39377e02fa34cad91c7dd9f514d8aaa6de9d499ef68",
+      "failureCount": 9,
+      "witnesses": [
+        {
+          "id": "cmp-!=",
+          "source": "fn f(x:Int,y:Int)->Bool{x != y}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "-1n",
+            "0n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": false
+          },
+          "want": {
+            "ok": true,
+            "value": true
+          }
+        },
+        {
+          "id": "cmp-!=",
+          "source": "fn f(x:Int,y:Int)->Bool{x != y}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "0n",
+            "0n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": true
+          },
+          "want": {
+            "ok": true,
+            "value": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmp-lt-as-le",
+      "status": "killed",
+      "fixedPoint": true,
+      "artifactSha256": "c0cbf0de652920ef3251f001bcb17f1bd54fa9c6682b11a77b16b56ebeef78f5",
+      "failureCount": 3,
+      "witnesses": [
+        {
+          "id": "cmp-<",
+          "source": "fn f(x:Int,y:Int)->Bool{x < y}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "0n",
+            "0n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": true
+          },
+          "want": {
+            "ok": true,
+            "value": false
+          }
+        },
+        {
+          "id": "cmp-<",
+          "source": "fn f(x:Int,y:Int)->Bool{x < y}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "9007199254740991n",
+            "9007199254740991n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": true
+          },
+          "want": {
+            "ok": true,
+            "value": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmp-le-as-lt",
+      "status": "killed",
+      "fixedPoint": true,
+      "artifactSha256": "0772521daf47fcf80ced195b3171b9fe108c3e5dbae58d13c7a5afc8f01f77e1",
+      "failureCount": 3,
+      "witnesses": [
+        {
+          "id": "cmp-<=",
+          "source": "fn f(x:Int,y:Int)->Bool{x <= y}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "0n",
+            "0n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": false
+          },
+          "want": {
+            "ok": true,
+            "value": true
+          }
+        },
+        {
+          "id": "cmp-<=",
+          "source": "fn f(x:Int,y:Int)->Bool{x <= y}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "9007199254740991n",
+            "9007199254740991n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": false
+          },
+          "want": {
+            "ok": true,
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmp-gt-as-ge",
+      "status": "killed",
+      "fixedPoint": true,
+      "artifactSha256": "4126ed688f82c8cde4ff521b4088587bedda5e8e22757187bcd9ce0e4c6020ed",
+      "failureCount": 3,
+      "witnesses": [
+        {
+          "id": "cmp->",
+          "source": "fn f(x:Int,y:Int)->Bool{x > y}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "0n",
+            "0n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": true
+          },
+          "want": {
+            "ok": true,
+            "value": false
+          }
+        },
+        {
+          "id": "cmp->",
+          "source": "fn f(x:Int,y:Int)->Bool{x > y}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "9007199254740991n",
+            "9007199254740991n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": true
+          },
+          "want": {
+            "ok": true,
+            "value": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "cmp-ge-as-gt",
+      "status": "killed",
+      "fixedPoint": true,
+      "artifactSha256": "59c105f5fc1e4c926c57092903a76775b1fe3d2fa515c550cd119dfd45d09851",
+      "failureCount": 3,
+      "witnesses": [
+        {
+          "id": "cmp->=",
+          "source": "fn f(x:Int,y:Int)->Bool{x >= y}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "0n",
+            "0n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": false
+          },
+          "want": {
+            "ok": true,
+            "value": true
+          }
+        },
+        {
+          "id": "cmp->=",
+          "source": "fn f(x:Int,y:Int)->Bool{x >= y}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "9007199254740991n",
+            "9007199254740991n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": false
+          },
+          "want": {
+            "ok": true,
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "unchecked-add-intermediate",
+      "status": "killed",
+      "fixedPoint": true,
+      "artifactSha256": "5a27722e53c2a0f5a97eac583aa9fb273580d7f5fdfa74d5b2bac396e872fce5",
+      "failureCount": 1,
+      "witnesses": [
+        {
+          "id": "add-overflow-intermediate",
+          "source": "fn f(x:Int)->Int{(x+1)-1}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "9007199254740991n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": "9007199254740991n"
+          },
+          "want": {
+            "ok": false,
+            "code": "RANGE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unchecked-sub-intermediate",
+      "status": "killed",
+      "fixedPoint": true,
+      "artifactSha256": "8db30dad0ebd1881c710e5b922947865fdb5940f1c38428b03fab0649b95a62f",
+      "failureCount": 1,
+      "witnesses": [
+        {
+          "id": "sub-overflow-intermediate",
+          "source": "fn f(x:Int)->Int{(x-1)+1}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "-9007199254740991n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": "-9007199254740991n"
+          },
+          "want": {
+            "ok": false,
+            "code": "RANGE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unchecked-mul-intermediate",
+      "status": "killed",
+      "fixedPoint": true,
+      "artifactSha256": "3b85386a6543494369303ec6b373c5c1abc844ea97bd7d80d4f81761445d9ba9",
+      "failureCount": 2,
+      "witnesses": [
+        {
+          "id": "mul-overflow-intermediate",
+          "source": "fn f(x:Int)->Int{(x*2)/2}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "9007199254740991n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": "9007199254740991n"
+          },
+          "want": {
+            "ok": false,
+            "code": "RANGE"
+          }
+        },
+        {
+          "id": "mul-wrap",
+          "source": "fn f(x:Int,y:Int)->Int{x*y}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "4294967296n",
+            "4294967296n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": "0n"
+          },
+          "want": {
+            "ok": false,
+            "code": "RANGE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "skip-second-param-guard",
+      "status": "killed",
+      "fixedPoint": true,
+      "artifactSha256": "b02180f4ac7fc4543e4b459f62a3d7e4348f57ebf1169acf01c52df040256fe9",
+      "failureCount": 2,
+      "witnesses": [
+        {
+          "id": "all-arg-refinements",
+          "source": "fn f(a:Int[0..3],b:Int[1..4],c:Int[-2..2])->Int{a+b+c}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "0n",
+            "0n",
+            "0n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": "0n"
+          },
+          "want": {
+            "ok": false,
+            "code": "REFINEMENT"
+          }
+        },
+        {
+          "id": "all-arg-refinements",
+          "source": "fn f(a:Int[0..3],b:Int[1..4],c:Int[-2..2])->Int{a+b+c}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "0n",
+            "5n",
+            "0n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": "5n"
+          },
+          "want": {
+            "ok": false,
+            "code": "REFINEMENT"
+          }
+        }
+      ]
+    },
+    {
+      "id": "skip-third-param-guard",
+      "status": "killed",
+      "fixedPoint": true,
+      "artifactSha256": "20adc818b9cb322bd8adfe4753a8d845052c47aa88fb538df0e8e89262468a51",
+      "failureCount": 2,
+      "witnesses": [
+        {
+          "id": "all-arg-refinements",
+          "source": "fn f(a:Int[0..3],b:Int[1..4],c:Int[-2..2])->Int{a+b+c}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "0n",
+            "1n",
+            "-3n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": "-2n"
+          },
+          "want": {
+            "ok": false,
+            "code": "REFINEMENT"
+          }
+        },
+        {
+          "id": "all-arg-refinements",
+          "source": "fn f(a:Int[0..3],b:Int[1..4],c:Int[-2..2])->Int{a+b+c}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "0n",
+            "1n",
+            "3n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": "4n"
+          },
+          "want": {
+            "ok": false,
+            "code": "REFINEMENT"
+          }
+        }
+      ]
+    },
+    {
+      "id": "skip-return-guard",
+      "status": "killed",
+      "fixedPoint": true,
+      "artifactSha256": "3b1c2d4cd39f2d38c00a1233a566c07735552ecf7d3e949098223bdf82455fb6",
+      "failureCount": 2,
+      "witnesses": [
+        {
+          "id": "return-refinement",
+          "source": "fn f(x:Int)->Int[0..5]{x}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "6n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": "6n"
+          },
+          "want": {
+            "ok": false,
+            "code": "REFINEMENT"
+          }
+        },
+        {
+          "id": "return-refinement",
+          "source": "fn f(x:Int)->Int[0..5]{x}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            "-1n"
+          ],
+          "guest": {
+            "ok": true,
+            "value": "-1n"
+          },
+          "want": {
+            "ok": false,
+            "code": "REFINEMENT"
+          }
+        }
+      ]
+    },
+    {
+      "id": "comparison-equality-order",
+      "status": "killed",
+      "fixedPoint": true,
+      "artifactSha256": "05968bdbe4646d50978ded55971aeaffe64bb932edec3abd01e43b1bbf42448e",
+      "failureCount": 1,
+      "witnesses": [
+        {
+          "id": "precedence",
+          "source": "fn f(x:Int,y:Int)->Bool{true == x < y}",
+          "kind": "valid-guest-compile-rejected",
+          "message": "Unsupported or invalid checked scalar IRON source (guest refused): unreachable"
+        }
+      ]
+    },
+    {
+      "id": "branch-scope-leak",
+      "status": "killed",
+      "fixedPoint": true,
+      "artifactSha256": "84d810a9b37a402635fb55579c89855f7a408d46d8887c816cb6e65faa20ce28",
+      "failureCount": 3,
+      "witnesses": [
+        {
+          "id": "branch-lexical",
+          "source": "fn f(x:Bool)->Int{if x {let a=2 a}else{let a=3 a}}",
+          "kind": "valid-guest-compile-rejected",
+          "message": "Unsupported or invalid checked scalar IRON source (guest refused): unreachable"
+        },
+        {
+          "id": "branch-leak",
+          "source": "fn f(p:Bool)->Int{let q=if p {let a=1 a}else{2} a}",
+          "kind": "invalid-source-accepted"
+        }
+      ]
+    },
+    {
+      "id": "63-local-limit",
+      "status": "killed",
+      "fixedPoint": true,
+      "artifactSha256": "acc1be2033ab92c9643f75eb481315cbf790ad1ec89ecf2b1e7003ed58c8f004",
+      "failureCount": 1,
+      "witnesses": [
+        {
+          "id": "64-locals",
+          "source": "fn f()->Int{let a0=0 let a1=1 let a2=2 let a3=3 let a4=4 let a5=5 let a6=6 let a7=7 let a8=8 let a9=9 let a10=10 let a11=11 let a12=12 let a13=13 let a14=14 let a15=15 let a16=16 let a17=17 let a18=18 let a19=19 let a20=20 let a21=21 let a22=22 let a23=23 let a24=24 let a25=25 let a26=26 let a27=27 let a28=28 let a29=29 let a30=30 let a31=31 let a32=32 let a33=33 let a34=34 let a35=35 let a36=36 let a37=37 let a38=38 let a39=39 let a40=40 let a41=41 let a42=42 let a43=43 let a44=44 let a45=45 let a46=46 let a47=47 let a48=48 let a49=49 let a50=50 let a51=51 let a52=52 let a53=53 let a54=54 let a55=55 let a56=56 let a57=57 let a58=58 let a59=59 let a60=60 let a61=61 let a62=62 let a63=63 a63}",
+          "kind": "valid-guest-compile-rejected",
+          "message": "Unsupported or invalid checked scalar IRON source (guest refused): unreachable"
+        }
+      ]
+    },
+    {
+      "id": "short-and-inverted",
+      "status": "killed",
+      "fixedPoint": true,
+      "artifactSha256": "ddd7390a43c86724ec38f6b6687348aca925f1bbdfabd62b97fa0b249d1be5cb",
+      "failureCount": 4,
+      "witnesses": [
+        {
+          "id": "short-or",
+          "source": "fn f(x:Bool)->Bool{x or (1/0>0)}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            true
+          ],
+          "guest": {
+            "ok": false,
+            "code": "RuntimeError"
+          },
+          "want": {
+            "ok": true,
+            "value": true
+          }
+        },
+        {
+          "id": "short-or",
+          "source": "fn f(x:Bool)->Bool{x or (1/0>0)}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            false
+          ],
+          "guest": {
+            "ok": true,
+            "value": "1n"
+          },
+          "want": {
+            "ok": false,
+            "code": "ZERO"
+          }
+        }
+      ]
+    },
+    {
+      "id": "short-or-constant",
+      "status": "killed",
+      "fixedPoint": true,
+      "artifactSha256": "40e4a6fc791595b6fafcf0e9f0f4b992a367e1b7ae4c52511da3ca9a23fe052a",
+      "failureCount": 1,
+      "witnesses": [
+        {
+          "id": "short-or",
+          "source": "fn f(x:Bool)->Bool{x or (1/0>0)}",
+          "kind": "guest-oracle-disagreement",
+          "args": [
+            true
+          ],
+          "guest": {
+            "ok": true,
+            "value": false
+          },
+          "want": {
+            "ok": true,
+            "value": true
+          }
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "killed": 17,
+    "survived": 0,
+    "unapplied": 0,
+    "mutation-build-failed": 0,
+    "unchanged": 0,
+    "fixed-point-failed": 0
+  }
+}

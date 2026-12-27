@@ -1,0 +1,86 @@
+{
+  "version": "0.4.0",
+  "mode": "run",
+  "status": "error",
+  "checks": [],
+  "gates": [],
+  "output": [],
+  "steps": 9,
+  "guarantees": [
+    {
+      "name": "rate",
+      "limits": {
+        "max_alloc": 0,
+        "no_blocking_io": true
+      },
+      "allocationBound": 0
+    }
+  ],
+  "stats": {
+    "checked": 1,
+    "reused": 0
+  },
+  "effects": {
+    "rate": []
+  },
+  "strictTypes": false,
+  "frames": [
+    {
+      "kind": "enter rate",
+      "line": 6,
+      "column": 6,
+      "stack": [
+        "rate"
+      ],
+      "locals": {
+        "passed": 0,
+        "total": 0
+      }
+    },
+    {
+      "kind": "fault",
+      "line": 3,
+      "column": 16,
+      "stack": [
+        "rate"
+      ],
+      "locals": {
+        "passed": 0,
+        "total": 0
+      },
+      "failure": {
+        "code": "ZERO",
+        "line": 3,
+        "column": 16,
+        "message": "Division by zero."
+      }
+    }
+  ],
+  "trace": [],
+  "failurePoint": {
+    "line": 3,
+    "column": 16,
+    "stack": [
+      "rate"
+    ],
+    "locals": {
+      "passed": 0,
+      "total": 0
+    },
+    "callers": [
+      {
+        "name": "main",
+        "line": 6,
+        "column": 6,
+        "locals": {}
+      }
+    ]
+  },
+  "error": {
+    "code": "ZERO",
+    "line": 3,
+    "column": 16,
+    "message": "Division by zero."
+  },
+  "replayed": true
+}

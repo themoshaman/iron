@@ -1,0 +1,3 @@
+emit c_OpenSSL_version_num()
+emit c_OPENSSL_version_major()
+emit c_OPENSSL_strncasecmp("IRON", "iron", 4)

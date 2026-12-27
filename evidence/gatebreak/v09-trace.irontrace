@@ -1,0 +1,1 @@
+{"format":"IRONTRACE/1","version":"0.9.0","source":"use Clock.now emit now()","inputs":{},"policy":false,"strictTypes":false,"events":[{"request":{"operation":"Clock.now","line":1,"column":20,"args":[]},"value":9}],"result":{"status":"ok","checks":[],"gates":[],"output":[9],"error":null}}

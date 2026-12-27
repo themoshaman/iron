@@ -1,0 +1,3 @@
+# This annotation selects an enforcing native build, not an interpreter.
+@sandbox
+kernel score(n: Int[0..100]) -> Int { n * n + 3 }

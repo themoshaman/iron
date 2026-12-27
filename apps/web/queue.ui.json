@@ -1,0 +1,16 @@
+{
+  "title": "IRON / Foundry Queue",
+  "views": [
+    {"id":"heading", "label":"Project", "type":"Text"},
+    {"id":"progress", "label":"Completion", "type":"Text"},
+    {"id":"tasks", "label":"Tasks", "type":"[Text]"},
+    {"id":"score", "label":"Compute score", "type":"Int"}
+  ],
+  "actions": [
+    {"id":"add","label":"Add task","payload":"text","placeholder":"What needs doing?"},
+    {"id":"complete","label":"Complete next","payload":"none"},
+    {"id":"reset","label":"Reset progress","payload":"none"},
+    {"id":"rename","label":"Rename project","payload":"text","placeholder":"Project name"}
+  ],
+  "wasm":{"kernel":"score","input":"completed","view":"score"}
+}

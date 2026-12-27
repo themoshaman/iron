@@ -1,0 +1,8 @@
+# Ordinary lexical edit and move: no certification requirement.
+let original = [5, 10, 15]
+let changed = edit original as scratch {
+  set scratch[1] = 25
+}
+let result = move changed
+emit original
+emit result

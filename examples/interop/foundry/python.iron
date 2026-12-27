@@ -1,0 +1,17 @@
+use Python.module as pymod
+use Python.call as pycall
+use Python.values as pyvalues
+use Python.integer as pyint
+pub fn results() -> [Int] needs { Python } {
+  let sp = pymod("scipy.special")
+  let sym = pymod("sympy")
+  let pd = pymod("pandas")
+  let st = pymod("math")
+  let nums = pycall(pd, "Series", [7,3,7,1])
+  [pyint(pycall(sp,"comb",[52,5])),
+   pyint(pycall(sym,"gcd",[84,126])),
+   pyint(pycall(sym,"isprime",[97])),
+   pyint(pycall(nums,"sum",[])),
+   pyint(pycall(st,"gcd",[24,18]))] + pyvalues(pycall(nums,"sort_values",[]))
+}
+emit results()

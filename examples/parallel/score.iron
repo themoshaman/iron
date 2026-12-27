@@ -1,0 +1,6 @@
+# An ordinary pure scalar helper + independent map. Run with the parallel CLI
+# to shard the input automatically across isolated CPU worker threads.
+fn square(x: Int) -> Int { x * x }
+fn score(x: Int) -> Int { square(x) + 3 }
+input rows: [Int]
+emit [score(x) for x in rows]

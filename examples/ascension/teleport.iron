@@ -1,0 +1,12 @@
+# Effect-free queue calculation with recursive ordinary call frames and locals.
+fn weight(x: Int[0..20]) -> Int { x * 3 + 1 }
+fn subtotal(n: Int[0..20]) -> Int {
+  if n == 0 { 0 } else {
+    let item = weight(n)
+    item + subtotal(n - 1)
+  }
+}
+fn report(n: Int[0..20], priority: Bool) -> Int {
+  let base = subtotal(n)
+  if priority and n > 0 { base * 2 } else { base }
+}

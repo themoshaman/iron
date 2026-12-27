@@ -1,0 +1,5 @@
+# A local recorder opt-in. An explicit trace destination or replay tape is required.
+@replayable
+use Json.getInt
+fn score(raw: Text) -> Int { getInt(raw, "/score") }
+emit score("{\"score\":28}")

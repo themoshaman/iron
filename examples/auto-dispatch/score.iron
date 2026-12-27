@@ -1,0 +1,4 @@
+# Ordinary IRON source: no GPU operations, kernel or effect annotations.
+fn score(x: Int) -> Int { x * x + 3 }
+input rows: [Int]
+emit [score(x) for x in rows]

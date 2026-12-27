@@ -1,0 +1,12 @@
+# Normalize trailing spaces and repeated empty lines.
+input lines: [Text]
+input previousNonempty: Bool = false
+input hasNext: Bool = false
+fn keep(xs: [Text], i: Int, previousNonempty: Bool, hasNext: Bool) -> Bool {
+  width(at(xs,i)) > 0 or
+  ((i + 1 < len(xs) or hasNext) and
+    (if i > 0 { width(at(xs,i - 1)) > 0 } else { previousNonempty }))
+}
+let clean = [trimEnd(s) for s in lines]
+let result = [at(clean,i) for i in range(0,len(clean)) if keep(clean,i,previousNonempty,hasNext)]
+emit result

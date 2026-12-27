@@ -1,0 +1,38 @@
+# Local checks only. The caller supplies trusted review records.
+# Each record is [reviewer, revision, outcome].
+input revision: Text
+input evidenceFor: Text
+input records: [[Text]]
+
+fn approves(row: [Text], who: Text, rev: Text) -> Bool {
+  len(row) == 3 and at(row, 0) == who and
+  at(row, 1) == rev and at(row, 2) == "approve"
+}
+
+fn covered(rows: [[Text]], who: Text, rev: Text) -> Bool {
+  any([approves(row, who, rev) for row in rows])
+}
+
+gate ready(rev: Text, evidence: Text, rows: [[Text]]) {
+  need rev != "" else "Revision required"
+  need rev == evidence else "Evidence belongs to another revision"
+  need len(rows) == 3 else "Expected three records"
+  need covered(rows, "G", rev) else "Missing current approval from G"
+  need covered(rows, "C", rev) else "Missing current approval from C"
+  need covered(rows, "Neon", rev) else "Missing current approval from Neon"
+}
+
+verify "Stale approvals are withheld"
+  for g in ["a", "b"], c in ["a", "b"],
+      n in ["a", "b"], proof in ["a", "b"] {
+  let rows = [["G", g, "approve"], ["C", c, "approve"], ["Neon", n, "approve"]]
+  let same = all([x == "a" for x in [g, c, n, proof]])
+  allowed(ready("a", proof, rows)) == same
+}
+
+verify "A malformed record fails closed" {
+  not approves(["G"], "G", "a")
+}
+
+guard ready(revision, evidenceFor, records)
+emit "Approved revision " + revision

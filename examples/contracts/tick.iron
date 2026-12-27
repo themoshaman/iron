@@ -1,0 +1,13 @@
+@max_alloc(0) @no_blocking_io
+fn tick(balance: Int[0..500], cost: Int[0..20]) -> Int
+ensure output >= 0 {
+  if balance >= cost { balance - cost } else { 0 }
+}
+
+fn copy(input: [Int]) -> [Int]
+ensure output.len == input.len {
+  [x for x in input]
+}
+
+emit tick(10, 15)
+emit copy([1, 2, 3])

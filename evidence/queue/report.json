@@ -1,0 +1,94 @@
+{
+  "state": "review required",
+  "name": "rate",
+  "policy": "Return zero for zero denominator",
+  "failure": {
+    "line": 10,
+    "column": 16,
+    "stack": [
+      "report",
+      "rate"
+    ],
+    "locals": {
+      "passed": 0,
+      "total": 0
+    },
+    "callers": [
+      {
+        "name": "main",
+        "line": 24,
+        "column": 6,
+        "locals": {}
+      },
+      {
+        "name": "report",
+        "line": 19,
+        "column": 17,
+        "locals": {
+          "stamp": 1798352060070,
+          "sampleId": 8426,
+          "route": "/empty",
+          "total": 0,
+          "passed": 0
+        }
+      }
+    ]
+  },
+  "cases": 1024,
+  "preserved": 992,
+  "repaired": 32,
+  "events": 5,
+  "output": [
+    [
+      1798352060070,
+      8426,
+      0,
+      0,
+      0
+    ]
+  ],
+  "checks": [
+    {
+      "name": "Three completed jobs out of four",
+      "line": 23,
+      "passed": true,
+      "cases": 1,
+      "total": 1
+    }
+  ],
+  "guarantees": [
+    {
+      "name": "rate",
+      "limits": {
+        "max_alloc": 0,
+        "no_blocking_io": true
+      },
+      "allocationBound": 0
+    },
+    {
+      "name": "rate",
+      "line": 9,
+      "method": "exhaustive finite domain",
+      "cases": 1024
+    }
+  ],
+  "control": [
+    [
+      1798352060051,
+      8706,
+      3,
+      4,
+      75
+    ]
+  ],
+  "smt": {
+    "engine": "Z3",
+    "scope": "nonnegative integer arithmetic",
+    "proved": [
+      "preservesDefined",
+      "zeroFallback",
+      "nonnegative",
+      "divisionGuard"
+    ]
+  }
+}

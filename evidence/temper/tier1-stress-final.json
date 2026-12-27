@@ -1,0 +1,5520 @@
+{
+  "format": "iron-temper-tier1-stress/1",
+  "node": "v24.24.0",
+  "platform": "linux",
+  "arch": "x64",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "scope": "Tier 1 frontend only. Exact module diagnostics, exports, effects, used effects, deferred and source totals vs fresh no-cache workspace full checks. No proof or execution.",
+  "small": {
+    "modules": 24,
+    "directHubDependents": 14,
+    "chainLength": 7,
+    "randomSeed": 439041101,
+    "randomizedBatches": 1000,
+    "randomSourceEdits": 1966,
+    "editBatches": 1056,
+    "parityChecks": 1059,
+    "counts": {
+      "checked": 62,
+      "error": 994
+    },
+    "latency": {
+      "samples": 1056,
+      "medianMs": 0.6873729999997522,
+      "p95Ms": 13.818850999999995,
+      "maxMs": 279.2733680000001
+    },
+    "byClass": {
+      "hub-body": {
+        "samples": 1,
+        "medianMs": 4.7948599999999715,
+        "p95Ms": 4.7948599999999715,
+        "maxMs": 4.7948599999999715
+      },
+      "hub-effect": {
+        "samples": 1,
+        "medianMs": 68.14895100000001,
+        "p95Ms": 68.14895100000001,
+        "maxMs": 68.14895100000001
+      },
+      "hub-restore": {
+        "samples": 4,
+        "medianMs": 4.005309000000011,
+        "p95Ms": 37.23908400000005,
+        "maxMs": 37.23908400000005
+      },
+      "hub-refinement": {
+        "samples": 1,
+        "medianMs": 86.68276000000003,
+        "p95Ms": 86.68276000000003,
+        "maxMs": 86.68276000000003
+      },
+      "hub-signature": {
+        "samples": 1,
+        "medianMs": 6.4206470000001445,
+        "p95Ms": 6.4206470000001445,
+        "maxMs": 6.4206470000001445
+      },
+      "hub-missing": {
+        "samples": 1,
+        "medianMs": 0.645870000000059,
+        "p95Ms": 0.645870000000059,
+        "maxMs": 0.645870000000059
+      },
+      "diamond-multi": {
+        "samples": 1,
+        "medianMs": 40.19478600000002,
+        "p95Ms": 40.19478600000002,
+        "maxMs": 40.19478600000002
+      },
+      "diamond-restore": {
+        "samples": 1,
+        "medianMs": 5.476458000000093,
+        "p95Ms": 5.476458000000093,
+        "maxMs": 5.476458000000093
+      },
+      "chain-propagation": {
+        "samples": 1,
+        "medianMs": 0.7513690000000679,
+        "p95Ms": 0.7513690000000679,
+        "maxMs": 0.7513690000000679
+      },
+      "chain-restore": {
+        "samples": 1,
+        "medianMs": 3.961373000000094,
+        "p95Ms": 3.961373000000094,
+        "maxMs": 3.961373000000094
+      },
+      "invalid-encoding": {
+        "samples": 1,
+        "medianMs": 2.422309000000041,
+        "p95Ms": 2.422309000000041,
+        "maxMs": 2.422309000000041
+      },
+      "encoding-restore": {
+        "samples": 1,
+        "medianMs": 3.14277200000015,
+        "p95Ms": 3.14277200000015,
+        "maxMs": 3.14277200000015
+      },
+      "unreported-restore": {
+        "samples": 1,
+        "medianMs": 3.1534580000000005,
+        "p95Ms": 3.1534580000000005,
+        "maxMs": 3.1534580000000005
+      },
+      "stale-cache-restore": {
+        "samples": 1,
+        "medianMs": 0.4284539999998742,
+        "p95Ms": 0.4284539999998742,
+        "maxMs": 0.4284539999998742
+      },
+      "random": {
+        "samples": 1000,
+        "medianMs": 0.6344429999999193,
+        "p95Ms": 9.506773000000976,
+        "maxMs": 89.93065399999978
+      },
+      "random-reset": {
+        "samples": 39,
+        "medianMs": 21.900276000000304,
+        "p95Ms": 158.3528179999994,
+        "maxMs": 279.2733680000001
+      }
+    },
+    "freshNoCache": {
+      "samples": 1059,
+      "medianMs": 5.053310999999667,
+      "p95Ms": 27.973015999999916,
+      "maxMs": 179.59042200000022
+    },
+    "fullDiscoveryMs": 4.2183880000000045,
+    "staleCacheReopen": {
+      "summaryHits": 23,
+      "summaryMisses": 1,
+      "status": "error"
+    },
+    "work": {
+      "maxRead": 24,
+      "maxChecked": 24,
+      "maxBlocked": 22,
+      "maxCached": 22
+    },
+    "scenarios": [
+      {
+        "label": "hub-body",
+        "batch": [
+          [
+            "hub",
+            0
+          ]
+        ],
+        "ms": 4.7948599999999715,
+        "writeMs": 0.08554900000001453,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 1,
+          "sourceBytesRead": 44,
+          "modulesChecked": 1,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 0
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "hub-effect",
+        "batch": [
+          [
+            "hub",
+            1
+          ]
+        ],
+        "ms": 68.14895100000001,
+        "writeMs": 0.07148800000004485,
+        "status": "error",
+        "work": {
+          "sourceFilesRead": 15,
+          "sourceBytesRead": 806,
+          "modulesChecked": 15,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 8,
+          "interfaceChanges": 23
+        },
+        "diagnostics": 22
+      },
+      {
+        "label": "hub-restore",
+        "batch": [
+          [
+            "hub",
+            0
+          ]
+        ],
+        "ms": 4.005309000000011,
+        "writeMs": 0.05702500000006694,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 23,
+          "sourceBytesRead": 1232,
+          "modulesChecked": 1,
+          "modulesCached": 22,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 23
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "hub-refinement",
+        "batch": [
+          [
+            "hub",
+            2
+          ]
+        ],
+        "ms": 86.68276000000003,
+        "writeMs": 0.1033750000000282,
+        "status": "error",
+        "work": {
+          "sourceFilesRead": 15,
+          "sourceBytesRead": 780,
+          "modulesChecked": 15,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 7,
+          "interfaceChanges": 14
+        },
+        "diagnostics": 13
+      },
+      {
+        "label": "hub-restore",
+        "batch": [
+          [
+            "hub",
+            0
+          ]
+        ],
+        "ms": 37.23908400000005,
+        "writeMs": 0.08815200000003642,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 22,
+          "sourceBytesRead": 1169,
+          "modulesChecked": 1,
+          "modulesCached": 21,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 14
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "hub-signature",
+        "batch": [
+          [
+            "hub",
+            3
+          ]
+        ],
+        "ms": 6.4206470000001445,
+        "writeMs": 0.05932899999993424,
+        "status": "error",
+        "work": {
+          "sourceFilesRead": 15,
+          "sourceBytesRead": 776,
+          "modulesChecked": 15,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 8,
+          "interfaceChanges": 23
+        },
+        "diagnostics": 22
+      },
+      {
+        "label": "hub-restore",
+        "batch": [
+          [
+            "hub",
+            0
+          ]
+        ],
+        "ms": 2.96540600000003,
+        "writeMs": 0.04871300000013434,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 23,
+          "sourceBytesRead": 1232,
+          "modulesChecked": 1,
+          "modulesCached": 22,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 23
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "hub-missing",
+        "batch": [
+          [
+            "hub",
+            5
+          ]
+        ],
+        "ms": 0.645870000000059,
+        "writeMs": 0.05940899999995963,
+        "status": "error",
+        "work": {
+          "sourceFilesRead": 1,
+          "sourceBytesRead": 0,
+          "modulesChecked": 1,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 22,
+          "interfaceChanges": 23
+        },
+        "diagnostics": 23
+      },
+      {
+        "label": "hub-restore",
+        "batch": [
+          [
+            "hub",
+            0
+          ]
+        ],
+        "ms": 32.95646899999997,
+        "writeMs": 0.05418200000008255,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 23,
+          "sourceBytesRead": 1232,
+          "modulesChecked": 1,
+          "modulesCached": 22,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 23
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "diamond-multi",
+        "batch": [
+          [
+            "hub",
+            1
+          ],
+          [
+            "left",
+            1
+          ],
+          [
+            "right",
+            1
+          ],
+          [
+            "diamond",
+            1
+          ]
+        ],
+        "ms": 40.19478600000002,
+        "writeMs": 0.08860299999992094,
+        "status": "error",
+        "work": {
+          "sourceFilesRead": 16,
+          "sourceBytesRead": 887,
+          "modulesChecked": 3,
+          "modulesCached": 13,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 7,
+          "interfaceChanges": 23
+        },
+        "diagnostics": 19
+      },
+      {
+        "label": "diamond-restore",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ]
+        ],
+        "ms": 5.476458000000093,
+        "writeMs": 0.08827299999984461,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 23,
+          "sourceBytesRead": 1236,
+          "modulesChecked": 4,
+          "modulesCached": 19,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 23
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "chain-propagation",
+        "batch": [
+          [
+            "client0",
+            4
+          ]
+        ],
+        "ms": 0.7513690000000679,
+        "writeMs": 0.0953429999999571,
+        "status": "error",
+        "work": {
+          "sourceFilesRead": 1,
+          "sourceBytesRead": 34,
+          "modulesChecked": 1,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 7,
+          "interfaceChanges": 8
+        },
+        "diagnostics": 8
+      },
+      {
+        "label": "chain-restore",
+        "batch": [
+          [
+            "client0",
+            0
+          ]
+        ],
+        "ms": 3.961373000000094,
+        "writeMs": 0.053100000000085856,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 8,
+          "sourceBytesRead": 440,
+          "modulesChecked": 1,
+          "modulesCached": 7,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 8
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "invalid-encoding",
+        "batch": [
+          [
+            "standalone",
+            4
+          ]
+        ],
+        "ms": 2.422309000000041,
+        "writeMs": 0.0989790000000994,
+        "status": "error",
+        "work": {
+          "sourceFilesRead": 1,
+          "sourceBytesRead": 2,
+          "modulesChecked": 1,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 1
+        },
+        "diagnostics": 1
+      },
+      {
+        "label": "encoding-restore",
+        "batch": [
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 3.14277200000015,
+        "writeMs": 0.10111200000005738,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 1,
+          "sourceBytesRead": 57,
+          "modulesChecked": 1,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 1
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "unreported-restore",
+        "batch": [
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 3.1534580000000005,
+        "writeMs": 2.3201460000000225,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 1,
+          "sourceBytesRead": 57,
+          "modulesChecked": 1,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 1
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "stale-cache-restore",
+        "batch": [
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 0.4284539999998742,
+        "writeMs": 0.052209000000175365,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 1,
+          "sourceBytesRead": 57,
+          "modulesChecked": 1,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 1
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 30.749100999999882,
+        "writeMs": 0.3770360000000892,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1312,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 24
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 68.03390600000012,
+        "writeMs": 3.7617709999999533,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1312,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 24
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 8.568943999999647,
+        "writeMs": 0.250927000000047,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1312,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 24
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 12.491327000000183,
+        "writeMs": 0.2976579999999558,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 22
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 10.233985999999732,
+        "writeMs": 0.2937110000002576,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 18
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 117.80407299999979,
+        "writeMs": 11.030580999999984,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 23
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 279.2733680000001,
+        "writeMs": 0.4374680000000808,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 18
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 27.452334999999948,
+        "writeMs": 0.33971999999994296,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 21
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 14.969759999999951,
+        "writeMs": 0.19380099999943923,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 15
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 11.614128999999593,
+        "writeMs": 0.2443570000004911,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 17
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 17.122996000000057,
+        "writeMs": 0.1740719999997964,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 24
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 34.495858000000226,
+        "writeMs": 1.4089069999999992,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 16
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 9.253832999999759,
+        "writeMs": 0.33154799999920215,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 23
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 8.28794199999993,
+        "writeMs": 0.4426849999999831,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 16
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 11.691604999999981,
+        "writeMs": 0.225840000000062,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 24
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 8.915745000000243,
+        "writeMs": 0.32236399999965215,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 23
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 7.251145000000179,
+        "writeMs": 0.20848299999943265,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 23
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 42.162687000000005,
+        "writeMs": 0.24057100000027276,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 16
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 8.517307000000073,
+        "writeMs": 0.2276719999999841,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 23
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 9.321624999999585,
+        "writeMs": 0.16286500000023807,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 17
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 52.188460000000305,
+        "writeMs": 0.20612900000014633,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 24
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 7.1558010000007926,
+        "writeMs": 0.4271710000002713,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 21
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 34.70336999999927,
+        "writeMs": 0.34524899999996705,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 24
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 33.51281999999992,
+        "writeMs": 0.43666599999960454,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 24
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 25.74871499999972,
+        "writeMs": 0.24767199999951117,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 20
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 125.10929600000054,
+        "writeMs": 0.3618740000001708,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 16
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 11.975901999998314,
+        "writeMs": 0.24132299999837414,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 23
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 59.47273099999984,
+        "writeMs": 0.33291100000133156,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 24
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 10.979246000000785,
+        "writeMs": 0.2911180000010063,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 23
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 37.587601999999606,
+        "writeMs": 0.16194300000097428,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 24
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 14.69315000000097,
+        "writeMs": 0.16016099999978906,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 24
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 158.3528179999994,
+        "writeMs": 0.253751000000193,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 17
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 66.16864200000055,
+        "writeMs": 1.6213860000007116,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 21
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 49.52659800000038,
+        "writeMs": 0.43788800000038464,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 23
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 15.106304999999338,
+        "writeMs": 0.7171780000007857,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 24
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 62.65674400000171,
+        "writeMs": 0.5993209999996907,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 18
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 22.519373000000996,
+        "writeMs": 0.7358960000001389,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1336,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 17
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 21.900276000000304,
+        "writeMs": 4.6630759999989095,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1360,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 15
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "random-reset",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "client0",
+            0
+          ],
+          [
+            "client1",
+            0
+          ],
+          [
+            "client2",
+            0
+          ],
+          [
+            "client3",
+            0
+          ],
+          [
+            "client4",
+            0
+          ],
+          [
+            "client5",
+            0
+          ],
+          [
+            "client6",
+            0
+          ],
+          [
+            "client7",
+            0
+          ],
+          [
+            "client8",
+            0
+          ],
+          [
+            "client9",
+            0
+          ],
+          [
+            "client10",
+            0
+          ],
+          [
+            "client11",
+            0
+          ],
+          [
+            "chain0",
+            0
+          ],
+          [
+            "chain1",
+            0
+          ],
+          [
+            "chain2",
+            0
+          ],
+          [
+            "chain3",
+            0
+          ],
+          [
+            "chain4",
+            0
+          ],
+          [
+            "chain5",
+            0
+          ],
+          [
+            "chain6",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ],
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 20.64787299999989,
+        "writeMs": 0.2688639999996667,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 24,
+          "sourceBytesRead": 1360,
+          "modulesChecked": 24,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 23
+        },
+        "diagnostics": 0
+      }
+    ]
+  },
+  "large": {
+    "modules": 529,
+    "directHubDependents": 502,
+    "chainLength": 24,
+    "randomSeed": 2575857510,
+    "randomizedBatches": 4,
+    "randomSourceEdits": 7,
+    "editBatches": 21,
+    "parityChecks": 24,
+    "counts": {
+      "checked": 10,
+      "error": 11
+    },
+    "latency": {
+      "samples": 21,
+      "medianMs": 4.584718000001885,
+      "p95Ms": 225.99478199999794,
+      "maxMs": 329.0071059999973
+    },
+    "byClass": {
+      "hub-body": {
+        "samples": 1,
+        "medianMs": 0.8325409999997646,
+        "p95Ms": 0.8325409999997646,
+        "maxMs": 0.8325409999997646
+      },
+      "hub-effect": {
+        "samples": 1,
+        "medianMs": 329.0071059999973,
+        "p95Ms": 329.0071059999973,
+        "maxMs": 329.0071059999973
+      },
+      "hub-restore": {
+        "samples": 4,
+        "medianMs": 53.363777999999,
+        "p95Ms": 85.5887870000006,
+        "maxMs": 85.5887870000006
+      },
+      "hub-refinement": {
+        "samples": 1,
+        "medianMs": 225.99478199999794,
+        "p95Ms": 225.99478199999794,
+        "maxMs": 225.99478199999794
+      },
+      "hub-signature": {
+        "samples": 1,
+        "medianMs": 165.85320199999842,
+        "p95Ms": 165.85320199999842,
+        "maxMs": 165.85320199999842
+      },
+      "hub-missing": {
+        "samples": 1,
+        "medianMs": 3.585197000000335,
+        "p95Ms": 3.585197000000335,
+        "maxMs": 3.585197000000335
+      },
+      "diamond-multi": {
+        "samples": 1,
+        "medianMs": 72.82741199999873,
+        "p95Ms": 72.82741199999873,
+        "maxMs": 72.82741199999873
+      },
+      "diamond-restore": {
+        "samples": 1,
+        "medianMs": 72.65795699999944,
+        "p95Ms": 72.65795699999944,
+        "maxMs": 72.65795699999944
+      },
+      "chain-propagation": {
+        "samples": 1,
+        "medianMs": 4.109473999997135,
+        "p95Ms": 4.109473999997135,
+        "maxMs": 4.109473999997135
+      },
+      "chain-restore": {
+        "samples": 1,
+        "medianMs": 5.919163999999,
+        "p95Ms": 5.919163999999,
+        "maxMs": 5.919163999999
+      },
+      "invalid-encoding": {
+        "samples": 1,
+        "medianMs": 0.7357960000008461,
+        "p95Ms": 0.7357960000008461,
+        "maxMs": 0.7357960000008461
+      },
+      "encoding-restore": {
+        "samples": 1,
+        "medianMs": 1.8267349999987346,
+        "p95Ms": 1.8267349999987346,
+        "maxMs": 1.8267349999987346
+      },
+      "unreported-restore": {
+        "samples": 1,
+        "medianMs": 4.584718000001885,
+        "p95Ms": 4.584718000001885,
+        "maxMs": 4.584718000001885
+      },
+      "stale-cache-restore": {
+        "samples": 1,
+        "medianMs": 2.457953000000998,
+        "p95Ms": 2.457953000000998,
+        "maxMs": 2.457953000000998
+      },
+      "random": {
+        "samples": 4,
+        "medianMs": 1.0633470000029774,
+        "p95Ms": 1.2975689999984752,
+        "maxMs": 1.2975689999984752
+      }
+    },
+    "freshNoCache": {
+      "samples": 24,
+      "medianMs": 93.3113599999997,
+      "p95Ms": 249.59474599999885,
+      "maxMs": 257.40431700000045
+    },
+    "fullDiscoveryMs": 28.56350499999826,
+    "staleCacheReopen": {
+      "summaryHits": 528,
+      "summaryMisses": 1,
+      "status": "error"
+    },
+    "work": {
+      "maxRead": 528,
+      "maxChecked": 503,
+      "maxBlocked": 527,
+      "maxCached": 527
+    },
+    "scenarios": [
+      {
+        "label": "hub-body",
+        "batch": [
+          [
+            "hub",
+            0
+          ]
+        ],
+        "ms": 0.8325409999997646,
+        "writeMs": 0.06962500000008731,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 1,
+          "sourceBytesRead": 44,
+          "modulesChecked": 1,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 0
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "hub-effect",
+        "batch": [
+          [
+            "hub",
+            1
+          ]
+        ],
+        "ms": 329.0071059999973,
+        "writeMs": 0.0694839999996475,
+        "status": "error",
+        "work": {
+          "sourceFilesRead": 503,
+          "sourceBytesRead": 27558,
+          "modulesChecked": 503,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 25,
+          "interfaceChanges": 528
+        },
+        "diagnostics": 527
+      },
+      {
+        "label": "hub-restore",
+        "batch": [
+          [
+            "hub",
+            0
+          ]
+        ],
+        "ms": 52.01348000000144,
+        "writeMs": 0.0960739999973157,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 528,
+          "sourceBytesRead": 28946,
+          "modulesChecked": 1,
+          "modulesCached": 527,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 528
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "hub-refinement",
+        "batch": [
+          [
+            "hub",
+            2
+          ]
+        ],
+        "ms": 225.99478199999794,
+        "writeMs": 0.08032099999763886,
+        "status": "error",
+        "work": {
+          "sourceFilesRead": 503,
+          "sourceBytesRead": 27532,
+          "modulesChecked": 503,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 24,
+          "interfaceChanges": 275
+        },
+        "diagnostics": 274
+      },
+      {
+        "label": "hub-restore",
+        "batch": [
+          [
+            "hub",
+            0
+          ]
+        ],
+        "ms": 85.5887870000006,
+        "writeMs": 0.07377099999939674,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 527,
+          "sourceBytesRead": 28883,
+          "modulesChecked": 1,
+          "modulesCached": 526,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 275
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "hub-signature",
+        "batch": [
+          [
+            "hub",
+            3
+          ]
+        ],
+        "ms": 165.85320199999842,
+        "writeMs": 0.07654499999989639,
+        "status": "error",
+        "work": {
+          "sourceFilesRead": 503,
+          "sourceBytesRead": 27528,
+          "modulesChecked": 503,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 25,
+          "interfaceChanges": 528
+        },
+        "diagnostics": 527
+      },
+      {
+        "label": "hub-restore",
+        "batch": [
+          [
+            "hub",
+            0
+          ]
+        ],
+        "ms": 53.363777999999,
+        "writeMs": 0.095843999999488,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 528,
+          "sourceBytesRead": 28946,
+          "modulesChecked": 1,
+          "modulesCached": 527,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 528
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "hub-missing",
+        "batch": [
+          [
+            "hub",
+            5
+          ]
+        ],
+        "ms": 3.585197000000335,
+        "writeMs": 0.07367099999828497,
+        "status": "error",
+        "work": {
+          "sourceFilesRead": 1,
+          "sourceBytesRead": 0,
+          "modulesChecked": 1,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 527,
+          "interfaceChanges": 528
+        },
+        "diagnostics": 528
+      },
+      {
+        "label": "hub-restore",
+        "batch": [
+          [
+            "hub",
+            0
+          ]
+        ],
+        "ms": 61.79589699999997,
+        "writeMs": 0.10788200000024517,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 528,
+          "sourceBytesRead": 28946,
+          "modulesChecked": 1,
+          "modulesCached": 527,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 528
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "diamond-multi",
+        "batch": [
+          [
+            "hub",
+            1
+          ],
+          [
+            "left",
+            1
+          ],
+          [
+            "right",
+            1
+          ],
+          [
+            "diamond",
+            1
+          ]
+        ],
+        "ms": 72.82741199999873,
+        "writeMs": 0.1348230000003241,
+        "status": "error",
+        "work": {
+          "sourceFilesRead": 504,
+          "sourceBytesRead": 27639,
+          "modulesChecked": 3,
+          "modulesCached": 501,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 24,
+          "interfaceChanges": 528
+        },
+        "diagnostics": 524
+      },
+      {
+        "label": "diamond-restore",
+        "batch": [
+          [
+            "hub",
+            0
+          ],
+          [
+            "left",
+            0
+          ],
+          [
+            "right",
+            0
+          ],
+          [
+            "diamond",
+            0
+          ]
+        ],
+        "ms": 72.65795699999944,
+        "writeMs": 2.4017690000000584,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 528,
+          "sourceBytesRead": 28950,
+          "modulesChecked": 4,
+          "modulesCached": 524,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 528
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "chain-propagation",
+        "batch": [
+          [
+            "client0",
+            4
+          ]
+        ],
+        "ms": 4.109473999997135,
+        "writeMs": 0.11169800000061514,
+        "status": "error",
+        "work": {
+          "sourceFilesRead": 1,
+          "sourceBytesRead": 34,
+          "modulesChecked": 1,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 24,
+          "interfaceChanges": 25
+        },
+        "diagnostics": 25
+      },
+      {
+        "label": "chain-restore",
+        "batch": [
+          [
+            "client0",
+            0
+          ]
+        ],
+        "ms": 5.919163999999,
+        "writeMs": 6.286495000000286,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 25,
+          "sourceBytesRead": 1402,
+          "modulesChecked": 1,
+          "modulesCached": 24,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 25
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "invalid-encoding",
+        "batch": [
+          [
+            "standalone",
+            4
+          ]
+        ],
+        "ms": 0.7357960000008461,
+        "writeMs": 0.14389699999810546,
+        "status": "error",
+        "work": {
+          "sourceFilesRead": 1,
+          "sourceBytesRead": 2,
+          "modulesChecked": 1,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 1
+        },
+        "diagnostics": 1
+      },
+      {
+        "label": "encoding-restore",
+        "batch": [
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 1.8267349999987346,
+        "writeMs": 0.13894799999980023,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 1,
+          "sourceBytesRead": 57,
+          "modulesChecked": 1,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 1
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "unreported-restore",
+        "batch": [
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 4.584718000001885,
+        "writeMs": 0.14825300000302377,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 1,
+          "sourceBytesRead": 57,
+          "modulesChecked": 1,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 1
+        },
+        "diagnostics": 0
+      },
+      {
+        "label": "stale-cache-restore",
+        "batch": [
+          [
+            "standalone",
+            0
+          ]
+        ],
+        "ms": 2.457953000000998,
+        "writeMs": 0.07383099999788101,
+        "status": "checked",
+        "work": {
+          "sourceFilesRead": 1,
+          "sourceBytesRead": 57,
+          "modulesChecked": 1,
+          "modulesCached": 0,
+          "modulesUnchanged": 0,
+          "modulesBlocked": 0,
+          "interfaceChanges": 1
+        },
+        "diagnostics": 0
+      }
+    ]
+  }
+}

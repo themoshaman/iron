@@ -1,0 +1,12 @@
+# In this Bootstrap profile, Int denotes wrapping signed i32.
+fn factorial(x: Int) -> Int {
+  if le(x,1) { 1 } else { mul(x,factorial(sub(x,1))) }
+}
+fn gcd(a: Int,b: Int) -> Int {
+  if eq(b,0) { a } else { gcd(b,rem(a,b)) }
+}
+fn solve(n: Int,m: Int) -> Int {
+  let f = factorial(n)
+  let g = gcd(f,m)
+  add(f,g)
+}

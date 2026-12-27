@@ -1,0 +1,39 @@
+{
+  "name": "iron-language-local",
+  "displayName": "IRON Language \u00b7 Local",
+  "version": "0.11.1",
+  "publisher": "nova-local",
+  "description": "Diagnostics, effect and ownership hints, reviewed fixes and format support for IRON",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "activationEvents": [
+    "onLanguage:iron"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "iron",
+        "aliases": [
+          "IRON"
+        ],
+        "extensions": [
+          ".iron"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "iron",
+        "scopeName": "source.iron",
+        "path": "./syntaxes/iron.tmLanguage.json"
+      }
+    ]
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "license": "Apache-2.0"
+}

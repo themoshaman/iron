@@ -1,0 +1,446 @@
+# IRON Bootstrap profile self-hosting compiler.
+# Input memory bytes [0,n); output at 131072. 32-bit little-endian scratch.
+# Global slots: cursor 65536, source len 65540, token start/len 65544/65548,
+# function count 65552, output cursor 65556, local bindings 65560,
+# next local 65564, local ceiling 65568.
+# Functions: table base 66000, 16 bytes each (name,start length,arity,header).
+# Locals: table base 70400, 12 bytes each (name start,length,index).
+fn fail() -> Int { trap() }
+fn require(v: Int) -> Int { if v { 0 } else { fail() } }
+fn isspace(c: Int) -> Int {
+  bor(eq(c,32),bor(eq(c,9),bor(eq(c,10),eq(c,13))))
+}
+fn isdigit(c: Int) -> Int { band(ge(c,48),le(c,57)) }
+fn isletter(c: Int) -> Int { bor(band(ge(c,65),le(c,90)),band(ge(c,97),le(c,122))) }
+fn isid(c: Int) -> Int { bor(isletter(c),bor(isdigit(c),eq(c,95))) }
+fn atbyte(p: Int) -> Int { if lt(p,ld(65540)) { lb(p) } else { 0 } }
+fn skipComment(p: Int) -> Int {
+  if bor(ge(p,ld(65540)),eq(atbyte(p),10)) { p } else { skipComment(add(p,1)) }
+}
+fn skip(p: Int) -> Int {
+  if ge(p,ld(65540)) { p } else {
+    if isspace(atbyte(p)) { skip(add(p,1)) } else {
+      if eq(atbyte(p),35) { skip(skipComment(add(p,1))) } else { p }
+    }
+  }
+}
+fn peek() -> Int {
+  let p = skip(ld(65536))
+  let ignored = st(65536,p)
+  atbyte(p)
+}
+fn take(c: Int) -> Int {
+  if eq(peek(),c) { let ignored = st(65536,add(ld(65536),1)) 1 } else { 0 }
+}
+fn want(c: Int) -> Int { require(take(c)) }
+fn identEnd(p: Int) -> Int { if isid(atbyte(p)) { identEnd(add(p,1)) } else { p } }
+fn packed(p: Int,n: Int) -> Int {
+  if eq(n,0) { 0 } else { bor(lb(p),shl(packed(add(p,1),sub(n,1)),8)) }
+}
+fn smallCode(p: Int,n: Int) -> Int { if le(n,4) { packed(p,n) } else { -1 } }
+fn name() -> Int {
+  let c = peek()
+  let check = require(isletter(c))
+  let p = ld(65536)
+  let e = identEnd(add(p,1))
+  let a = st(65544,p)
+  let b = st(65548,sub(e,p))
+  let u = st(65536,e)
+  smallCode(p,sub(e,p))
+}
+fn word(c: Int) -> Int { require(eq(name(),c)) }
+fn same(p: Int,n: Int,q: Int,m: Int) -> Int {
+  if ne(n,m) { 0 } else {
+    if eq(n,0) { 1 } else {
+      if eq(lb(p),lb(q)) { same(add(p,1),sub(n,1),add(q,1),sub(m,1)) } else { 0 }
+    }
+  }
+}
+fn ismemory(p: Int,n: Int) -> Int {
+  if eq(n,6) { band(eq(packed(p,4),1869440365),eq(packed(add(p,4),2),31090)) } else { 0 }
+}
+fn builtinArity(c: Int) -> Int { if eq(c,6579297) { 2 } else { if eq(c,6452595) { 2 } else { if eq(c,7107949) { 2 } else { if eq(c,7760228) { 2 } else { if eq(c,7169394) { 2 } else { if eq(c,29029) { 2 } else { if eq(c,25966) { 2 } else { if eq(c,29804) { 2 } else { if eq(c,29799) { 2 } else { if eq(c,25964) { 2 } else { if eq(c,25959) { 2 } else { if eq(c,1684955490) { 2 } else { if eq(c,7499618) { 2 } else { if eq(c,7104627) { 2 } else { if eq(c,7694451) { 2 } else { if eq(c,25708) { 1 } else { if eq(c,25196) { 1 } else { if eq(c,29811) { 2 } else { if eq(c,25203) { 2 } else { if eq(c,1885434484) { 0 } else { -1 } } } } } } } } } } } } } } } } } } } } }
+fn builtinOp(c: Int) -> Int { if eq(c,6579297) { 106 } else { if eq(c,6452595) { 107 } else { if eq(c,7107949) { 108 } else { if eq(c,7760228) { 109 } else { if eq(c,7169394) { 111 } else { if eq(c,29029) { 70 } else { if eq(c,25966) { 71 } else { if eq(c,29804) { 72 } else { if eq(c,29799) { 74 } else { if eq(c,25964) { 76 } else { if eq(c,25959) { 78 } else { if eq(c,1684955490) { 113 } else { if eq(c,7499618) { 114 } else { if eq(c,7104627) { 116 } else { if eq(c,7694451) { 118 } else { if eq(c,25708) { 40 } else { if eq(c,25196) { 45 } else { if eq(c,29811) { 54 } else { if eq(c,25203) { 58 } else { if eq(c,1885434484) { 0 } else { -1 } } } } } } } } } } } } } } } } } } } } }
+fn isreserved(c: Int,p: Int,n: Int) -> Int { bor(ge(builtinArity(c),0),bor(ismemory(p,n),bor(eq(c,28262),bor(eq(c,7628140),bor(eq(c,26217),bor(eq(c,1702063205),eq(c,7630409))))))) }
+fn userName() -> Int {
+  let c = name()
+  let ok = require(eq(isreserved(c,ld(65544),ld(65548)),0))
+  c
+}
+fn functionRow(i: Int) -> Int { add(66000,mul(i,16)) }
+fn findFunction(p: Int,n: Int,i: Int) -> Int {
+  if ge(i,ld(65552)) { -1 } else {
+    let r = functionRow(i)
+    if same(p,n,ld(r),ld(add(r,4))) { i } else { findFunction(p,n,add(i,1)) }
+  }
+}
+fn localRow(i: Int) -> Int { add(70400,mul(i,12)) }
+fn findLocal(p: Int,n: Int,i: Int) -> Int {
+  if ge(i,ld(65560)) { -1 } else {
+    let r = localRow(i)
+    if same(p,n,ld(r),ld(add(r,4))) { ld(add(r,8)) } else { findLocal(p,n,add(i,1)) }
+  }
+}
+fn bind(p: Int,n: Int) -> Int {
+  let count = ld(65560)
+  let idx = ld(65564)
+  let c = require(band(lt(idx,ld(65568)),lt(count,72)))
+  let unique = require(eq(findLocal(p,n,0),-1))
+  let r = localRow(count)
+  let a = st(r,p)
+  let b = st(add(r,4),n)
+  let d = st(add(r,8),idx)
+  let e = st(65560,add(count,1))
+  let f = st(65564,add(idx,1))
+  idx
+}
+fn paramsMore(bindings: Int,n: Int) -> Int {
+  let c = require(lt(n,8))
+  let id = userName()
+  let p = ld(65544)
+  let l = ld(65548)
+  let colon = want(58)
+  let typ = word(7630409)
+  let b = if bindings { bind(p,l) } else { 0 }
+  if take(44) { paramsMore(bindings,add(n,1)) } else { let z = want(41) add(n,1) }
+}
+fn params(bindings: Int) -> Int {
+  let p = want(40)
+  if take(41) { 0 } else { paramsMore(bindings,0) }
+}
+fn resultType() -> Int {
+  let a = want(45)
+  let b = want(62)
+  word(7630409)
+}
+fn skipBraces(p: Int,d: Int) -> Int {
+  let c = require(lt(p,ld(65540)))
+  let b = atbyte(p)
+  if eq(b,35) { skipBraces(skipComment(add(p,1)),d) } else {
+    if eq(b,123) { skipBraces(add(p,1),add(d,1)) } else {
+      if eq(b,125) {
+        if eq(d,1) { add(p,1) } else { skipBraces(add(p,1),sub(d,1)) }
+      } else { skipBraces(add(p,1),d) }
+    }
+  }
+}
+fn scanOne() -> Int {
+  let c = require(lt(ld(65552),256))
+  let w = word(28262)
+  let id = userName()
+  let p = ld(65544)
+  let l = ld(65548)
+  let unique = require(eq(findFunction(p,l,0),-1))
+  let n = params(0)
+  let typ = resultType()
+  let b = want(123)
+  let e = skipBraces(ld(65536),1)
+  let row = functionRow(ld(65552))
+  let a = st(row,p)
+  let d = st(add(row,4),l)
+  let f = st(add(row,8),n)
+  let i = st(65552,add(ld(65552),1))
+  st(65536,e)
+}
+fn scanAll() -> Int {
+  let c = peek()
+  if ge(ld(65536),ld(65540)) { ld(65552) } else {
+    let a = scanOne()
+    scanAll()
+  }
+}
+fn out(v: Int) -> Int {
+  let p = ld(65556)
+  let check = require(lt(p,262144))
+  let a = sb(p,v)
+  st(65556,add(p,1))
+}
+fn lebUAt(p: Int,n: Int) -> Int {
+  let a = sb(p,bor(128,band(n,127)))
+  let b = sb(add(p,1),bor(128,band(shu(n,7),127)))
+  let c = sb(add(p,2),bor(128,band(shu(n,14),127)))
+  let d = sb(add(p,3),bor(128,band(shu(n,21),127)))
+  sb(add(p,4),band(shu(n,28),15))
+}
+fn lebU(n: Int) -> Int {
+  let p = ld(65556)
+  let ok = require(le(add(p,5),262144))
+  let a = lebUAt(p,n)
+  st(65556,add(p,5))
+}
+fn lebS(n: Int) -> Int {
+  let p = ld(65556)
+  let a = lebU(n)
+  if lt(n,0) { sb(add(p,4),bor(lb(add(p,4)),112)) } else { 0 }
+}
+fn section(id: Int) -> Int {
+  let a = out(id)
+  let p = ld(65556)
+  let b = lebU(0)
+  p
+}
+fn closeSize(p: Int) -> Int { lebUAt(p,sub(ld(65556),add(p,5))) }
+fn copyBytes(p: Int,n: Int) -> Int {
+  if eq(n,0) { 0 } else {
+    let a = out(lb(p))
+    copyBytes(add(p,1),sub(n,1))
+  }
+}
+fn emitConst(n: Int) -> Int { let a = out(65) lebS(n) }
+fn parseDigits(n: Int) -> Int {
+  let c = atbyte(ld(65536))
+  if isdigit(c) {
+    let ok = require(le(n,214748364))
+    let digit = sub(c,48)
+    let tailok = require(bor(lt(n,214748364),le(digit,8)))
+    let a = st(65536,add(ld(65536),1))
+    if band(eq(n,214748364),eq(digit,8)) { let noMore = require(eq(isdigit(atbyte(ld(65536))),0)) -2147483648 } else { parseDigits(add(mul(n,10),digit)) }
+  } else { n }
+}
+fn literal(negative: Int) -> Int {
+  let c = require(isdigit(peek()))
+  let n = parseDigits(0)
+  let ok = require(bor(negative,ge(n,0)))
+  if negative { emitConst(sub(0,n)) } else { emitConst(n) }
+}
+fn argList(n: Int) -> Int {
+  let check = require(lt(n,8))
+  let a = expr()
+  if take(44) { argList(add(n,1)) } else { let b = want(41) add(n,1) }
+}
+fn callArgs() -> Int { if take(41) { 0 } else { argList(0) } }
+fn emitBuiltin(c: Int,n: Int) -> Int {
+  let check = require(eq(builtinArity(c),n))
+  let op = builtinOp(c)
+  let a = out(op)
+  if eq(op,40) {
+    let b = out(2)
+    out(0)
+  } else {
+    if eq(op,45) {
+      let d = out(0)
+      out(0)
+    } else {
+      if bor(eq(op,54),eq(op,58)) {
+        let e = out(if eq(op,54) { 2 } else { 0 })
+        let f = out(0)
+        let g = out(65)
+        out(0)
+      } else { 0 }
+    }
+  }
+}
+fn emitCall(p: Int,l: Int,c: Int,n: Int) -> Int {
+  if ge(builtinArity(c),0) { emitBuiltin(c,n) } else {
+    let idx = findFunction(p,l,0)
+    let found = require(ge(idx,0))
+    let arity = ld(add(functionRow(idx),8))
+    let ok = require(eq(arity,n))
+    let a = out(16)
+    lebU(idx)
+  }
+}
+fn emitLocal(p: Int,l: Int) -> Int {
+  let i = findLocal(p,l,0)
+  let check = require(ge(i,0))
+  let a = out(32)
+  lebU(i)
+}
+fn ifExpr() -> Int {
+  let a = expr()
+  let b = out(4)
+  let c = out(127)
+  let d = block()
+  let w = word(1702063205)
+  let e = out(5)
+  let f = block()
+  out(11)
+}
+fn nameExpr() -> Int {
+  let c = name()
+  let p = ld(65544)
+  let l = ld(65548)
+  if eq(c,26217) { ifExpr() } else {
+    if take(40) {
+      let n = callArgs()
+      emitCall(p,l,c,n)
+    } else { emitLocal(p,l) }
+  }
+}
+fn expr() -> Int {
+  let c = peek()
+  if isdigit(c) { literal(0) } else {
+    if eq(c,45) { let n = want(45) literal(1) } else { nameExpr() }
+  }
+}
+fn oneLet() -> Int {
+  let c = userName()
+  let p = ld(65544)
+  let l = ld(65548)
+  let a = want(61)
+  let b = expr()
+  let idx = bind(p,l)
+  let d = out(33)
+  let e = lebU(idx)
+  take(59)
+}
+fn blockBody() -> Int {
+  let p = ld(65536)
+  let c = peek()
+  if isletter(c) {
+    let id = name()
+    if eq(id,7628140) {
+      let a = oneLet()
+      blockBody()
+    } else {
+      let b = st(65536,p)
+      expr()
+    }
+  } else { expr() }
+}
+fn block() -> Int {
+  let a = want(123)
+  let count = ld(65560)
+  let b = blockBody()
+  let c = take(59)
+  let d = want(125)
+  st(65560,count)
+}
+fn repeatOut(n: Int,v: Int) -> Int {
+  if eq(n,0) { 0 } else { let a = out(v) repeatOut(sub(n,1),v) }
+}
+fn makeTypes(n: Int) -> Int {
+  if gt(n,8) { 0 } else {
+    let a = out(96)
+    let b = lebU(n)
+    let c = repeatOut(n,127)
+    let d = lebU(1)
+    let e = out(127)
+    makeTypes(add(n,1))
+  }
+}
+fn makeFunctionIndices(i: Int) -> Int {
+  if ge(i,ld(65552)) { 0 } else {
+    let a = lebU(ld(add(functionRow(i),8)))
+    makeFunctionIndices(add(i,1))
+  }
+}
+fn makeExports(i: Int) -> Int {
+  if ge(i,ld(65552)) { 0 } else {
+    let r = functionRow(i)
+    let n = ld(add(r,4))
+    let a = lebU(n)
+    let b = copyBytes(ld(r),n)
+    let c = out(0)
+    let d = lebU(i)
+    makeExports(add(i,1))
+  }
+}
+fn compileOne(i: Int) -> Int {
+  let a = word(28262)
+  let id = userName()
+  let p = ld(65544)
+  let l = ld(65548)
+  let row = functionRow(i)
+  let ok = require(same(p,l,ld(row),ld(add(row,4))))
+  let b = st(65560,0)
+  let c = st(65564,0)
+  let d = st(65568,add(ld(add(row,8)),64))
+  let args = params(1)
+  let e = require(eq(args,ld(add(row,8))))
+  let f = resultType()
+  let start = ld(65556)
+  let g = lebU(0)
+  let h = out(1)
+  let j = lebU(64)
+  let k = out(127)
+  let m = block()
+  let n = out(11)
+  closeSize(start)
+}
+fn compileAll(i: Int) -> Int {
+  if ge(i,ld(65552)) { 0 } else {
+    let a = compileOne(i)
+    compileAll(add(i,1))
+  }
+}
+fn header() -> Int {
+  let a = out(0)
+  let b = out(97)
+  let c = out(115)
+  let d = out(109)
+  let e = out(1)
+  repeatOut(3,0)
+}
+fn typesSection() -> Int {
+  let p = section(1)
+  let a = lebU(9)
+  let b = makeTypes(0)
+  closeSize(p)
+}
+fn funcsSection() -> Int {
+  let p = section(3)
+  let a = lebU(ld(65552))
+  let b = makeFunctionIndices(0)
+  closeSize(p)
+}
+fn memorySection() -> Int {
+  let p = section(5)
+  let a = out(1)
+  let b = out(0)
+  let c = lebU(16)
+  closeSize(p)
+}
+fn exportSection() -> Int {
+  let p = section(7)
+  let a = lebU(add(ld(65552),1))
+  let b = lebU(6)
+  let c = out(109)
+  let d = out(101)
+  let e = out(109)
+  let f = out(111)
+  let g = out(114)
+  let h = out(121)
+  let i = out(2)
+  let j = lebU(0)
+  let k = makeExports(0)
+  closeSize(p)
+}
+fn codeSection() -> Int {
+  let p = section(10)
+  let a = lebU(ld(65552))
+  let b = st(65536,0)
+  let c = compileAll(0)
+  let d = peek()
+  let check = require(eq(ld(65536),ld(65540)))
+  closeSize(p)
+}
+fn validateBytes(p: Int,n: Int) -> Int {
+  if ge(p,n) { 1 } else {
+    if eq(add(p,1),n) {
+      let c = lb(p)
+      require(bor(band(ge(c,32),le(c,126)),bor(eq(c,9),bor(eq(c,10),eq(c,13)))))
+    } else {
+      let m = div(add(p,n),2)
+      let a = validateBytes(p,m)
+      validateBytes(m,n)
+    }
+  }
+}
+fn compile(n: Int) -> Int {
+  let check = require(band(gt(n,0),le(n,65536)))
+  let a = st(65536,0)
+  let b = st(65540,n)
+  let c = st(65552,0)
+  let d = validateBytes(0,n)
+  let count = scanAll()
+  let ok = require(gt(count,0))
+  let e = st(65556,131072)
+  let f = header()
+  let g = typesSection()
+  let h = funcsSection()
+  let i = memorySection()
+  let j = exportSection()
+  let k = codeSection()
+  sub(ld(65556),131072)
+}

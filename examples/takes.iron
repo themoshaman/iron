@@ -1,0 +1,26 @@
+# Rank a set of takes by their listening scores.
+# Sample ratings only. No audio is read.
+input scores: [Int] = [82, 94, 89, 94, 76]
+
+fn best(xs: [Int], i: Int) -> Int {
+  if i == 0 { at(xs, 0) } else {
+    max(at(xs, i), best(xs, i - 1))
+  }
+}
+
+gate valid(xs: [Int]) {
+  need len(xs) > 0 else "Add at least one take"
+  need len(xs) <= 50 else "Use up to 50 takes"
+  need all([x >= 0 and x <= 100 for x in xs])
+    else "Scores must be between 0 and 100"
+}
+
+verify "Ties keep their score" {
+  best([76, 92, 92], 2) == 92
+}
+
+guard valid(scores)
+# Only emitted expressions wait for the guard.
+emit ["Take " + str(i + 1)
+      for i in range(0, len(scores))
+      if at(scores, i) == best(scores, len(scores) - 1)]

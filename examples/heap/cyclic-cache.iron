@@ -1,0 +1,32 @@
+mode strict
+use Heap.alloc
+use Heap.link
+use Heap.edge
+use Heap.read
+use Heap.unroot
+use Heap.snapshot
+use Heap.snapshotRead
+use Heap.store
+use Heap.commit
+use Heap.collect
+use Heap.stats
+
+pub fn cyclic_cache() -> [Text] needs { Heap } {
+  let a = alloc("parent")
+  let b = alloc("child")
+  let ab = link(a, "child", b)
+  let ba = link(b, "parent", a)
+  let dropB = unroot(b)
+  let reachable = collect()
+  let child = read(edge(a, "child"))
+  let back = read(edge(b, "parent"))
+  let pending = snapshot(b)
+  let old = snapshotRead(pending)
+  let updated = store(b, "new child")
+  let accepted = commit(pending, "late async write")
+  let now = read(b)
+  let dropA = unroot(a)
+  let reclaimed = collect()
+  [child, back, old, now, str(accepted), str(reachable), str(reclaimed), str(at(stats(),0))]
+}
+emit cyclic_cache()

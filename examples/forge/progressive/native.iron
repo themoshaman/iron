@@ -1,0 +1,2 @@
+# Ordinary native function. The current backend requires bounded scalar inputs.
+fn score(n: Int[0..100]) -> Int { n * n + 3 }

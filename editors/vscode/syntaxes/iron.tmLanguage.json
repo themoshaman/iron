@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "IRON",
+  "scopeName": "source.iron",
+  "patterns": [
+    {"name":"comment.line.iron","match":"(#|//).*$"},
+    {"name":"string.quoted.double.iron","begin":"\"","end":"\"","patterns":[{"name":"constant.character.escape.iron","match":"\\\\(?:[\"\\\\/bfnrt]|u[0-9a-fA-F]{4})"}]},
+    {"name":"storage.type.iron","match":"\\b(Int|Text|Bool|Decision|Py)\\b"},
+    {"name":"keyword.control.iron","match":"\\b(input|let|fn|gate|need|else|verify|guard|emit|if|for|in|and|or|not|use|as|pub|needs|kernel|edit|set|mode|move|ensure)\\b"},
+    {"name":"constant.language.iron","match":"\\b(true|false)\\b"},
+    {"name":"constant.numeric.iron","match":"\\b[0-9]+\\b"},
+    {"name":"storage.modifier.iron","match":"@[A-Za-z_][A-Za-z0-9_]*"}
+  ]
+}

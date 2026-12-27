@@ -1,0 +1,1 @@
+{"format":"IRONTRACE/1","version":"0.11.0","source":"fn cube(x:Int)->Int{x*x*x}\nemit cube(3)","inputs":{},"policy":false,"strictTypes":false,"events":[],"result":{"status":"ok","checks":[],"gates":[],"output":[27],"error":null}}

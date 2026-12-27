@@ -1,0 +1,31 @@
+# Real compiler pass: Warshall transitive reachability then union direct effects.
+# Flattened row-major Boolean matrices. Calls are caller -> callee.
+# The IRON engine bootstrap compiles this pure pass using the host effect checker.
+input nodes: Int[1..12]
+input capabilities: Int[1..8]
+input calls: [Bool]
+input direct: [Bool]
+
+fn extendReach(n: Int, k: Int, edges: [Bool]) -> [Bool] {
+  [at(edges, p) or
+    (at(edges, (p / n) * n + k) and at(edges, k * n + p % n))
+    for p in range(0, n*n)]
+}
+
+fn reachable(n: Int, k: Int, edges: [Bool]) -> [Bool] {
+  if k == n { edges } else {
+    reachable(n, k+1, extendReach(n, k, edges))
+  }
+}
+
+fn effectClosure(n: Int, m: Int, reach: [Bool], seed: [Bool]) -> [Bool] {
+  [any([(p / m == j or at(reach, (p / m) * n + j)) and
+        at(seed, j * m + p % m) for j in range(0, n)])
+    for p in range(0, n*m)]
+}
+
+verify "compiler graph dimensions" {
+  len(calls) == nodes*nodes and len(direct) == nodes*capabilities
+}
+
+emit effectClosure(nodes, capabilities, reachable(nodes, 0, calls), direct)

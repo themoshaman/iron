@@ -1,0 +1,29 @@
+name: Source verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify source distribution bytes
+        run: sha256sum --strict -c SHA256SUMS
+      - name: Regenerate current playground and check committed bytes
+        run: |
+          node tools/build.js
+          git diff --exit-code -- IRON-Lab-v0.11.1.html
+      - name: Test source subset
+        run: npm run test:source

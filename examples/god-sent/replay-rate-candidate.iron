@@ -1,0 +1,4 @@
+@max_alloc(0) @no_blocking_io
+fn rate(passed: Int[0..31], total: Int[0..31]) -> Int {
+  if total == 0 { 0 } else { passed * 100 / total }
+}

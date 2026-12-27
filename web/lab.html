@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>IRON · Replay lab</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#101113;--panel:#17181b;--border:#303135;--fg:#f4f4f3;--sub:#a9aab0;--orange:#ff783d;--green:#82e7b5;--yellow:#ffc475;--red:#ff8c80;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header,footer,.tools,.inline,.row,.brand,.actions,button,.tabs{display:flex;align-items:center}
+header,footer,.tools,.row{justify-content:space-between}
+header{padding:18px 2.4vw;gap:12px}
+.brand{gap:12px}.mark{width:37px;height:37px}.word{font-size:24px;font-weight:950;letter-spacing:1px;font-family:Arial,sans-serif;line-height:1}.version{font:11px var(--mono);color:var(--sub);margin-left:-5px}.desc{color:#dedde0;border-left:1px solid #424347;padding-left:16px;margin-left:4px}
+button,select{font:inherit;font-weight:550;cursor:pointer;color:inherit;border:1px solid transparent;border-radius:7px;background:transparent;padding:8px 12px;gap:8px}
+button:hover,select:hover{background:#2a2c30}button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}button svg,.inline svg{width:17px;height:17px;flex-shrink:0}
+.actions{gap:6px}.primary{background:var(--orange);color:#19130f;font-weight:700;padding:10px 18px;gap:9px;margin-left:7px}.primary:hover{background:#ff9360}kbd{opacity:.77;font:11px var(--mono);margin-left:6px}.sub{color:var(--sub)}.border{border-color:var(--border)}.ic{padding:8px;color:var(--sub)}
+main{display:grid;gap:15px;grid-template-columns:minmax(0,1.48fr) minmax(365px,1fr);margin:0 2.4vw;flex:1;min-height:0}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.tools{padding:9px 15px;border-bottom:1px solid var(--border);min-height:57px;gap:4px;background:#1c1d20;flex-wrap:wrap}
+.inline{gap:7px}.inline>svg{color:var(--orange)}
+select{padding:7px 6px;background:#1c1d20;border-color:#38393e;font:13px var(--mono);max-width:48vw}
+.tabs{gap:4px}.tabs button{font-size:13px;padding:7px 10px;color:var(--sub)}.tabs .active{background:#36373d;color:white}
+#editor{flex:1;position:relative;min-height:260px;background:#151619;overflow:hidden}
+#numbers,#paint,#source{margin:0;border:0;font:14px/1.64 var(--mono);letter-spacing:0;font-variant-ligatures:none;tab-size:2;white-space:pre;position:absolute;inset:0;overflow:hidden;padding:19px 18px 38px 0}
+#numbers{width:53px;text-align:right;color:#73757f;padding-right:14px;user-select:none;border-right:1px solid #222428}
+#paint,#source{left:54px;width:calc(100% - 54px);padding-left:17px;overflow:auto;resize:none;outline:none}
+#paint{pointer-events:none;color:#e5e6ec}
+#source{color:transparent;background:transparent;caret-color:#fff;-webkit-text-fill-color:transparent}
+#source::selection{background:#5b85c260}.kw{color:#ffaa75}.ty{color:#94c6ff}.st{color:#a2dbb3}.co{color:#8b8f9b}.nu{color:#deafff}.fn{color:#8cd7e8}
+#leftfoot{font:11px var(--mono);color:#a1a3ac;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 16px;border-top:1px solid #292b30}
+#report{padding:23px;flex:1;overflow:auto;scrollbar-width:thin;min-height:0}
+.big{font-size:26px;letter-spacing:-.75px;line-height:1.2;font-weight:670;margin:6px 0 9px}.ok{color:var(--green)}.warn{color:var(--yellow)}.bad{color:var(--red)}
+.eyebrow,h3{font:600 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:1.25px;color:var(--sub);margin:0}
+h3{margin:25px 0 9px}
+.line{padding:11px 0;border-bottom:1px solid #2c2d31;align-items:flex-start;gap:12px}.line span{overflow-wrap:anywhere}.line .n{white-space:nowrap;font:12px/1.9 var(--mono)}
+.bars{margin:16px 0 0;display:flex;gap:2px;height:16px}.bars i{flex:1;min-width:1px;background:currentColor;opacity:.8;border-radius:1px}
+.log{color:#e1e4eb;background:#101113;border-radius:8px;border:1px solid #292a2f;padding:15px;margin:0;white-space:pre-wrap;font:13px/1.7 var(--mono);overflow-wrap:anywhere}
+.try{border:1px solid #3c3c40;padding:13px 15px;margin-top:22px;border-radius:9px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:11px;color:#c5c6cb;font-size:13px}
+.try button{background:#332820;color:#ffb58e;border-color:#503929;font-size:13px}.try button:hover{background:#47352b}
+.fix{color:var(--orange);border-color:var(--border);margin-top:10px;font-size:13px}
+details{margin-top:21px;color:var(--sub)}summary{cursor:pointer;font-size:13px}details .log{margin-top:10px}
+#edited{font:11px var(--mono);color:var(--yellow)}#trace{width:100%;accent-color:var(--orange);margin:15px 0}
+footer{padding:12px 2.5vw;color:#92949e;font:11px/1.4 var(--mono);gap:12px}
+.dot{height:7px;width:7px;border-radius:50%;background:var(--green)}
+dialog{max-width:min(560px,94vw);border:1px solid #44464c;border-radius:14px;background:var(--panel);color:#dddfe4;padding:24px;max-height:88dvh}
+dialog::backdrop{background:#000a}h2{font-size:21px;margin:0}p{color:#bfc0c8}code{color:#ffba97;font-family:var(--mono)}
+[hidden]{display:none!important}
+@media(min-width:901px){body{height:100dvh;min-height:565px}}
+@media(max-width:900px){main{grid-template-columns:1fr}.desc,.label,kbd{display:none}header{padding:14px 3vw}.word{font-size:20px}.brand{gap:8px}.mark{width:31px;height:31px}.actions{gap:0}.actions button{padding:9px}.primary{margin-left:4px}.version{font-size:10px;margin-left:0}#editor{height:51dvh;flex:none}#numbers,#source,#paint{font-size:12.5px}#numbers{width:35px;padding-right:8px}#source,#paint{left:35px;width:calc(100% - 35px);padding-left:10px}.tools{padding:7px 10px;min-height:49px}#report{padding:19px}footer{font-size:10px}.tabs button{padding:6px 8px}select{font-size:12px}.log{font-size:12px}.tabs{gap:0}.tools .ic{padding:6px}}
+@media(max-width:380px){.brand .version,.tools .inline svg{display:none}.tools{padding:6px}.actions button{padding:8px}}
+.scenario{padding:12px 14px;border-left:2px solid var(--orange);margin-top:15px;background:#26201c;color:#ffc399;font:12px/1.5 var(--mono)}
+.path{font:14px var(--mono);color:#92d5e7}.pills{display:flex;gap:8px;flex-wrap:wrap}.pill{color:#e8e9f4;font:13px var(--mono);padding:7px 10px;background:#25272d;border-radius:6px;overflow-wrap:anywhere;max-width:100%}
+#report button{margin-right:5px;margin-top:8px}#report button.repair{font-weight:650}#report input[type=range]{width:100%;accent-color:var(--orange)}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path fill="#ff783d" d="M1 2h38l-6 9H7zM12 14h16l-4 5v7h-8v-7zM7 29h26l6 9H1z"/></svg><span class="word">IRON</span><span class="version">v0.11.1</span><span class="desc">Replay lab</span></div>
+<div class="actions">
+<input type="file" id="file" hidden accept=".irontrace,application/json">
+<button id="load" class="border" aria-label="Load trace" title="Load a local .irontrace"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7"><path d="M3 19V5h7l3 3h8v11zM9 14l3-3 3 3m-3-3v6"/></svg><span class="label">Load trace</span></button>
+<button id="guide" title="Language guide" aria-label="Language guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span class="label">Guide</span></button>
+<button id="save" title="Save source file" aria-label="Save source file"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span class="label">Save .iron</span></button>
+<button id="run" class="primary"><svg viewBox="0 0 18 18" fill="currentColor"><path d="M4 2v14l12-7z"/></svg>Run<kbd>Ctrl ↵</kbd></button>
+</div>
+</header>
+<main>
+<section class="panel">
+<div class="tools"><div class="inline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-3 18"/></svg><select id="sample" aria-label="Example program"></select></div>
+<div class="tabs"><button class="active" id="srcTab">Source</button><button id="inTab">Inputs</button>
+<button class="ic" id="reset" title="Restore example" aria-label="Restore example"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M3 4v7h7M3 11a9 9 0 1 1 2 7"/></svg></button>
+</div></div>
+<div id="editor"><pre id="numbers" aria-hidden="true"></pre><pre id="paint" aria-hidden="true"></pre><textarea id="source" aria-label="IRON program" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="off" maxlength="65536"></textarea></div>
+<div id="leftfoot"><span id="where">Ln 1, Col 1</span><span id="lang">IRON</span></div></section>
+<section class="panel" id="right"><div class="tools"><div class="tabs"><button id="results" class="active">Results</button><button id="events">Replay</button><button id="frames">Steps</button><button id="json">JSON</button></div><span id="edited"></span></div>
+<div id="report" aria-live="polite"></div></section></main>
+<footer><div class="inline"><span class="dot"></span> Local interpreter · Offline</div><span>Recorded and simulated services · CPU compute</span></footer>
+<dialog id="manual"><div class="row"><h2>Writing IRON</h2><button class="border" id="close">Close</button></div>
+<p>Choose a sample, edit the source and press <b>Run</b>. Changes stay in this tab until you reset or close it. Save exports the source. Inputs are separate JSON overrides.</p>
+<h3>Start small</h3><pre class="log">fn double(x: Int) -&gt; Int { x * 2 }
+verify "Positive" for x in range(1, 5) {
+  double(x) &gt; 0
+}
+emit double(21)</pre>
+<p><code>range(a, b)</code> includes a and excludes b. Lists contain one type. Functions return their final expression.</p>
+<h3>Decisions</h3><p><code>gate</code> collects reasons. A failed <code>verify</code> or a rejected <code>guard</code> suppresses all output. Checks cover only the supplied cases. The approval demo uses simulated names and a boolean.</p>
+<h3>Ownership</h3><p><code>edit</code> writes to a private copy of a scalar list. Its temporary name can only be a write target. <code>move</code> consumes a binding in its local scope.</p>
+<h3>Queue incident</h3><p>Open queue.iron and choose Verify repair. Inspect the diff, run the candidate in a new tab in the example list, then return to queue.iron to rewind both workers under Distributed steps. The recording contains only fixture data.</p><h3>Effects and replay</h3><p><b>Load trace</b> opens an IRON 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 or 0.10 recording and reconstructs its state without contacting live services. <b>Steps</b> shows local values, scope changes and any recorded failure. The trace includes source, inputs, effects and the result. Inspect it before sharing. Open <b>effects.iron</b>. Step through the recorded requests, return values and local variables. Replay runs again using the recorded responses. This page uses a fixed clock, a deterministic draw and a CPU implementation of the sample kernel. File and network handlers are unavailable.</p>
+<h3>Strict checks</h3><p><code>mode strict</code> adds compile-time integer interval checks. Each <code>pub fn</code> must declare its effects. The command-line kit includes native kernel builds and an AST export.</p></dialog>
+<script>
+/*ENGINE*/
+</script>
+<script>
+'use strict';
+const samples=/*EXAMPLES*/;
+const defaults=/*DEFAULTS*/;
+const cluster=/*CLUSTER*/;
+const $=id=>document.getElementById(id);
+const src=$('source'),panel=$('report'),select=$('sample');
+const el=(tag,cls,value,parent=panel)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(value!=null)node.textContent=value;parent.append(node);return node};
+const draft={},fmt=x=>JSON.stringify(x,null,2);
+draft.queue={source:samples.queue,inputs:"{}",tape:cluster.spans[0].tape,group:cluster};
+let tape,loaded=0,key,tab='source',view='results',r,elapsed=0,dirty=false;
+for(const k of Object.keys(samples))select.add(new Option(k+'.iron',k));
+function sync(){
+  $('paint').scrollTop=src.scrollTop;$('paint').scrollLeft=src.scrollLeft;
+  $('numbers').scrollTop=src.scrollTop;
+}
+function position(){
+  const before=src.value.slice(0,src.selectionStart).split('\n');
+  $('where').textContent='Ln '+before.length+', Col '+(before.at(-1).length+1);
+}
+function paint(){
+  const text=src.value;
+  $('numbers').textContent=text.split('\n').map((_,i)=>i+1).join('\n')+'\n ';
+  const escaped=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const pattern=/"(?:[^"\\\n]|\\.)*"|#[^\n]*|\/\/[^\n]*|\b(?:input|let|fn|gate|need|else|verify|guard|emit|for|in|if|and|or|not|pub|kernel|use|needs|as|mode|strict|edit|set|move|ensure|max_alloc|no_blocking_io)\b|\b(?:Text|Bool|Int|Decision|Py)\b|\b(?:\d+|true|false)\b|\b[A-Za-z_]\w*(?=\()/g;
+  let html='',at=0;
+  for(const m of text.matchAll(pattern)){
+    const s=m[0],type=s[0]==='"'?'st':/^(#|\/)/.test(s)?'co':/^(Int|Bool|Text|Decision|Py)$/.test(s)?'ty':/^(\d|true|false)/.test(s)?'nu':text[m.index+s.length]==='('?'fn':'kw';
+    html+=escaped(text.slice(at,m.index))+'<span class="'+type+'">'+escaped(s)+'</span>';at=m.index+s.length;
+  }
+  $('paint').innerHTML=html+escaped(text.slice(at))+'\n ';
+  position();sync();
+}
+function edit(t){
+  tab=t;src.value=draft[key][tab];src.scrollTop=src.scrollLeft=0;src.setSelectionRange(0,0);
+  $('srcTab').classList.toggle('active',tab==='source');$('inTab').classList.toggle('active',tab!=='source');
+  $('lang').textContent=tab==='source'?'IRON  ·  UTF-8':'JSON  ·  Input overrides';
+  src.setAttribute('aria-label',tab==='source'?'IRON program':'Input overrides');paint();
+}
+function selectProgram(reset=false) {
+  key=select.value;
+  if(reset || !draft[key])draft[key]={source:samples[key],inputs:defaults[key]||'{}',tape:draft[key]?.tape,group:draft[key]?.group};
+  edit('source');run(false);
+}
+function switchView(v){view=v;for(const id of ['results','events','frames','json'])$(id).classList.toggle('active',v===id);render()}
+function run(scroll=true,replay=null){
+  const start=performance.now(),d=draft[key];
+  try {
+    tape=null;
+    const inputs=JSON.parse(d.inputs);
+    if (d.tape && d.source===d.tape.source && fmt(inputs)===fmt(d.tape.inputs)) {
+      tape=d.tape;r=Iron.replay(tape);
+    } else {
+      const snap=Iron.capture(d.source,{inputs,handlers:Iron.simulation()});
+      r=snap.report;tape=snap.tape;
+    }
+  }catch(e){r={status:'error',checks:[],gates:[],output:[],error:{code:e instanceof SyntaxError?'JSON':'LAB',message:e.message}}}
+  elapsed=performance.now()-start;dirty=false;$('edited').textContent='';
+  switchView(replay?'events':'results');
+  if(scroll && innerWidth<=900)$('right').scrollIntoView({behavior:'smooth'});
+}
+function action(label,fn,parent=panel,cls='fix'){
+  const b=el('button',cls,label,parent);b.onclick=fn;return b;
+}
+function render(){
+  panel.replaceChildren();panel.scrollTop=0;
+  if(view==='cluster'){
+    const group=draft[key].group,history=IronHeal.stitch(group);
+    el('div','eyebrow',history.spans.length+' spans · causal order');
+    const title=el('div','big'),slider=el('input'),index=el('p','sub');
+    slider.type='range';slider.min=0;slider.max=history.frames.length-1;
+    slider.value=Math.max(0,history.frames.findIndex(f=>f.failure));slider.setAttribute('aria-label','Distributed step');
+    const row=el('div','row'),prev=action('← Earlier',()=>{slider.stepDown();show()},row,'border');
+    const next=action('Later →',()=>{slider.stepUp();show()},row,'border');
+    const line=el('pre','log'),details=el('pre','log');
+    function show(){
+      const i=+slider.value,f=history.frames[i],span=group.spans.find(s=>s.id===f.span);
+      title.textContent=f.kind;index.textContent=f.span+' · step '+(i+1)+' / '+history.frames.length;
+      line.textContent=f.line+'   '+span.tape.source.split('\n')[f.line-1].trim();
+      details.textContent=fmt(f);prev.disabled=i===0;next.disabled=i===history.frames.length-1;
+    }
+    slider.oninput=show;show();
+    action('Inspect this span',()=>{const id=history.frames[+slider.value].span;
+      loadTrace(JSON.stringify(group.spans.find(s=>s.id===id).tape),group)});
+    el('p','sub','Independent workers appear in file order. Each linked service runs between request and response.');
+    return;
+  }
+  if(view==='json') {el('pre','log',fmt(r));return}
+  if(view==='frames'){
+    const frames=r.frames||[];
+    el('div','eyebrow',r.replayed?'Replay · verified match':'Execution history');
+    if(!frames.length){el('p','sub','No recorded steps. A static error can stop a run before execution.');traceControls();return;}
+    const title=el('div','big'),slider=el('input');
+    slider.type='range';slider.id='trace';slider.min=0;slider.max=frames.length-1;
+    slider.value=r.status==='ok'?0:frames.length-1;slider.setAttribute('aria-label','Execution step');
+    const row=el('div','row'),prev=action('← Previous',()=>{slider.stepDown();show()},row,'border'),index=el('span','sub','',row),next=action('Next →',()=>{slider.stepUp();show()},row,'border');
+    const stack=el('p','sub');el('h3','','Local values');const locals=el('pre','log');
+    const type=el('h3','','Details'),details=el('pre','log');
+    function show(){
+      const i=+slider.value,frame=frames[i];
+      const {kind,line,column,stack:path,locals:vars,...rest}=frame;
+      title.textContent=kind;title.className='big '+(rest.failure?'bad':'');
+      stack.textContent='main'+(path.length?'  /  '+path.join('  /  '):'')+'  ·  '+line+':'+column;
+      index.textContent=(i+1)+' / '+frames.length+' · line '+line;
+      locals.textContent=fmt(vars);details.textContent=fmt(rest);
+      type.hidden=details.hidden=!Object.keys(rest).length;
+      prev.disabled=!i;next.disabled=i===frames.length-1;
+      if(tab==='source'&&!dirty){
+        const rowHeight=typeof getComputedStyle==='function'?parseFloat(getComputedStyle(src).lineHeight):22;
+        src.scrollTop=Math.max(0,(line-6)*rowHeight);
+        $('numbers').innerHTML=src.value.split('\n').map((_,j)=>j+1===line?'<b class="warn">'+(j+1)+'</b>':String(j+1)).join('\n')+'\n ';
+        sync();
+      }
+    }
+    slider.oninput=show;show();
+    if(r.truncated)el('p','warn','The step history reached its display limit.');
+    traceControls();return;
+  }
+  if(view==='events'){
+    const trace=r.trace||[];
+    el('div','eyebrow','Effect history');
+    if(!trace.length){
+      el('h2','big','No effects recorded');
+      el('p','sub','Try a program with a clock, a random draw and a compute request.');
+      action('Open effects.iron',()=>{select.value='effects';selectProgram();switchView('events')});traceControls();return;
+    }
+    const title=el('div','big'),slider=el('input');slider.type='range';slider.id='trace';slider.min=0;slider.max=trace.length-1;slider.value=0;slider.setAttribute('aria-label','Recorded event');
+    const row=el('div','row'),prev=action('← Back',()=>{slider.stepDown();show()},row,'border'),index=el('span','sub','',row),next=action('Next →',()=>{slider.stepUp();show()},row,'border');
+    el('h3','','Recorded value');const val=el('pre','log');
+    el('h3','','Arguments and local bindings');const args=el('pre','log');
+    function show(){const i=+slider.value,t=trace[i];title.textContent=t.request.operation;
+      index.textContent=(i+1)+' / '+trace.length+' · line '+t.request.line;
+      val.textContent=fmt(t.failure||t.value);args.textContent=fmt({args:t.request.args,locals:t.locals});prev.disabled=!i;next.disabled=i===trace.length-1}
+    slider.oninput=show;show();
+    traceControls();
+    return;
+  }
+  const status=r.status,ok=status==='ok',held=status==='withheld',color=ok?'ok':held?'warn':'bad';
+  const checks=r.checks,passed=checks.reduce((t,c)=>t+c.cases-(c.passed?0:1),0),total=checks.reduce((t,c)=>t+c.total,0);
+  const row=el('div','row');el('span','eyebrow','Run report',row);el('span','sub',elapsed.toFixed(2)+' ms',row);
+  el('div','big '+color,ok?'Run passed':held?'Output withheld':status==='failed'?'Counterexample found':'Run stopped');
+  el('div','sub',(total?passed+' of '+total+' cases passed':'No cases checked')+'  ·  '+r.output.length+' output'+(r.output.length===1?'':'s'));
+  if(total){
+    const bars=el('div','bars '+(passed===total?'ok':'bad'));bars.setAttribute('aria-hidden','true');
+    for(let i=0;i<Math.min(65,total);i++)el('i',i/Math.min(65,total)<passed/total?'ok':'',null,bars);
+  }
+  if(r.replayed)el("p","ok","Replay matched the saved result.");
+  if(key==='queue'&&r.replayed&&r.error){
+    el('div','scenario','Empty queue · 2 workers · 5 recorded effects');
+    el('p','sub','The dashboard stopped while calculating a percentage. Inspect the exact call or test a possible fix below.');
+  }
+  if(r.error){
+    const e=r.error;el('h3','bad',e.code+(e.line?' · line '+e.line+', column '+e.column:''));
+    el('pre','log',e.message);
+    if(r.failurePoint?.stack?.length){
+      const p=r.failurePoint;
+      el('p','path',p.stack.join(' → '));
+      const args=el('div','pills');
+      for(const [k,v] of Object.entries(p.locals).slice(0,6))el('span','pill',k+' = '+JSON.stringify(v).slice(0,50),args);
+    }
+    if(e.code==='ZERO'&&!dirty&&tape){
+      el('p','sub','Try a zero result for an empty denominator. Review the policy before using the patch.');
+      const repairButton=action('Verify repair',()=>{
+        if(dirty)return;
+        try{
+          const p=IronHeal.propose(tape),v=p.report;
+          panel.replaceChildren();
+          el('div','eyebrow','Verified candidate · review required');
+          el('div','big ok',v.cases.toLocaleString('en-US')+' cases checked');
+          el('p','sub',v.preserved+' results unchanged · '+v.repaired+' faults handled · '+v.events+' effects replayed');
+          el('h3','','Proposed change');el('pre','log',p.patch.split('\n').filter(s=>/^[+-][^+-]/.test(s)).join('\n'));
+          const original=tape;
+          action('Run candidate',()=>{
+            if(dirty||original!==tape)return;
+            const fixed=Iron.capture(p.candidate,{inputs:original.inputs,policy:original.policy,strictTypes:original.strictTypes,replay:original.events});
+            if(fixed.report.status!=='ok'||fixed.tape.events.length!==original.events.length)throw Error('Replay failed.');
+            loadTrace(JSON.stringify(fixed.tape));switchView('results');
+          });
+          action('Save diff',()=>download('repair.patch',p.patch),panel,'border');
+          action('Back to crash',()=>switchView('results'),panel,'border');
+          el('h3','','Verification record');el('pre','log',fmt(v));
+        }catch(err){el('p','bad',err.message);}
+      });
+      repairButton.className='primary repair';
+    }
+    if(e.fix&&!dirty){
+      el('p','sub',e.fix.kind+' · replace with '+e.fix.text);
+      action('Apply and recheck',()=>{try{draft[key].source=Iron.patch(draft[key].source,e.fix);edit('source');run(false)}catch(x){el('p','bad',x.message)}});
+    }
+  }
+  if(draft[key].group&&!dirty)action('Distributed steps',()=>switchView('cluster'),panel,'border');
+  if(r.guarantees?.length){const det=el('details');el('summary','','Contracts and budgets',det);el('pre','log',fmt(r.guarantees),det);}
+  if(checks.length)el('h3','','Verification');
+  for(const c of checks){
+    const l=el('div','line row');el('span','',c.name,l);el('span','n '+(c.passed?'ok':'bad'),(c.passed?'✓ ':'× ')+c.cases+' / '+c.total,l);
+    if(c.witness){el('p','sub','First failure at line '+c.line);el('pre','log',fmt(c.witness))}
+  }
+  if(r.gates.length)el('h3','','Decision');
+  for(const g of r.gates){
+    const l=el('div','line row');el('span','',g.gate,l);el('span','n '+(g.allowed?'ok':'warn'),g.allowed?'✓ Allowed':'Withheld',l);
+    for(const reason of g.reasons)el('p','warn',reason);
+  }
+  if(r.output.length){
+    el('h3','','Output');el('pre','log',r.output.map(x=>typeof x==='string'?x:JSON.stringify(x)).join('\n'));
+  }
+  if(key==='infinity' && !dirty){
+    const box=el('div','try');el('span','',held?'Use all three reviewers.':'What if G votes twice?',box);
+    action(held?'Restore votes':'Duplicate vote',()=>{draft[key].inputs=held?'{}':fmt({votes:['G','C','G']});edit('inputs');run(false)},box);
+  }
+  if(key==='revision' && held && !dirty){
+    const box=el('div','try');el('span','','Neon reviewed R29 in the example.',box);
+    action('Try matching sample',()=>{draft[key].inputs=defaults.revision.replace('R29','R30');edit('inputs');run(false)},box);
+  }
+  if(key==='combo' && !ok && draft[key].source.includes('hands == 2')){
+    const box=el('div','try');el('span','','Allow one or two hands.',box);
+    action('Fix the condition',()=>{draft[key].source=draft[key].source.replace('hands == 2','hands in [1, 2]');edit('source');run(false)},box);
+  }
+  if(r.frames?.length&&r.status!=='ok')action('Inspect execution steps →',()=>switchView('frames'));
+  if(r.trace?.length)action('Inspect '+r.trace.length+' recorded effects →',()=>switchView('events'));
+  if(r.stats){
+    const det=el('details');el('summary','','Compiler details',det);
+    el('pre','log',fmt({mode:r.strictTypes?'strict':'script',definitions:r.stats,effects:r.effects,steps:r.steps}),det);
+  }
+}
+function traceControls(){
+  if(!tape||dirty)return;
+  if(draft[key].group)action('Distributed steps',()=>switchView('cluster'),panel,'border');
+  const buttons=el('div','inline');
+  action('Replay from start',()=>{
+    if(dirty)return;
+    try{
+      r=Iron.replay(tape);render();
+      el('p','ok',r.error?'Replay reproduced the failure.':'Replay matched the original output.');
+    }catch(e){el('p','bad',e.message)}
+  },buttons);
+  action('Save trace',()=>{
+    if(dirty)return;
+    download(key+'.irontrace',JSON.stringify(tape));
+  },buttons);
+  el('p','sub','Trace files include source, inputs and effect values. Review before sharing.');
+}
+function download(name,text) {
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/octet-stream'}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function loadTrace(raw,group=null){
+  let t=JSON.parse(raw);const start=performance.now();
+  if(t.format==='IRON-DISTRIBUTED/1'){
+    const summary=IronHeal.stitch(t);group=t;
+    t=t.spans.find(s=>s.id===summary.roots[0]).tape;
+  }
+  if(t.format==='IRON-NATIVE/1')t=Iron.normalizeNative(t);
+  const report=Iron.replay(t);
+  const name='trace_'+(++loaded);select.add(new Option(name+'.iron',name));
+  select.value=key=name;tape=t;r=report;
+  samples[name]=t.source;defaults[name]=fmt(t.inputs);
+  draft[name]={source:t.source,inputs:fmt(t.inputs),tape:t,group};dirty=false;$('edited').textContent='';
+  elapsed=performance.now()-start;edit('source');switchView('frames');
+}
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const f=$('file').files[0];$('file').value='';if(!f)return;
+  try{if(f.size>8000000)throw Error('Trace exceeds 8 MB.');loadTrace(await f.text())}
+  catch(e){el('p','bad','Cannot load trace. '+e.message);panel.scrollTop=panel.scrollHeight}
+};
+src.oninput=()=>{draft[key][tab]=src.value;dirty=true;$('edited').textContent='Edited · run again';paint()};
+src.onscroll=sync;src.onkeyup=position;src.onclick=position;src.onselect=position;
+src.onkeydown=e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();src.setRangeText('  ',src.selectionStart,src.selectionEnd,'end');src.oninput()}};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!$('manual').open){e.preventDefault();run()}});
+$('srcTab').onclick=()=>edit('source');$('inTab').onclick=()=>edit('inputs');
+for(const id of ['results','events','frames','json'])$(id).onclick=()=>switchView(id);
+$('guide').onclick=()=>$('manual').showModal();$('close').onclick=()=>$('manual').close();
+$('reset').onclick=()=>{if((draft[key].source===samples[key] && draft[key].inputs===(defaults[key]||'{}'))||confirm('Discard edits and restore this example?'))selectProgram(true)};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([draft[key].source],{type:'text/plain'}));a.download=key+'.iron';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+select.onchange=()=>selectProgram();$('run').onclick=()=>run();selectProgram();
+</script></body></html>

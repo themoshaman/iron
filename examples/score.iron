@@ -1,0 +1,5 @@
+mode strict
+# Every intermediate must fit into the kernel's signed range.
+kernel score(x: Int[-1024..1024]) -> Int {
+  x * x + 3
+}

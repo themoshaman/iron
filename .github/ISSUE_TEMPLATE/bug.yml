@@ -1,0 +1,32 @@
+name: Reproducible bug
+description: Report a compiler, interpreter, tooling or docs problem using synthetic data.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: "For security-sensitive reports, use SECURITY.md. Do not include secrets, private traces or device identifiers."
+  - type: input
+    id: version
+    attributes:
+      label: IRON version and platform
+      placeholder: "0.11.1, Node 24, Linux x64"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal IRON reproduction and exact command
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true

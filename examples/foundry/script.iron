@@ -1,0 +1,9 @@
+#!/usr/bin/env iron
+# A real script using the same typed runtime.
+input args: [Text] = []
+fn label(x: Text) -> Text { "Hello, " + x + "!" }
+let names = if len(args) == 0 { ["IRON"] } else { args }
+let greetings = [label(n) for n in names]
+emit greetings
+emit "Recipients:"
+emit len(greetings)

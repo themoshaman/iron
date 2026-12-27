@@ -1,0 +1,26 @@
+[
+  {
+    "id": "empty",
+    "file": "span-0.irontrace"
+  },
+  {
+    "id": "empty-service",
+    "parent": {
+      "id": "empty",
+      "event": 3
+    },
+    "file": "span-1.irontrace"
+  },
+  {
+    "id": "active",
+    "file": "span-2.irontrace"
+  },
+  {
+    "id": "active-service",
+    "parent": {
+      "id": "active",
+      "event": 3
+    },
+    "file": "span-3.irontrace"
+  }
+]

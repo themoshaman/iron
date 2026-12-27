@@ -1,0 +1,8 @@
+# Supported scalar inference, plus the explicitly hosted list and call boundaries.
+fn positive(x: Int) -> Bool { x > 0 }
+let report = if true { "IRON" + " compiler" } else { "fallback" }
+emit report
+emit 3 * (2 + 1)
+emit (false or true) and not false
+emit positive(2)
+emit [1,2,3]

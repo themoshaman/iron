@@ -1,0 +1,2 @@
+synthesize fn choose(a: Int[0..2]) -> Int[0..5]
+ensure output >= a

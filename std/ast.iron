@@ -1,0 +1,23 @@
+# Each binding owns a half-open interval of nodes in a preorder walk.
+# A read in the initializer is outside that binding's scope.
+input tags: [Text]
+input names: [Text]
+input startsAt: [Int]
+input endsAt: [Int]
+input bindings: [Int]
+
+fn used(i: Int, kinds: [Text], values: [Text], first: Int, stop: Int) -> Bool {
+  any([at(kinds,j) == "read" and at(values,j) == at(values,i)
+       for j in range(first, stop)])
+}
+
+fn classify(kinds: [Text], values: [Text], indices: [Int], lo: [Int], hi: [Int]) -> [Text] {
+  let work = move kinds
+  let unused = [i for i in indices if
+    not starts(at(values,i), "_") and not used(i,work,values,at(lo,i),at(hi,i))]
+  [if i in unused { "unused" } else { at(work,i) } for i in range(0,len(work))]
+}
+
+let marked = classify(tags,names,bindings,startsAt,endsAt)
+let final = move marked
+emit [i for i in bindings if at(final,i) == "unused"]

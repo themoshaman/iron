@@ -1,0 +1,40 @@
+# Temper verification and provenance stress report
+
+## Reproduced and repaired
+
+1. **Signed-zero regression.** The Forge verifier's canonical JSON rejected explicit JSON `-0`, even though IRON's input/value charging normalizes signed zero to ordinary zero. Temper canonicalizes the same accepted safe integer and the two semantic inputs share the same deterministic test result and output.
+2. **Loaded-code versus disk-hash stale-cache false promotion.** In a disposable copy of frozen Forge, an already loaded interpreter accepted a test, its copied compiler source was then modified to invert Boolean literals, and its still-running verifier labeled an old result with the new file hash. A fresh process reused the stale cached `verified` result despite the same fresh compiler's uncached test returning `failed`. No actual compiler or user project was modified for this reproduction. Temper captures the verifier-associated TCB snapshot at module initialization, checks stability before compiler/solver/cache work and after execution/solve, and refuses changed source with a restart-required message. Test confirms stale process refusal and fresh uncached failure under the synthetic changed compiler.
+3. **Related proof/receipt stale provenance.** In a disposable frozen copy, the stale loaded compiler issued a valid-looking UNSAT proof with a newly changed compiler digest and subsequently signed a synthetic job receipt, although the fresh updated compiler refused the source. Temper's proof-binary verifier captures its loaded tooling snapshot and refuses changed files at issue and recheck (including receipt `run` and `verifyArtifacts` transitively). The existing exact-witness certificate format is unchanged. Ordinary signature-only receipt validation continues to authenticate historical signer assertions, not a fresh proof check. Ephemeral test keys were not retained.
+4. **Ambiguous cache envelope.** A local envelope could previously accept a duplicate JSON field when the parsed contents happened to match the original authenticated record. Temper requires exact JSON envelope encoding, known outer/record fields and valid HMAC; truncated, duplicate-field, extra-field, modified and imported records cause actual reexecution instead of cache acceptance. This is unambiguous local cache format hardening, not a claim that HMAC was cryptographically broken.
+5. **Explicit proof identity.** Proved and solver-returned unchecked rows now expose the actual configured Z3 library/version/identity hash and compiler version/TCB hash, in addition to the query/dependency hashes. A process timeout is explicitly unchecked; actual Z3 `unknown` is separately labeled as possibly timed out. Existing proof-cache keys still bind actual engine identity, options, dependencies and fixtures.
+
+Evidence files: `evidence/temper/verify/stale-tcb-reproduction.json`, `stale-proof-receipt-reproduction.json`, `preloaded-before-import-boundary.json`, `temper-tests-initial.log`, `timeout-retest.log`, and `proof-temper-tests.log`. The JSON evidence contains only synthetic outcomes, no signing key, cache authentication key, private inputs or device information.
+
+## Retained and independent controls
+
+- Existing Forge regression suite retained (14 cases).
+- Independent `test/verify-temper.test.js`: signed zero; loaded TCB change; actual bounded nonlinear Z3 unknown (1 ms twice, no proof cache entry); actual old/new Z3 library identity change; ambiguous/tampered/imported cache; cached deterministic failure and corrected source; guarded arithmetic overflow and nested refinements; seeded six-function arithmetic family. The latter matches 378 BigInt-computed independent bounded results with all six real SMT UNSAT obligations.
+- Initial independent stress run: 7/8 passed. The one test required the difficult nonlinear query to prove at a fixed larger 3 s limit while other builds consumed CPU. It correctly remained unchecked; both 1 ms attempts were unknown and uncached. Corrected only the test expectation to use a separately known-small actual UNSAT control at 10 s rather than demand a hardware-dependent solve time. Targeted corrected test passed 1/1. Thus all eight groups had passing evidence across the initial run plus corrected targeted rerun. The later final-source combined run below additionally passed all eight in one clean run.
+- Independent `test/proof-temper.test.js`: 1/1 passed. Actual initial proof/receipt, then four stale artifact-path refusals and independent historical signature-only check.
+
+Commands (Linux, available local Z3/Python required):
+
+```
+IRON_PYTHON=/tmp/iron-temper-venv/bin/python IRON_Z3=/tmp/iron-temper-venv/lib/python3.12/site-packages/z3/lib/libz3.so node --test --test-concurrency=1 test/verify-forge.test.js test/verify-temper.test.js test/proof-temper.test.js test/load-provenance-temper.test.js
+```
+
+Final-source combined rerun: **27/27 passed, 0 failed, 0 skipped**, in 154.656 seconds under concurrent build/test load, with explicit Z3 5.5.0. This includes all 14 retained Forge tests, all eight independent stress tests, the proof/receipt guard and all four load-time identity tests. It also includes actual distinct system and 5.5 Z3 library identity invalidation. Exact transcript: `evidence/temper/verify/final-verifier-provenance-suite.log`.
+
+The absolute temp environment is an observed local test location, not an install requirement. Real version 5.5 was explicitly selected for stress tests; installed system library was separately used in the actual two-engine identity change control.
+
+## Follow-up: preloaded-before-import provenance boundary closed
+
+A third disposable synthetic test originally preloaded the compiler, changed its file, then imported the verifier for the first time: the snapshot saw new bytes while compiler exports remained old, and a fresh process reused the mislabeled cached result. The retained `preloaded-before-import-boundary.json` is a **historical reproducer**, not a statement that the final Temper source still has this flaw.
+
+Final Temper now exports a Node-only immutable, nonenumerable load-time source SHA256 from the actual seven loaded JS modules: `iron.js`, `checks.js`, `complexity.js`, `effect-pass.js`, `backend.js`, `selfhost-backend.js`, and `selfhost-parser.js`. Their loaded identities are compared against the verifier/proof TCB snapshot before accepting any cache, issuing/rechecking proof, or signing/rechecking a receipt that depends on that proof. Resources read dynamically remain pinned as before. A stale preloaded direct or transitive dependency now refuses before cache creation or issuance, even if the verifier/proof module was imported only after the edit.
+
+`test/load-provenance-temper.test.js`: **4/4 passed**. The exact earlier pre-import synthetic mutation now refuses before creating a cache, a fresh process returns the new compiler's genuine failed test, independently preloaded checker and backend mutations refuse, and a browser VM runs unchanged UMD modules with no Node identity properties. Node identities equal file SHA256 and are immutable/nonenumerable. Log: `evidence/temper/verify/load-provenance-tests.log`.
+
+The loaded-source identity is captured by Node at initialization. This is not resistance to a hostile same-account actor modifying JavaScript exports, manipulating require.cache or racing the loader's own filesystem reads; these remain within the trusted local runtime boundary. Restart the entire process on TCB changes rather than attempting hot replacement of compiler modules. A clean CLI invocation naturally starts afresh. The proof/receipt format is unchanged; historical certificates with older TCB hashes still require their original verifier version as before.
+
+The Tier 2 proof profile remains bounded scalar/pure as documented in VERIFY-FORGE.md. Passing finite tests are not a universal proof, and unknown results—including actual timeout—are not success or failure proofs. Whole-source deterministic finite caching is conservative; OS ACL-supported Windows persistent cache remains unavailable.

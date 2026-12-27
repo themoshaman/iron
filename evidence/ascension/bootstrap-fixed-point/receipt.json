@@ -1,0 +1,37 @@
+{
+  "status": "verified-subset-fixed-point",
+  "profile": "IRON Bootstrap integer/i32 function profile with explicit linear-memory intrinsics",
+  "sourceBytes": 13043,
+  "sourceSha256": "e035740901f3acf0f284ba9ba8ad0309e4913250e5a48f8984c2b863f88706a0",
+  "stage0Seed": {
+    "engine": "independent JS stage-0",
+    "bytes": 11190,
+    "sha256": "6aff9bdae58bc32f38a56a0ebbc8c5ff559bd52e1c7cece245af388d5d8608d7"
+  },
+  "stage1": {
+    "engine": "import-free WASM seed compiler",
+    "bytes": 11190,
+    "sha256": "6aff9bdae58bc32f38a56a0ebbc8c5ff559bd52e1c7cece245af388d5d8608d7"
+  },
+  "stage2": {
+    "engine": "import-free WASM stage1 compiler",
+    "bytes": 11190,
+    "sha256": "6aff9bdae58bc32f38a56a0ebbc8c5ff559bd52e1c7cece245af388d5d8608d7"
+  },
+  "stage3": {
+    "engine": "import-free WASM stage2 compiler",
+    "bytes": 11190,
+    "sha256": "6aff9bdae58bc32f38a56a0ebbc8c5ff559bd52e1c7cece245af388d5d8608d7"
+  },
+  "exactByteEquality": true,
+  "stage1AndLaterHostCodegenFallback": false,
+  "compilerImports": [],
+  "fullIronSelfHosting": false,
+  "hostResponsibilities": [
+    "stage0 seeding",
+    "byte transport",
+    "WASM validation and execution",
+    "compare/hash artifacts"
+  ],
+  "trustBoundary": "Host trusts WASM engine/spec and independent stage-0 seed. Profile is not general IRON and has raw guest linear-memory intrinsics."
+}

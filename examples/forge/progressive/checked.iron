@@ -1,0 +1,6 @@
+# Int[0..100] is the current checked argument precondition.
+@max_alloc(0) @no_blocking_io @complexity(O(1))
+fn score(n: Int[0..100]) -> Int
+ensure output >= 3 { n * n + 3 }
+
+emit score(5)

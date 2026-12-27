@@ -1,0 +1,53 @@
+# Native IRON implementation of the bounded arithmetic WebAssembly module writer.
+# The host transports validated arithmetic IR and ASCII symbol bytes only.
+input symbol: [Int]
+input low: Int
+input high: Int
+input operations: [Int]
+input operands: [Int]
+
+fn unsignedLeb(n: Int) -> [Int] {
+  if n < 128 { [n] } else { [128+n%128] + unsignedLeb(n/128) }
+}
+fn floor128(n: Int) -> Int {
+  if n < 0 { (n-127)/128 } else { n/128 }
+}
+fn signedLeb(n: Int) -> [Int] {
+  let q = floor128(n)
+  let b = n-q*128
+  if (q == 0 and b < 64) or (q == -1 and b >= 64) { [b] } else {
+    [128+b] + signedLeb(q)
+  }
+}
+fn sized(bytes: [Int]) -> [Int] { unsignedLeb(len(bytes)) + bytes }
+fn section(id: Int, bytes: [Int]) -> [Int] { [id] + sized(bytes) }
+fn opcode(op: Int, operand: Int) -> [Int] {
+  if op == 0 { [32,0] } else {
+    if op == 1 { [65]+signedLeb(operand) } else {
+      if op == 2 { [106] } else { if op == 3 { [107] } else { [108] } }
+    }
+  }
+}
+fn bodyOps(a: Int, b: Int, op: [Int], values: [Int]) -> [Int] {
+  if a == b { let empty: [Int] = [] empty } else {
+    if b-a == 1 { opcode(at(op,a),at(values,a)) } else {
+      let mid = (a+b)/2
+      bodyOps(a,mid,op,values)+bodyOps(mid,b,op,values)
+    }
+  }
+}
+verify "valid kernel inputs" {
+  len(symbol) > 0 and len(symbol) <= 128 and len(operations) > 0 and
+    len(operations) <= 128 and len(operands) == len(operations) and
+    all([c >= 0 and c < 128 for c in symbol]) and
+    all([op >= 0 and op <= 4 for op in operations]) and
+    all([v >= -2147483648 and v <= 2147483647 for v in operands]) and
+    low >= -2147483648 and high <= 2147483647 and low <= high
+}
+let header = [0,97,115,109,1,0,0,0]
+let types = section(1,[1,96,1,127,1,127])
+let functions = section(3,[1,0])
+let exports = section(7,[1]+sized(symbol)+[0,0])
+let body = [0,32,0,65]+signedLeb(low)+[78,32,0,65]+signedLeb(high)+[76,113,4,127]+
+  bodyOps(0,len(operations),operations,operands)+[5,65]+signedLeb(-2147483648)+[11,11]
+emit header+types+functions+exports+section(10,[1]+sized(body))

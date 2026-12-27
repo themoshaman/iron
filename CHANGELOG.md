@@ -1,0 +1,27 @@
+# Changelog
+
+## v0.11.1-temper-preview — source preview
+
+The first public candidate retains compiler version 0.11.1 and the frozen scalar bootstrap identity. This is pre-1.0 research software and does not promise API stability.
+
+### Fixed during the source QA round
+
+- Exact decimal/exponent parsing for ordinary CLI JSON inputs; refuse rounded fractional or out-of-range values and duplicate decoded object keys.
+- Missing or empty command options and surplus formatter/linter arguments produce errors instead of being ignored.
+- Formatter handles larger line counts while preserving idempotence and semantics within existing text limits.
+- Saved-package editor diagnostics use the verified graph; unsaved graph analysis is explicitly deferred.
+- Package diagnostics retain the relevant source file and local position. Byte-locked package sources are not automatically converted to another line-ending style.
+- Regression coverage for malformed programs, lexical scoping, list boundaries, import collisions, incremental error recovery and deterministic replay.
+
+- POSIX install launcher resolves relative and absolute symlink chains, including paths with spaces.
+- Runtime and verification diagnostics in locked packages now report dependency-local locations; stored trace coordinates remain canonical.
+- Verified portable installation preserves repository metadata and excludes transient Git/cache internals.
+
+### Release preparation
+
+- Apache 2.0 license and notices for original source, source-only test entry point and integrity manifest.
+- Quickstart, contribution and vulnerability-reporting guidance, and read-only source CI.
+- Historical private device-specific evidence and native redistributable binaries are held separately.
+- Earlier acceptance counts and measurements remain historical, not new public CI results.
+
+See [ROUNDLAB.md](ROUNDLAB.md) for the ten-round scope and [TEMPER.md](TEMPER.md) for the earlier frozen compiler hardening.

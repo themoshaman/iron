@@ -1,0 +1,4 @@
+use Fs.read as read
+input route: Text
+pub fn lookup(key: Text) -> Text needs { Fs } { read(key) }
+emit lookup(route)

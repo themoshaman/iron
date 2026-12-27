@@ -1,0 +1,114 @@
+# Shunting-yard arithmetic expression parser and postfix lowerer in IRON.
+# Token IDs: variable=0, integer=1, plus=2, minus=3, times=4, open=5, close=6.
+# Internal stack marker 7 is prefix negation, lowering to subtraction from 0.
+input chars: [Int]
+input argument: [Int]
+
+fn digit(c: Int) -> Bool { c >= 48 and c <= 57 }
+fn idLetter(c: Int) -> Bool { (c>=65 and c<=90) or (c>=97 and c<=122) or c==95 }
+fn idChar(c: Int) -> Bool { idLetter(c) or digit(c) }
+fn space(c: Int) -> Bool { c in [9,10,11,12,13,32] }
+fn next(xs: [Int], i: Int, scanKind: Int) -> Int {
+  let found = [p for p in range(i,len(xs)) if
+    if scanKind==0 { not space(at(xs,p)) } else {
+      if scanKind==1 { not digit(at(xs,p)) } else {
+        if scanKind==2 { not idChar(at(xs,p)) } else { at(xs,p)==10 }
+      }
+    }]
+  if len(found)==0 { len(xs) } else { at(found,0) }
+}
+fn decimal(xs: [Int], start: Int, end: Int) -> Int {
+  let nonzero = [p for p in range(start,end) if at(xs,p)!=48]
+  if len(nonzero)==0 { 0 } else {
+    number(join([str(at(xs,p)-48) for p in range(at(nonzero,0),end)],""))
+  }
+}
+fn scan(i: Int, hops: Int, xs: [Int], name: [Int], out: [[Int]]) -> [[Int]] {
+  let p = next(xs,i,0)
+  if p==len(xs) { out } else {
+    if hops>=48 { [[-2],[-2]] } else {
+      let c = at(xs,p)
+      if c==35 or (c==47 and p+1<len(xs) and at(xs,p+1)==47) {
+        scan(next(xs,p,3),hops+1,xs,name,out)
+      } else {
+        let tags = at(out,0)
+        let values = at(out,1)
+        if digit(c) {
+          let end = next(xs,p,1)
+          scan(end,hops+1,xs,name,[tags+[1],values+[decimal(xs,p,end)]])
+        } else {
+          if idLetter(c) {
+            let end = next(xs,p,2)
+            if end-p==len(name) and all([at(xs,p+j)==at(name,j) for j in range(0,len(name))]) {
+              scan(end,hops+1,xs,name,[tags+[0],values+[0]])
+            } else { [[-2],[-2]] }
+          } else {
+            let tag = if c==43 {2} else { if c==45 {3} else { if c==42 {4} else { if c==40 {5} else {if c==41 {6} else {-2}}}}}
+            if tag==-2 { [[-2],[-2]] } else {
+              scan(p+1,hops+1,xs,name,[tags+[tag],values+[0]])
+            }
+          }
+        }
+      }
+    }
+  }
+}
+fn pop(xs: [Int]) -> [Int] { [at(xs,i) for i in range(0,len(xs)-1)] }
+fn priority(op: Int) -> Int {
+  if op == 7 { 3 } else { if op == 4 { 2 } else { if op == 5 { 0 } else { 1 } } }
+}
+fn instruction(op: Int) -> [Int] { [if op == 7 { 3 } else { op },0] }
+# O returns [remaining operators, emitted operations] as flattened segments.
+fn drain(stack: [Int], out: [Int], level: Int) -> [[Int]] {
+  if len(stack) == 0 { [stack,out] } else {
+    let top = at(stack,len(stack)-1)
+    if top == 5 or priority(top) < level { [stack,out] } else {
+      drain(pop(stack),out+instruction(top),level)
+    }
+  }
+}
+fn parseTokens(i: Int, expectOperand: Bool, stack: [Int], out: [Int], tok: [Int], val: [Int]) -> [Int] {
+  if i == len(tok) {
+    if expectOperand or 5 in stack { [-1] } else { at(drain(stack,out,0),1) }
+  } else {
+    let t = at(tok,i)
+    if expectOperand {
+      if t == 0 or t == 1 {
+        parseTokens(i+1,false,stack,out+[t,at(val,i)],tok,val)
+      } else {
+        if t == 5 {
+          parseTokens(i+1,true,stack+[5],out,tok,val)
+        } else {
+          if t == 3 {
+            parseTokens(i+1,true,stack+[7],out+[1,0],tok,val)
+          } else { [-1] }
+        }
+      }
+    } else {
+      if t == 2 or t == 3 or t == 4 {
+        let parts = drain(stack,out,priority(t))
+        parseTokens(i+1,true,at(parts,0)+[t],at(parts,1),tok,val)
+      } else {
+        if t == 6 {
+          let parts = drain(stack,out,0)
+          let remaining = at(parts,0)
+          if len(remaining) == 0 { [-1] } else {
+            parseTokens(i+1,false,pop(remaining),at(parts,1),tok,val)
+          }
+        } else { [-1] }
+      }
+    }
+  }
+}
+verify "lexer input dimensions" {
+  len(chars)>0 and len(chars)<=256 and len(argument)>0 and len(argument)<=128 and
+    all([v>=0 and v<=255 for v in chars]) and all([idChar(v) for v in argument])
+}
+let empty: [Int] = []
+let tokenized = scan(0,0,chars,argument,[empty,empty])
+let tokens = at(tokenized,0)
+let values = at(tokenized,1)
+let postfix = if len(tokens)==0 { [-1] } else {
+  if at(tokens,0)==-2 { [-2] } else { parseTokens(0,true,empty,empty,tokens,values) }
+}
+emit postfix

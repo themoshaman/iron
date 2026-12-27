@@ -1,0 +1,12 @@
+# Start here. Edit the name, then run again.
+input name: Text = "world"
+
+fn square(n: Int) -> Int { n * n }
+
+verify "Squares are never negative"
+  for n in range(-10, 11) {
+  square(n) >= 0
+}
+
+emit "Hello, " + name + "!"
+emit [square(n) for n in range(1, 6)]

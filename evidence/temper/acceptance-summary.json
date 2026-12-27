@@ -1,0 +1,122 @@
+{
+  "version": "0.11.1",
+  "release": "Temper",
+  "finalSourceAcceptance": {
+    "distinctTests": 450,
+    "passed": 450,
+    "failed": 0,
+    "skipped": 0,
+    "files": 59,
+    "runtime": {
+      "tests": 350,
+      "pass": 350,
+      "fail": 0,
+      "skipped": 0
+    },
+    "proof": {
+      "tests": 100,
+      "pass": 100,
+      "fail": 0,
+      "skipped": 0
+    },
+    "independentAlternateSolver27Passed": true,
+    "alternateSolverCountedTwice": false
+  },
+  "finalScalarDifferential": {
+    "compilerSha256": "974bdb83c9f5ba4c6dd40f272a615ba6562f3a3a084c249f59719b074534a774",
+    "compilerBytes": 29681,
+    "seeds": [
+      1646078625,
+      2199322707,
+      3735883969
+    ],
+    "countPerSeed": 2000,
+    "distinctGeneratedSources": 4507,
+    "distinctSourceStrings": 4524,
+    "corpusSha256": "82c056fd73a10b6244a3012a06d4dba2018e33d4d3022919cab0478db9a5cc02",
+    "malformedCorpusSha256": "0a97d44c5a0cc84d5e8a798c92ce4253bee8c4f203b28843dbbe91832788c039",
+    "entry": {
+      "exit": 0,
+      "output": {
+        "status": "compiled-checked-scalar",
+        "profile": "IRON Gatebreak",
+        "compilerSha256": "974bdb83c9f5ba4c6dd40f272a615ba6562f3a3a084c249f59719b074534a774",
+        "sourceSha256": "5a7a8d38fa4a06f866ecbe2d8606353dbc4f607984ab8380f2a802939d0b8c9d",
+        "wasmSha256": "a434cf6247abb20a22a31632491a8e7218c43289fbd303ca304759a7e9afe024",
+        "bytes": 670,
+        "seedInvoked": false,
+        "hostParserInvoked": false,
+        "hostCodegenInvoked": false,
+        "integerAbi": "i64 BigInt, safe signed Int or Bool 0n/1n"
+      },
+      "sampleResult": "1"
+    },
+    "totals": {
+      "programs": 6017,
+      "compiled": 6017,
+      "compileRejected": 0,
+      "plannedCalls": 30080,
+      "executedCalls": 30080,
+      "interpreterCalls": 30080,
+      "oracleTraps": 6060,
+      "guestTraps": 6060,
+      "hostTraps": 6060,
+      "invalidCases": 316,
+      "invalidGuestRejected": 316,
+      "invalidHostRejected": 316,
+      "unsupportedCases": 2,
+      "unsupportedGuestRejected": 2,
+      "failures": 0
+    },
+    "failures": []
+  },
+  "finalGraphParity": {
+    "small": 1059,
+    "large": 24,
+    "matched": 1083
+  },
+  "fuzz": {
+    "seed": 1313822273,
+    "values": 5000,
+    "rejections": 5000,
+    "editComparisons": 5000,
+    "unexpected": 0
+  },
+  "browser": {
+    "status": "passed",
+    "browser": "151.0.7922.34",
+    "bundleSHA256": "641ab2efa91b77a4ff3e7fcb61f070b2ee043a8dc4ce938b2072813e2a434dfd",
+    "sourceSHA256": "f08d7ce59fd24bc11a9b496fbd23a1b145aa9e7dc454e1427de437ec7209a0f5",
+    "wide": {
+      "view": 1280,
+      "body": 1280
+    },
+    "narrow": {
+      "view": 390,
+      "body": 390
+    },
+    "externalRequests": 0,
+    "pageErrors": 0,
+    "checks": [
+      "actual file:// page and CSP",
+      "real WASM projection",
+      "complete and add and rename",
+      "inert XSS text",
+      "hot-swap action changed",
+      "invalid swap withheld",
+      "rollback retained state",
+      "responsive wide/narrow layout"
+    ]
+  },
+  "stageFixedPointSha256": "974bdb83c9f5ba4c6dd40f272a615ba6562f3a3a084c249f59719b074534a774",
+  "stageBytes": 29681,
+  "independentMutations": {
+    "oldSuiteKilled": 7,
+    "newSuiteKilled": 17,
+    "stableMutants": 17
+  },
+  "CForgeUploadConfirmed": false,
+  "nativeMacGateStillPending": true,
+  "fullGeneralBootstrap": false,
+  "physicalTPMQuote": false
+}

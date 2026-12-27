@@ -1,0 +1,5 @@
+@max_alloc(0) @no_blocking_io
+fn rate(passed: Int[0..31], total: Int[0..31]) -> Int {
+  passed * 100 / total
+}
+emit rate(0, 0)

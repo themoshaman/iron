@@ -1,0 +1,7 @@
+input votes: [Text] = ["G","C","Neon"]
+gate ready(v: [Text]) {
+  need hasTeam(v) else "Incomplete team"
+}
+verify "No double voting" { not hasTeam(["G","G","C"]) }
+guard ready(votes)
+emit timestamp()

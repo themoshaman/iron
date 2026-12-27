@@ -1,0 +1,391 @@
+{
+  "version": "0.4.0",
+  "mode": "run",
+  "status": "error",
+  "checks": [
+    {
+      "name": "Three completed jobs out of four",
+      "line": 23,
+      "passed": true,
+      "cases": 1,
+      "total": 1
+    }
+  ],
+  "gates": [],
+  "output": [],
+  "steps": 38,
+  "guarantees": [
+    {
+      "name": "rate",
+      "limits": {
+        "max_alloc": 0,
+        "no_blocking_io": true
+      },
+      "allocationBound": 0
+    }
+  ],
+  "stats": {
+    "checked": 2,
+    "reused": 0
+  },
+  "effects": {
+    "rate": [],
+    "report": [
+      "Clock",
+      "Fs",
+      "Net",
+      "Random",
+      "SQLite"
+    ]
+  },
+  "strictTypes": false,
+  "frames": [
+    {
+      "kind": "enter rate",
+      "line": 23,
+      "column": 45,
+      "stack": [
+        "rate"
+      ],
+      "locals": {
+        "passed": 3,
+        "total": 4
+      }
+    },
+    {
+      "kind": "verified",
+      "line": 23,
+      "column": 1,
+      "stack": [],
+      "locals": {},
+      "check": {
+        "name": "Three completed jobs out of four",
+        "line": 23,
+        "passed": true,
+        "cases": 1,
+        "total": 1
+      }
+    },
+    {
+      "kind": "enter report",
+      "line": 24,
+      "column": 6,
+      "stack": [
+        "report"
+      ],
+      "locals": {}
+    },
+    {
+      "kind": "Clock.now",
+      "line": 14,
+      "column": 15,
+      "stack": [
+        "report"
+      ],
+      "locals": {},
+      "request": {
+        "operation": "Clock.now",
+        "line": 14,
+        "column": 15,
+        "args": []
+      },
+      "value": 1798352060070
+    },
+    {
+      "kind": "let stamp",
+      "line": 14,
+      "column": 7,
+      "stack": [
+        "report"
+      ],
+      "locals": {
+        "stamp": 1798352060070
+      }
+    },
+    {
+      "kind": "Random.draw",
+      "line": 15,
+      "column": 18,
+      "stack": [
+        "report"
+      ],
+      "locals": {
+        "stamp": 1798352060070
+      },
+      "request": {
+        "operation": "Random.draw",
+        "line": 15,
+        "column": 18,
+        "args": [
+          10000
+        ]
+      },
+      "value": 8426
+    },
+    {
+      "kind": "let sampleId",
+      "line": 15,
+      "column": 7,
+      "stack": [
+        "report"
+      ],
+      "locals": {
+        "stamp": 1798352060070,
+        "sampleId": 8426
+      }
+    },
+    {
+      "kind": "Fs.read",
+      "line": 16,
+      "column": 15,
+      "stack": [
+        "report"
+      ],
+      "locals": {
+        "stamp": 1798352060070,
+        "sampleId": 8426
+      },
+      "request": {
+        "operation": "Fs.read",
+        "line": 16,
+        "column": 15,
+        "args": [
+          "queue"
+        ]
+      },
+      "value": "/empty"
+    },
+    {
+      "kind": "let route",
+      "line": 16,
+      "column": 7,
+      "stack": [
+        "report"
+      ],
+      "locals": {
+        "stamp": 1798352060070,
+        "sampleId": 8426,
+        "route": "/empty"
+      }
+    },
+    {
+      "kind": "Net.get",
+      "line": 17,
+      "column": 22,
+      "stack": [
+        "report"
+      ],
+      "locals": {
+        "stamp": 1798352060070,
+        "sampleId": 8426,
+        "route": "/empty"
+      },
+      "request": {
+        "operation": "Net.get",
+        "line": 17,
+        "column": 22,
+        "args": [
+          "/empty"
+        ]
+      },
+      "value": "0"
+    },
+    {
+      "kind": "let total",
+      "line": 17,
+      "column": 7,
+      "stack": [
+        "report"
+      ],
+      "locals": {
+        "stamp": 1798352060070,
+        "sampleId": 8426,
+        "route": "/empty",
+        "total": 0
+      }
+    },
+    {
+      "kind": "SQLite.count",
+      "line": 18,
+      "column": 16,
+      "stack": [
+        "report"
+      ],
+      "locals": {
+        "stamp": 1798352060070,
+        "sampleId": 8426,
+        "route": "/empty",
+        "total": 0
+      },
+      "request": {
+        "operation": "SQLite.count",
+        "line": 18,
+        "column": 16,
+        "args": [
+          "completed"
+        ]
+      },
+      "value": 0
+    },
+    {
+      "kind": "let passed",
+      "line": 18,
+      "column": 7,
+      "stack": [
+        "report"
+      ],
+      "locals": {
+        "stamp": 1798352060070,
+        "sampleId": 8426,
+        "route": "/empty",
+        "total": 0,
+        "passed": 0
+      }
+    },
+    {
+      "kind": "enter rate",
+      "line": 19,
+      "column": 17,
+      "stack": [
+        "report",
+        "rate"
+      ],
+      "locals": {
+        "passed": 0,
+        "total": 0
+      }
+    },
+    {
+      "kind": "fault",
+      "line": 10,
+      "column": 16,
+      "stack": [
+        "report",
+        "rate"
+      ],
+      "locals": {
+        "passed": 0,
+        "total": 0
+      },
+      "failure": {
+        "code": "ZERO",
+        "line": 10,
+        "column": 16,
+        "message": "Division by zero."
+      }
+    }
+  ],
+  "trace": [
+    {
+      "request": {
+        "operation": "Clock.now",
+        "line": 14,
+        "column": 15,
+        "args": []
+      },
+      "value": 1798352060070,
+      "locals": {}
+    },
+    {
+      "request": {
+        "operation": "Random.draw",
+        "line": 15,
+        "column": 18,
+        "args": [
+          10000
+        ]
+      },
+      "value": 8426,
+      "locals": {
+        "stamp": 1798352060070
+      }
+    },
+    {
+      "request": {
+        "operation": "Fs.read",
+        "line": 16,
+        "column": 15,
+        "args": [
+          "queue"
+        ]
+      },
+      "value": "/empty",
+      "locals": {
+        "stamp": 1798352060070,
+        "sampleId": 8426
+      }
+    },
+    {
+      "request": {
+        "operation": "Net.get",
+        "line": 17,
+        "column": 22,
+        "args": [
+          "/empty"
+        ]
+      },
+      "value": "0",
+      "locals": {
+        "stamp": 1798352060070,
+        "sampleId": 8426,
+        "route": "/empty"
+      }
+    },
+    {
+      "request": {
+        "operation": "SQLite.count",
+        "line": 18,
+        "column": 16,
+        "args": [
+          "completed"
+        ]
+      },
+      "value": 0,
+      "locals": {
+        "stamp": 1798352060070,
+        "sampleId": 8426,
+        "route": "/empty",
+        "total": 0
+      }
+    }
+  ],
+  "failurePoint": {
+    "line": 10,
+    "column": 16,
+    "stack": [
+      "report",
+      "rate"
+    ],
+    "locals": {
+      "passed": 0,
+      "total": 0
+    },
+    "callers": [
+      {
+        "name": "main",
+        "line": 24,
+        "column": 6,
+        "locals": {}
+      },
+      {
+        "name": "report",
+        "line": 19,
+        "column": 17,
+        "locals": {
+          "stamp": 1798352060070,
+          "sampleId": 8426,
+          "route": "/empty",
+          "total": 0,
+          "passed": 0
+        }
+      }
+    ]
+  },
+  "error": {
+    "code": "ZERO",
+    "line": 10,
+    "column": 16,
+    "message": "Division by zero."
+  },
+  "replayed": true
+}

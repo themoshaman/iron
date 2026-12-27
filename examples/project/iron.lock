@@ -1,0 +1,42 @@
+{
+  "format": "iron-lock/1",
+  "root": "sha256:8c0e788196b5cafa16e26049572935603c62bd56ee7970bd7cbc8c1135973f3e",
+  "packages": {
+    "sha256:8c0e788196b5cafa16e26049572935603c62bd56ee7970bd7cbc8c1135973f3e": {
+      "name": "nova",
+      "manifest": "sha256:8ffa5f5e48b7d9ccb02fe5eb29cd990a4e702e4c9d5816531ed39c524aeefc80",
+      "source": "sha256:c395b4d7e656f9b83d2f700a1f3ae86b15defae4097d3abf7b003a61608a1deb",
+      "dependencies": {
+        "review": "sha256:e234de466fc63ecd5b194549d1cdb9a4a06d5eea35020fae38179b6567248a85"
+      }
+    },
+    "sha256:e234de466fc63ecd5b194549d1cdb9a4a06d5eea35020fae38179b6567248a85": {
+      "name": "review",
+      "manifest": "sha256:241e6c80cb0aba36beed45700062f06305a4995ebffaca5ef5f5626a6c49555c",
+      "source": "sha256:8f2067d902284ab68b920e4d89033a3d31a8f4aa35b30694b5a5d24d9675ae13",
+      "dependencies": {}
+    }
+  },
+  "audit": [
+    {
+      "name": "nova",
+      "requested": [
+        "Clock"
+      ],
+      "denied": [],
+      "imports": [],
+      "id": "sha256:8c0e788196b5cafa16e26049572935603c62bd56ee7970bd7cbc8c1135973f3e"
+    },
+    {
+      "name": "review",
+      "requested": [
+        "Clock"
+      ],
+      "denied": [],
+      "imports": [
+        "Clock"
+      ],
+      "id": "sha256:e234de466fc63ecd5b194549d1cdb9a4a06d5eea35020fae38179b6567248a85"
+    }
+  ]
+}

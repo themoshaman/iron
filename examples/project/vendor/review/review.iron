@@ -1,0 +1,5 @@
+use Clock.now as reviewTime
+pub fn timestamp() -> Int needs { Clock } { reviewTime() }
+pub fn hasTeam(xs: [Text]) -> Bool needs {} {
+  len(xs) == 3 and "G" in xs and "C" in xs and "Neon" in xs
+}

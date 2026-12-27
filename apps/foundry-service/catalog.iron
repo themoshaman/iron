@@ -1,0 +1,14 @@
+mode strict
+use SQLite.query as query
+use Json.encodeText as encode
+use Json.getInt as jint
+
+input title: Text
+
+pub fn availability(name: Text) -> Int needs { Json, SQLite } {
+  let params = "[" + encode(name) + "]"
+  let rows = query("matches", params)
+  jint(rows, "/0/matches")
+}
+
+emit availability(title)

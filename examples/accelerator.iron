@@ -1,0 +1,14 @@
+use Python.module as py
+use Python.call
+use Python.apply
+use Python.values
+use std.gpu.map as gpu
+kernel bias(x: Int[0..1024]) -> Int { x + 3 }
+pub fn testDevice() -> [Int] needs { Python, Compute.Gpu } {
+  let torch = py("torch")
+  let strided = call(torch, "cuda_stride2", [-4, 99, 0, 99, 2, 99, 8, 99, 32, 99])
+  let squares = values(apply(torch, "square", strided))
+  gpu(bias, squares)
+}
+emit testDevice()
+emit testDevice()

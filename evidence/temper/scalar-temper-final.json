@@ -1,0 +1,48 @@
+{
+  "compilerSha256": "974bdb83c9f5ba4c6dd40f272a615ba6562f3a3a084c249f59719b074534a774",
+  "compilerBytes": 29681,
+  "seeds": [
+    1646078625,
+    2199322707,
+    3735883969
+  ],
+  "countPerSeed": 2000,
+  "distinctGeneratedSources": 4507,
+  "distinctSourceStrings": 4524,
+  "corpusSha256": "82c056fd73a10b6244a3012a06d4dba2018e33d4d3022919cab0478db9a5cc02",
+  "malformedCorpusSha256": "0a97d44c5a0cc84d5e8a798c92ce4253bee8c4f203b28843dbbe91832788c039",
+  "entry": {
+    "exit": 0,
+    "output": {
+      "status": "compiled-checked-scalar",
+      "profile": "IRON Gatebreak",
+      "compilerSha256": "974bdb83c9f5ba4c6dd40f272a615ba6562f3a3a084c249f59719b074534a774",
+      "sourceSha256": "5a7a8d38fa4a06f866ecbe2d8606353dbc4f607984ab8380f2a802939d0b8c9d",
+      "wasmSha256": "a434cf6247abb20a22a31632491a8e7218c43289fbd303ca304759a7e9afe024",
+      "bytes": 670,
+      "seedInvoked": false,
+      "hostParserInvoked": false,
+      "hostCodegenInvoked": false,
+      "integerAbi": "i64 BigInt, safe signed Int or Bool 0n/1n"
+    },
+    "sampleResult": "1"
+  },
+  "totals": {
+    "programs": 6017,
+    "compiled": 6017,
+    "compileRejected": 0,
+    "plannedCalls": 30080,
+    "executedCalls": 30080,
+    "interpreterCalls": 30080,
+    "oracleTraps": 6060,
+    "guestTraps": 6060,
+    "hostTraps": 6060,
+    "invalidCases": 316,
+    "invalidGuestRejected": 316,
+    "invalidHostRejected": 316,
+    "unsupportedCases": 2,
+    "unsupportedGuestRejected": 2,
+    "failures": 0
+  },
+  "failures": []
+}

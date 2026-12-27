@@ -1,0 +1,11 @@
+use Clock.now as now
+use Random.draw
+pub fn average(jobs: Int) -> Int needs { Clock, Random } {
+  let started = now()
+  let batch = draw(20)
+  let remaining = jobs - batch
+  120 / remaining
+}
+
+# The simulated draw is 17. Try guarding the division when remaining is zero.
+emit average(17)

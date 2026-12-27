@@ -1,0 +1,4 @@
+# Ordinary SQLite row scoring; eligible for automatic OpenCL promotion.
+fn score(x: Int) -> Int { x * x + 3 }
+input rows: [Int]
+emit [score(x) for x in rows]

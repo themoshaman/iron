@@ -1,0 +1,1 @@
+{"format":"IRON-NATIVE/1","version":"0.4.0","source":"@max_alloc(0) @no_blocking_io\nfn rate(passed: Int[0..31], total: Int[0..31]) -> Int {\n  passed * 100 / total\n}\n","args":[0,0],"line":3,"column":16}

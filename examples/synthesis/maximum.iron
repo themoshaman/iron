@@ -1,0 +1,5 @@
+@max_alloc(0) @complexity(O(1))
+synthesize fn maximum(a: Int[-2..2], b: Int[-2..2]) -> Int[-2..2]
+ensure output >= a
+ensure output >= b
+ensure output == a or output == b

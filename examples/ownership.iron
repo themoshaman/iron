@@ -1,0 +1,13 @@
+# The original has value semantics.
+let original = [5, 10, 15]
+let changed = edit original as buffer {
+  set buffer[1] = 25
+}
+let final = move changed
+
+verify "Only the new list changes" {
+  at(original, 1) == 10 and at(final, 1) == 25
+}
+
+emit original
+emit final

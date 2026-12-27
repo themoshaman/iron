@@ -1,0 +1,4 @@
+# The compiler infers this private function's effect, but never grants it.
+use Fs.read as readText
+fn readMessage(name: Text) -> Text { readText(name) }
+emit readMessage("message.txt")

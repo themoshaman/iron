@@ -1,0 +1,27 @@
+{
+  "status": "verified-bootstrap-plus-normal-scalar-fixed-point",
+  "compilerSourceBytes": 34716,
+  "compilerSourceSha256": "64c38a595e84eabaf1871a7670df4da3d1daed74fabba4d930fd5f5d6a9e9a02",
+  "frozenAscensionSeedSha256": "6aff9bdae58bc32f38a56a0ebbc8c5ff559bd52e1c7cece245af388d5d8608d7",
+  "hostStage0Invoked": false,
+  "compilerImports": [],
+  "stage1": {
+    "bytes": 28600,
+    "sha256": "1355a8037bc36ff58de4aa2366de9c20fa5121e50233a64f3872b8314b727ab5"
+  },
+  "stage2": {
+    "bytes": 28600,
+    "sha256": "1355a8037bc36ff58de4aa2366de9c20fa5121e50233a64f3872b8314b727ab5"
+  },
+  "stage3": {
+    "bytes": 28600,
+    "sha256": "1355a8037bc36ff58de4aa2366de9c20fa5121e50233a64f3872b8314b727ab5"
+  },
+  "exactByteEquality": true,
+  "normalCompilerExport": "compileChecked",
+  "normalSourceProfile": "ordinary function-only checked scalar IRON (Int/Bool, refinements, lexical bindings, recursion, infix arithmetic, short-circuit logic, conditionals)",
+  "normalTargetAbi": "WASM i64 signed Int; Bool encoded 0n/1n; out-of-range and zero arithmetic trap",
+  "noHostParserOrCodegenFallback": true,
+  "fullIronCompilerSelfHosted": false,
+  "remainingHost": "General lists/text/gates/input/emit/effects/contracts/packages/native target compiler and normal host pipeline remain."
+}

@@ -1,0 +1,1262 @@
+# IRON Bootstrap profile self-hosting compiler.
+# Input memory bytes [0,n); output at 131072. 32-bit little-endian scratch.
+# Global slots: cursor 65536, source len 65540, token start/len 65544/65548,
+# function count 65552, output cursor 65556, local bindings 65560,
+# next local 65564, local ceiling 65568.
+# Functions: table base 66000, 16 bytes each (name,start length,arity,header).
+# Locals: table base 70400, 12 bytes each (name start,length,index).
+fn fail() -> Int { trap() }
+fn require(v: Int) -> Int { if v { 0 } else { fail() } }
+fn isspace(c: Int) -> Int {
+  bor(eq(c,32),bor(eq(c,9),bor(eq(c,10),eq(c,13))))
+}
+fn isdigit(c: Int) -> Int { band(ge(c,48),le(c,57)) }
+fn isletter(c: Int) -> Int { bor(band(ge(c,65),le(c,90)),band(ge(c,97),le(c,122))) }
+fn isid(c: Int) -> Int { bor(isletter(c),bor(isdigit(c),eq(c,95))) }
+fn atbyte(p: Int) -> Int { if lt(p,ld(65540)) { lb(p) } else { 0 } }
+# Bounded divide-and-conquer byte scans, including comment lines spanning
+# several recursive subranges. A result equal to end means scanning may continue.
+fn commentRange(p: Int,e: Int) -> Int {
+  if ge(p,e) { p } else {
+    if eq(add(p,1),e) { if eq(atbyte(p),10) { p } else { e } } else {
+      let m = div(add(p,e),2)
+      let q = commentRange(p,m)
+      if lt(q,m) { q } else { commentRange(q,e) }
+    }
+  }
+}
+fn skipComment(p: Int) -> Int { commentRange(p,ld(65540)) }
+fn skipRange(p: Int,e: Int) -> Int {
+  if ge(p,e) { p } else {
+    if eq(add(p,1),e) {
+      let b = atbyte(p)
+      if isspace(b) { e } else {
+        if bor(eq(b,35),band(eq(b,47),eq(atbyte(e),47))) { skipComment(e) } else { p }
+      }
+    } else {
+      let m = div(add(p,e),2)
+      let q = skipRange(p,m)
+      if lt(q,m) { q } else { skipRange(q,e) }
+    }
+  }
+}
+fn skip(p: Int) -> Int { skipRange(p,ld(65540)) }
+fn peek() -> Int {
+  let p = skip(ld(65536))
+  let ignored = st(65536,p)
+  atbyte(p)
+}
+fn take(c: Int) -> Int {
+  if eq(peek(),c) { let ignored = st(65536,add(ld(65536),1)) 1 } else { 0 }
+}
+fn want(c: Int) -> Int { require(take(c)) }
+fn idRange(p: Int,e: Int) -> Int {
+  if ge(p,e) { p } else {
+    if eq(add(p,1),e) { if isid(atbyte(p)) { e } else { p } } else {
+      let m = div(add(p,e),2)
+      let q = idRange(p,m)
+      if lt(q,m) { q } else { idRange(q,e) }
+    }
+  }
+}
+fn identEnd(p: Int) -> Int { idRange(p,ld(65540)) }
+fn packed(p: Int,n: Int) -> Int {
+  if eq(n,0) { 0 } else { bor(lb(p),shl(packed(add(p,1),sub(n,1)),8)) }
+}
+fn smallCode(p: Int,n: Int) -> Int { if le(n,4) { packed(p,n) } else { -1 } }
+fn name() -> Int {
+  let c = peek()
+  let check = require(isletter(c))
+  let p = ld(65536)
+  let e = identEnd(add(p,1))
+  let a = st(65544,p)
+  let b = st(65548,sub(e,p))
+  let u = st(65536,e)
+  smallCode(p,sub(e,p))
+}
+fn word(c: Int) -> Int { require(eq(name(),c)) }
+fn sameBytes(p: Int,q: Int,n: Int) -> Int {
+  if eq(n,0) { 1 } else {
+    if eq(n,1) { eq(lb(p),lb(q)) } else {
+      let m = div(n,2)
+      if sameBytes(p,q,m) { sameBytes(add(p,m),add(q,m),sub(n,m)) } else { 0 }
+    }
+  }
+}
+fn same(p: Int,n: Int,q: Int,m: Int) -> Int {
+  if ne(n,m) { 0 } else { sameBytes(p,q,n) }
+}
+fn ismemory(p: Int,n: Int) -> Int {
+  if eq(n,6) { band(eq(packed(p,4),1869440365),eq(packed(add(p,4),2),31090)) } else { 0 }
+}
+fn builtinArity(c: Int) -> Int { if eq(c,6579297) { 2 } else { if eq(c,6452595) { 2 } else { if eq(c,7107949) { 2 } else { if eq(c,7760228) { 2 } else { if eq(c,7169394) { 2 } else { if eq(c,29029) { 2 } else { if eq(c,25966) { 2 } else { if eq(c,29804) { 2 } else { if eq(c,29799) { 2 } else { if eq(c,25964) { 2 } else { if eq(c,25959) { 2 } else { if eq(c,1684955490) { 2 } else { if eq(c,7499618) { 2 } else { if eq(c,7104627) { 2 } else { if eq(c,7694451) { 2 } else { if eq(c,25708) { 1 } else { if eq(c,25196) { 1 } else { if eq(c,29811) { 2 } else { if eq(c,25203) { 2 } else { if eq(c,1885434484) { 0 } else { -1 } } } } } } } } } } } } } } } } } } } } }
+fn builtinOp(c: Int) -> Int { if eq(c,6579297) { 106 } else { if eq(c,6452595) { 107 } else { if eq(c,7107949) { 108 } else { if eq(c,7760228) { 109 } else { if eq(c,7169394) { 111 } else { if eq(c,29029) { 70 } else { if eq(c,25966) { 71 } else { if eq(c,29804) { 72 } else { if eq(c,29799) { 74 } else { if eq(c,25964) { 76 } else { if eq(c,25959) { 78 } else { if eq(c,1684955490) { 113 } else { if eq(c,7499618) { 114 } else { if eq(c,7104627) { 116 } else { if eq(c,7694451) { 118 } else { if eq(c,25708) { 40 } else { if eq(c,25196) { 45 } else { if eq(c,29811) { 54 } else { if eq(c,25203) { 58 } else { if eq(c,1885434484) { 0 } else { -1 } } } } } } } } } } } } } } } } } } } } }
+fn isreserved(c: Int,p: Int,n: Int) -> Int { bor(ge(builtinArity(c),0),bor(ismemory(p,n),bor(eq(c,28262),bor(eq(c,7628140),bor(eq(c,26217),bor(eq(c,1702063205),eq(c,7630409))))))) }
+fn userName() -> Int {
+  let c = name()
+  let ok = require(eq(isreserved(c,ld(65544),ld(65548)),0))
+  c
+}
+fn functionRow(i: Int) -> Int { add(66000,mul(i,16)) }
+fn findFunction(p: Int,n: Int,i: Int) -> Int {
+  if ge(i,ld(65552)) { -1 } else {
+    let r = functionRow(i)
+    if same(p,n,ld(r),ld(add(r,4))) { i } else { findFunction(p,n,add(i,1)) }
+  }
+}
+fn localRow(i: Int) -> Int { add(70400,mul(i,12)) }
+fn findLocal(p: Int,n: Int,i: Int) -> Int {
+  if ge(i,ld(65560)) { -1 } else {
+    let r = localRow(i)
+    if same(p,n,ld(r),ld(add(r,4))) { ld(add(r,8)) } else { findLocal(p,n,add(i,1)) }
+  }
+}
+fn bind(p: Int,n: Int) -> Int {
+  let count = ld(65560)
+  let idx = ld(65564)
+  let c = require(band(lt(idx,ld(65568)),lt(count,72)))
+  let unique = require(eq(findLocal(p,n,0),-1))
+  let r = localRow(count)
+  let a = st(r,p)
+  let b = st(add(r,4),n)
+  let d = st(add(r,8),idx)
+  let e = st(65560,add(count,1))
+  let f = st(65564,add(idx,1))
+  idx
+}
+fn paramsMore(bindings: Int,n: Int) -> Int {
+  let c = require(lt(n,8))
+  let id = userName()
+  let p = ld(65544)
+  let l = ld(65548)
+  let colon = want(58)
+  let typ = word(7630409)
+  let b = if bindings { bind(p,l) } else { 0 }
+  if take(44) { paramsMore(bindings,add(n,1)) } else { let z = want(41) add(n,1) }
+}
+fn params(bindings: Int) -> Int {
+  let p = want(40)
+  if take(41) { 0 } else { paramsMore(bindings,0) }
+}
+fn resultType() -> Int {
+  let a = want(45)
+  let b = want(62)
+  word(7630409)
+}
+# Brace scanner uses word 65584 as temporary depth (never parser state).
+# Comment scanning can jump across range boundaries; preserve returned cursor.
+fn braceRange(p: Int,e: Int) -> Int {
+  if bor(ge(p,e),eq(ld(65584),0)) { p } else {
+    if eq(add(p,1),e) {
+      let b = atbyte(p)
+      if bor(eq(b,35),band(eq(b,47),eq(atbyte(e),47))) { skipComment(e) } else {
+        let d = ld(65584)
+        let saved = st(65584,add(d,sub(eq(b,123),eq(b,125))))
+        e
+      }
+    } else {
+      let m = div(add(p,e),2)
+      let q = braceRange(p,m)
+      braceRange(q,e)
+    }
+  }
+}
+fn skipBraces(p: Int,d: Int) -> Int {
+  let a = st(65584,d)
+  let q = braceRange(p,ld(65540))
+  let ok = require(eq(ld(65584),0))
+  q
+}
+fn scanOne() -> Int {
+  let c = require(lt(ld(65552),256))
+  let w = word(28262)
+  let id = userName()
+  let p = ld(65544)
+  let l = ld(65548)
+  let unique = require(eq(findFunction(p,l,0),-1))
+  let n = params(0)
+  let typ = resultType()
+  let b = want(123)
+  let e = skipBraces(ld(65536),1)
+  let row = functionRow(ld(65552))
+  let a = st(row,p)
+  let d = st(add(row,4),l)
+  let f = st(add(row,8),n)
+  let i = st(65552,add(ld(65552),1))
+  st(65536,e)
+}
+fn scanAll() -> Int {
+  let c = peek()
+  if ge(ld(65536),ld(65540)) { ld(65552) } else {
+    let a = scanOne()
+    scanAll()
+  }
+}
+fn out(v: Int) -> Int {
+  let p = ld(65556)
+  let check = require(lt(p,262144))
+  let a = sb(p,v)
+  st(65556,add(p,1))
+}
+fn lebUAt(p: Int,n: Int) -> Int {
+  let a = sb(p,bor(128,band(n,127)))
+  let b = sb(add(p,1),bor(128,band(shu(n,7),127)))
+  let c = sb(add(p,2),bor(128,band(shu(n,14),127)))
+  let d = sb(add(p,3),bor(128,band(shu(n,21),127)))
+  sb(add(p,4),band(shu(n,28),15))
+}
+fn lebU(n: Int) -> Int {
+  let p = ld(65556)
+  let ok = require(le(add(p,5),262144))
+  let a = lebUAt(p,n)
+  st(65556,add(p,5))
+}
+fn lebS(n: Int) -> Int {
+  let p = ld(65556)
+  let a = lebU(n)
+  if lt(n,0) { sb(add(p,4),bor(lb(add(p,4)),112)) } else { 0 }
+}
+fn section(id: Int) -> Int {
+  let a = out(id)
+  let p = ld(65556)
+  let b = lebU(0)
+  p
+}
+fn closeSize(p: Int) -> Int { lebUAt(p,sub(ld(65556),add(p,5))) }
+fn copyBytes(p: Int,n: Int) -> Int {
+  if eq(n,0) { 0 } else {
+    if eq(n,1) { out(lb(p)) } else {
+      let m = div(n,2)
+      let a = copyBytes(p,m)
+      copyBytes(add(p,m),sub(n,m))
+    }
+  }
+}
+fn emitConst(n: Int) -> Int { let a = out(65) lebS(n) }
+# Normalize arbitrary leading zeros without per-byte recursion. The
+# significant suffix is then bounded by numeric range checks.
+fn zeroRange(p: Int,e: Int) -> Int {
+  if ge(p,e) { p } else {
+    if eq(add(p,1),e) { if eq(atbyte(p),48) { e } else { p } } else {
+      let m = div(add(p,e),2)
+      let q = zeroRange(p,m)
+      if lt(q,m) { q } else { zeroRange(q,e) }
+    }
+  }
+}
+fn skipZeros() -> Int { st(65536,zeroRange(ld(65536),ld(65540))) }
+fn parseDigits(n: Int) -> Int {
+  let c = atbyte(ld(65536))
+  if isdigit(c) {
+    let ok = require(le(n,214748364))
+    let digit = sub(c,48)
+    let tailok = require(bor(lt(n,214748364),le(digit,8)))
+    let a = st(65536,add(ld(65536),1))
+    if band(eq(n,214748364),eq(digit,8)) { let noMore = require(eq(isdigit(atbyte(ld(65536))),0)) -2147483648 } else { parseDigits(add(mul(n,10),digit)) }
+  } else { n }
+}
+fn literal(negative: Int) -> Int {
+  let c = require(isdigit(peek()))
+  let zeros = skipZeros()
+  let n = parseDigits(0)
+  let ok = require(bor(negative,ge(n,0)))
+  if negative { emitConst(sub(0,n)) } else { emitConst(n) }
+}
+fn argList(n: Int) -> Int {
+  let check = require(lt(n,8))
+  let a = expr()
+  if take(44) { argList(add(n,1)) } else { let b = want(41) add(n,1) }
+}
+fn callArgs() -> Int { if take(41) { 0 } else { argList(0) } }
+fn emitBuiltin(c: Int,n: Int) -> Int {
+  let check = require(eq(builtinArity(c),n))
+  let op = builtinOp(c)
+  let a = out(op)
+  if eq(op,40) {
+    let b = out(2)
+    out(0)
+  } else {
+    if eq(op,45) {
+      let d = out(0)
+      out(0)
+    } else {
+      if bor(eq(op,54),eq(op,58)) {
+        let e = out(if eq(op,54) { 2 } else { 0 })
+        let f = out(0)
+        let g = out(65)
+        out(0)
+      } else { 0 }
+    }
+  }
+}
+fn emitCall(p: Int,l: Int,c: Int,n: Int) -> Int {
+  if ge(builtinArity(c),0) { emitBuiltin(c,n) } else {
+    let idx = findFunction(p,l,0)
+    let found = require(ge(idx,0))
+    let arity = ld(add(functionRow(idx),8))
+    let ok = require(eq(arity,n))
+    let a = out(16)
+    lebU(idx)
+  }
+}
+fn emitLocal(p: Int,l: Int) -> Int {
+  let i = findLocal(p,l,0)
+  let check = require(ge(i,0))
+  let a = out(32)
+  lebU(i)
+}
+fn ifExpr() -> Int {
+  let a = expr()
+  let b = out(4)
+  let c = out(127)
+  let d = block()
+  let w = word(1702063205)
+  let e = out(5)
+  let f = block()
+  out(11)
+}
+fn nameExpr() -> Int {
+  let c = name()
+  let p = ld(65544)
+  let l = ld(65548)
+  if eq(c,26217) { ifExpr() } else {
+    if take(40) {
+      let n = callArgs()
+      emitCall(p,l,c,n)
+    } else { emitLocal(p,l) }
+  }
+}
+fn expr() -> Int {
+  let c = peek()
+  if isdigit(c) { literal(0) } else {
+    if eq(c,45) { let n = want(45) literal(1) } else { nameExpr() }
+  }
+}
+fn oneLet() -> Int {
+  let c = userName()
+  let p = ld(65544)
+  let l = ld(65548)
+  let a = want(61)
+  let b = expr()
+  let idx = bind(p,l)
+  let d = out(33)
+  let e = lebU(idx)
+  take(59)
+}
+fn blockBody() -> Int {
+  let p = ld(65536)
+  let c = peek()
+  if isletter(c) {
+    let id = name()
+    if eq(id,7628140) {
+      let a = oneLet()
+      blockBody()
+    } else {
+      let b = st(65536,p)
+      expr()
+    }
+  } else { expr() }
+}
+fn block() -> Int {
+  let a = want(123)
+  let count = ld(65560)
+  let b = blockBody()
+  let c = take(59)
+  let d = want(125)
+  st(65560,count)
+}
+fn repeatOut(n: Int,v: Int) -> Int {
+  if eq(n,0) { 0 } else { let a = out(v) repeatOut(sub(n,1),v) }
+}
+fn makeTypes(n: Int) -> Int {
+  if gt(n,8) { 0 } else {
+    let a = out(96)
+    let b = lebU(n)
+    let c = repeatOut(n,127)
+    let d = lebU(1)
+    let e = out(127)
+    makeTypes(add(n,1))
+  }
+}
+fn makeFunctionIndices(i: Int) -> Int {
+  if ge(i,ld(65552)) { 0 } else {
+    let a = lebU(ld(add(functionRow(i),8)))
+    makeFunctionIndices(add(i,1))
+  }
+}
+fn makeExports(i: Int) -> Int {
+  if ge(i,ld(65552)) { 0 } else {
+    let r = functionRow(i)
+    let n = ld(add(r,4))
+    let a = lebU(n)
+    let b = copyBytes(ld(r),n)
+    let c = out(0)
+    let d = lebU(i)
+    makeExports(add(i,1))
+  }
+}
+fn compileOne(i: Int) -> Int {
+  let a = word(28262)
+  let id = userName()
+  let p = ld(65544)
+  let l = ld(65548)
+  let row = functionRow(i)
+  let ok = require(same(p,l,ld(row),ld(add(row,4))))
+  let b = st(65560,0)
+  let c = st(65564,0)
+  let d = st(65568,add(ld(add(row,8)),64))
+  let args = params(1)
+  let e = require(eq(args,ld(add(row,8))))
+  let f = resultType()
+  let start = ld(65556)
+  let g = lebU(0)
+  let h = out(1)
+  let j = lebU(64)
+  let k = out(127)
+  let m = block()
+  let n = out(11)
+  closeSize(start)
+}
+fn compileAll(i: Int) -> Int {
+  if ge(i,ld(65552)) { 0 } else {
+    let a = compileOne(i)
+    compileAll(add(i,1))
+  }
+}
+fn header() -> Int {
+  let a = out(0)
+  let b = out(97)
+  let c = out(115)
+  let d = out(109)
+  let e = out(1)
+  repeatOut(3,0)
+}
+fn typesSection() -> Int {
+  let p = section(1)
+  let a = lebU(9)
+  let b = makeTypes(0)
+  closeSize(p)
+}
+fn funcsSection() -> Int {
+  let p = section(3)
+  let a = lebU(ld(65552))
+  let b = makeFunctionIndices(0)
+  closeSize(p)
+}
+fn memorySection() -> Int {
+  let p = section(5)
+  let a = out(1)
+  let b = out(0)
+  let c = lebU(16)
+  closeSize(p)
+}
+fn exportSection() -> Int {
+  let p = section(7)
+  let a = lebU(add(ld(65552),1))
+  let b = lebU(6)
+  let c = out(109)
+  let d = out(101)
+  let e = out(109)
+  let f = out(111)
+  let g = out(114)
+  let h = out(121)
+  let i = out(2)
+  let j = lebU(0)
+  let k = makeExports(0)
+  closeSize(p)
+}
+fn codeSection() -> Int {
+  let p = section(10)
+  let a = lebU(ld(65552))
+  let b = st(65536,0)
+  let c = compileAll(0)
+  let d = peek()
+  let check = require(eq(ld(65536),ld(65540)))
+  closeSize(p)
+}
+fn validateBytes(p: Int,n: Int) -> Int {
+  if ge(p,n) { 1 } else {
+    if eq(add(p,1),n) {
+      let c = lb(p)
+      require(bor(band(ge(c,32),le(c,126)),bor(eq(c,9),bor(eq(c,10),eq(c,13)))))
+    } else {
+      let m = div(add(p,n),2)
+      let a = validateBytes(p,m)
+      validateBytes(m,n)
+    }
+  }
+}
+fn compile(n: Int) -> Int {
+  let check = require(band(gt(n,0),le(n,65536)))
+  let a = st(65536,0)
+  let b = st(65540,n)
+  let c = st(65552,0)
+  let d = validateBytes(0,n)
+  let count = scanAll()
+  let ok = require(gt(count,0))
+  let e = st(65556,131072)
+  let f = header()
+  let g = typesSection()
+  let h = funcsSection()
+  let i = memorySection()
+  let j = exportSection()
+  let k = codeSection()
+  sub(ld(65556),131072)
+}
+
+# Checked scalar IRON frontend. Compiles unmodified ordinary source.
+# Word 65572 holds low 32 bits of parsed safe integer; 65576 high.
+# Function table begins at 300000, 200 bytes per definition.
+# Rows: name ptr, len, arity, result type/range, 8 x 20-byte argument records.
+# Local symbols: 360000, 16 bytes each: name ptr,len,slot,static type.
+# Type codes: Int=1, Bool=2. Function ABI transports Int and Bool as i64.
+fn cRow(i: Int) -> Int { add(300000,mul(i,200)) }
+fn cArg(row: Int,i: Int) -> Int { add(add(row,32),mul(i,20)) }
+fn cLocalRow(i: Int) -> Int { add(360000,mul(i,16)) }
+fn cFindFunction(p: Int,n: Int,i: Int) -> Int {
+  if ge(i,ld(65552)) { -1 } else {
+    let r = cRow(i)
+    if same(p,n,ld(r),ld(add(r,4))) { i } else { cFindFunction(p,n,add(i,1)) }
+  }
+}
+fn cFindLocal(p: Int,n: Int,i: Int) -> Int {
+  if ge(i,ld(65560)) { -1 } else {
+    let r = cLocalRow(i)
+    if same(p,n,ld(r),ld(add(r,4))) { r } else { cFindLocal(p,n,add(i,1)) }
+  }
+}
+fn cBind(p: Int,n: Int,typ: Int) -> Int {
+  let count = ld(65560)
+  let idx = ld(65564)
+  let check = require(band(lt(idx,ld(65568)),lt(count,72)))
+  let unique = require(eq(cFindLocal(p,n,0),-1))
+  let row = cLocalRow(count)
+  let a = st(row,p)
+  let b = st(add(row,4),n)
+  let c = st(add(row,8),idx)
+  let d = st(add(row,12),typ)
+  let e = st(65560,add(count,1))
+  let f = st(65564,add(idx,1))
+  idx
+}
+# Return 1 for exact ASCII keyword; p and n come from name().
+fn cMatchShort(p: Int,n: Int,w: Int,l: Int) -> Int {
+  if eq(n,l) { eq(packed(p,n),w) } else { 0 }
+}
+fn cMatchLong(p: Int,n: Int,w: Int,v: Int,l: Int) -> Int {
+  if eq(n,l) { band(eq(packed(p,4),w),eq(packed(add(p,4),sub(l,4)),v)) } else { 0 }
+}
+fn cReserved(p: Int,n: Int) -> Int {
+  if cMatchLong(p,n,1970302569,116,5) { 1 } else {
+  if cMatchShort(p,n,7628140,3) { 1 } else {
+  if cMatchShort(p,n,28262,2) { 1 } else {
+  if cMatchShort(p,n,1702125927,4) { 1 } else {
+  if cMatchShort(p,n,1684366702,4) { 1 } else {
+  if cMatchShort(p,n,1702063205,4) { 1 } else {
+  if cMatchLong(p,n,1769104758,31078,6) { 1 } else {
+  if cMatchLong(p,n,1918989671,100,5) { 1 } else {
+  if cMatchShort(p,n,1953066341,4) { 1 } else {
+  if cMatchShort(p,n,26217,2) { 1 } else {
+  if cMatchShort(p,n,7499622,3) { 1 } else {
+  if cMatchShort(p,n,28265,2) { 1 } else {
+  if cMatchShort(p,n,6581857,3) { 1 } else {
+  if cMatchShort(p,n,29295,2) { 1 } else {
+  if cMatchShort(p,n,7630702,3) { 1 } else {
+  if cMatchShort(p,n,1702195828,4) { 1 } else {
+  if cMatchLong(p,n,1936482662,101,5) { 1 } else {
+  if cMatchShort(p,n,6648693,3) { 1 } else {
+  if cMatchShort(p,n,29537,2) { 1 } else {
+  if cMatchShort(p,n,6452592,3) { 1 } else {
+  if cMatchLong(p,n,1684366702,115,5) { 1 } else {
+  if cMatchLong(p,n,1852990827,27749,6) { 1 } else {
+  if cMatchShort(p,n,1953064037,4) { 1 } else {
+  if cMatchShort(p,n,7628147,3) { 1 } else {
+  if cMatchShort(p,n,1701080941,4) { 1 } else {
+  if cMatchShort(p,n,1702260589,4) { 1 } else {
+  if cMatchLong(p,n,1970499173,25970,6) { 1 } else {
+  if cMatchShort(p,n,7630409,3) { 1 } else {
+  if cMatchShort(p,n,1819242306,4) { 1 } else {
+  if cMatchShort(p,n,1954047316,4) { 1 } else {
+  if cMatchShort(p,n,31056,2) { 1 } else {
+  if cMatchLong(p,n,1768121668,1852795251,8) { 1 } else {
+  if cMatchLong(p,n,1869440365,31090,6) { 1 } else {
+  0 } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } }
+}
+fn cUserName() -> Int {
+  let c = name()
+  let k = require(eq(cReserved(ld(65544),ld(65548)),0))
+  c
+}
+fn cDecimal(lo: Int,hi: Int) -> Int {
+  let c = atbyte(ld(65536))
+  if isdigit(c) {
+    let digit = sub(c,48)
+    let low = add(mul(band(lo,65535),10),digit)
+    let high = add(mul(shu(lo,16),10),shu(low,16))
+    let nextLo = bor(shl(band(high,65535),16),band(low,65535))
+    let nextHi = add(mul(hi,10),shu(high,16))
+    let ok = require(le(nextHi,2097151))
+    let a = st(65536,add(ld(65536),1))
+    cDecimal(nextLo,nextHi)
+  } else {
+    let a = st(65572,lo)
+    st(65576,hi)
+  }
+}
+fn cReadPositive() -> Int {
+  let ok = require(isdigit(peek()))
+  let zeros = skipZeros()
+  cDecimal(0,0)
+}
+fn cReadSigned() -> Int {
+  let neg = take(45)
+  let a = cReadPositive()
+  if neg {
+    let lo = ld(65572)
+    let hi = ld(65576)
+    let b = st(65572,sub(0,lo))
+    st(65576,add(sub(-1,hi),eq(lo,0)))
+  } else { 0 }
+}
+fn cLe64(a: Int,ah: Int,b: Int,bh: Int) -> Int {
+  if eq(ah,bh) { le(sub(a,-2147483648),sub(b,-2147483648)) } else { lt(ah,bh) }
+}
+fn cTypeCode() -> Int {
+  let c = name()
+  if eq(c,7630409) { 1 } else { let ok = require(eq(c,1819242306)) 2 }
+}
+fn cPair(a: Int,b: Int) -> Int {
+  let c = peek()
+  let p = ld(65536)
+  let ok = require(band(eq(c,a),eq(atbyte(add(p,1)),b)))
+  st(65536,add(p,2))
+}
+fn cType(row: Int) -> Int {
+  let typ = cTypeCode()
+  let a = st(row,typ)
+  let b = st(add(row,4),if eq(typ,1) { 1 } else { 0 })
+  let c = st(add(row,8),if eq(typ,1) { -2097152 } else { 0 })
+  let d = st(add(row,12),if eq(typ,1) { -1 } else { 1 })
+  let e = st(add(row,16),if eq(typ,1) { 2097151 } else { 0 })
+  if band(eq(typ,1),eq(peek(),91)) {
+    let f = want(91)
+    let g = cReadSigned()
+    let h = st(add(row,4),ld(65572))
+    let i = st(add(row,8),ld(65576))
+    let j = cPair(46,46)
+    let l = cReadSigned()
+    let m = st(add(row,12),ld(65572))
+    let n = st(add(row,16),ld(65576))
+    let check = require(cLe64(ld(add(row,4)),ld(add(row,8)),ld(add(row,12)),ld(add(row,16))))
+    let o = want(93)
+    typ
+  } else { typ }
+}
+fn cParamsMore(row: Int,bindings: Int,n: Int) -> Int {
+  let count = require(lt(n,8))
+  let c = cUserName()
+  let p = ld(65544)
+  let l = ld(65548)
+  let colon = want(58)
+  let typ = cType(cArg(row,n))
+  let b = if bindings { cBind(p,l,typ) } else { 0 }
+  if take(44) { if take(41) { add(n,1) } else { cParamsMore(row,bindings,add(n,1)) } } else { let z = want(41) add(n,1) }
+}
+fn cParams(row: Int,bindings: Int) -> Int {
+  let a = want(40)
+  if take(41) { 0 } else { cParamsMore(row,bindings,0) }
+}
+fn cResult(row: Int) -> Int {
+  let a = cPair(45,62)
+  cType(add(row,12))
+}
+fn cIsMax_alloc(p: Int,n: Int) -> Int { if eq(n,9) { band(eq(packed(p,4),1601724781),band(eq(packed(add(p,4),4),1869376609),eq(packed(add(p,8),1),99))) } else { 0 } }
+fn cIsNo_blocking_io(p: Int,n: Int) -> Int { if eq(n,14) { band(eq(packed(p,4),1650421614),band(eq(packed(add(p,4),4),1801678700),band(eq(packed(add(p,8),4),1600613993),eq(packed(add(p,12),2),28521)))) } else { 0 } }
+fn cIsNeeds(p: Int,n: Int) -> Int { if eq(n,5) { band(eq(packed(p,4),1684366702),eq(packed(add(p,4),1),115)) } else { 0 } }
+fn cIsPub(p: Int,n: Int) -> Int { if eq(n,3) { eq(packed(p,3),6452592) } else { 0 } }
+fn cIsMode(p: Int,n: Int) -> Int { if eq(n,4) { eq(packed(p,4),1701080941) } else { 0 } }
+fn cIsScript(p: Int,n: Int) -> Int { if eq(n,6) { band(eq(packed(p,4),1769104243),eq(packed(add(p,4),2),29808)) } else { 0 } }
+fn cBuiltinName(p: Int,n: Int) -> Int {
+if cMatchLong(p,n,1651340654,29285,6) { 1 } else {
+if cMatchLong(p,n,1835627124,6581829,7) { 1 } else {
+if cMatchLong(p,n,1952737655,104,5) { 1 } else {
+if cMatchLong(p,n,1918989427,29556,6) { 1 } else {
+if cMatchShort(p,n,7234924,3) { 1 } else {
+if cMatchLong(p,n,1902734965,25973,6) { 1 } else {
+if cMatchShort(p,n,7173491,3) { 1 } else {
+if cMatchShort(p,n,7105633,3) { 1 } else {
+if cMatchShort(p,n,7958113,3) { 1 } else {
+if cMatchShort(p,n,29793,2) { 1 } else {
+if cMatchLong(p,n,1735287154,101,5) { 1 } else {
+if cMatchShort(p,n,1852403562,4) { 1 } else {
+if cMatchShort(p,n,7235949,3) { 1 } else {
+if cMatchShort(p,n,7889261,3) { 1 } else {
+if cMatchShort(p,n,7561825,3) { 1 } else {
+if cMatchShort(p,n,7500915,3) { 1 } else {
+if cMatchLong(p,n,1869376609,6579575,7) { 1 } else {
+if cMatchLong(p,n,1935762802,7564911,7) { 1 } else {
+0 } } } } } } } } } } } } } } } } } }
+}
+
+fn cAnnotations(flags: Int) -> Int {
+  if take(64) {
+    let c = name()
+    let p = ld(65544)
+    let l = ld(65548)
+    if cIsMax_alloc(p,l) {
+      let unique = require(eq(band(flags,1),0))
+      let a = want(40)
+      let b = cReadPositive()
+      let zero = require(band(eq(ld(65572),0),eq(ld(65576),0)))
+      let d = want(41)
+      cAnnotations(bor(flags,1))
+    } else {
+      let kind = require(cIsNo_blocking_io(p,l))
+      let unique = require(eq(band(flags,2),0))
+      cAnnotations(bor(flags,2))
+    }
+  } else { flags }
+}
+fn cTakePub() -> Int {
+  let p = ld(65536)
+  let c = name()
+  if cIsPub(ld(65544),ld(65548)) { 1 } else { let r = st(65536,p) 0 }
+}
+fn cNeeds(pub: Int) -> Int {
+  let p = ld(65536)
+  let next = peek()
+  if isletter(next) {
+    let c = name()
+    let ok = require(cIsNeeds(ld(65544),ld(65548)))
+    let a = want(123)
+    want(125)
+  } else { require(eq(pub,0)) }
+}
+fn cMode() -> Int {
+  let p = ld(65536)
+  if isletter(peek()) {
+    let c = name()
+    if cIsMode(ld(65544),ld(65548)) {
+      let mode = name()
+      require(cIsScript(ld(65544),ld(65548)))
+    } else { st(65536,p) }
+  } else { st(65536,p) }
+}
+fn cScanOne() -> Int {
+  let count = require(lt(ld(65552),256))
+  let flags = cAnnotations(0)
+  let public = cTakePub()
+  let w = word(28262)
+  let id = cUserName()
+  let p = ld(65544)
+  let l = ld(65548)
+  let unique = require(eq(cFindFunction(p,l,0),-1))
+  let noBuiltin = require(eq(cBuiltinName(p,l),0))
+  let row = cRow(ld(65552))
+  let a = st(row,p)
+  let b = st(add(row,4),l)
+  let n = cParams(row,0)
+  let c = st(add(row,8),n)
+  let typ = cResult(row)
+  let needs = cNeeds(public)
+  let flagsStored = st(add(row,192),flags)
+  let d = want(123)
+  let e = skipBraces(ld(65536),1)
+  let f = st(65552,add(ld(65552),1))
+  st(65536,e)
+}
+fn cScanAll() -> Int {
+  let c = peek()
+  if ge(ld(65536),ld(65540)) { ld(65552) } else {
+    let a = cScanOne()
+    cScanAll()
+  }
+}
+# Signed i64 constants with spec-valid 10-byte padded LEB.
+fn cShiftSign7(x: Int) -> Int {
+  bor(shu(x,7),if lt(x,0) { -33554432 } else { 0 })
+}
+fn cLeb64(lo: Int,hi: Int,n: Int) -> Int {
+  if eq(n,9) { out(if lt(hi,0) { 127 } else { 0 }) } else {
+    let a = out(bor(128,band(lo,127)))
+    let nextLo = bor(shu(lo,7),shl(hi,25))
+    cLeb64(nextLo,cShiftSign7(hi),add(n,1))
+  }
+}
+fn cConst(lo: Int,hi: Int) -> Int {
+  let a = out(66)
+  cLeb64(lo,hi,0)
+}
+fn cGet(index: Int) -> Int { let a = out(32) lebU(index) }
+fn cSet(index: Int) -> Int { let a = out(33) lebU(index) }
+fn cCall(index: Int) -> Int { let a = out(16) lebU(index) }
+fn cCheckHelper() -> Int { ld(65552) }
+fn cAbsHelper() -> Int { add(ld(65552),1) }
+fn cMulHelper() -> Int { add(ld(65552),2) }
+fn cMinHelper() -> Int { add(ld(65552),3) }
+fn cMaxHelper() -> Int { add(ld(65552),4) }
+fn cTrapIf() -> Int {
+  let a = out(4)
+  let b = out(64)
+  let c = out(0)
+  out(11)
+}
+# Read a local, compare to the declared range, trap before exposing an invalid value.
+fn cBounds(index: Int,row: Int) -> Int {
+  let a = cGet(index)
+  let b = cConst(ld(add(row,4)),ld(add(row,8)))
+  let c = out(83)
+  let d = cGet(index)
+  let e = cConst(ld(add(row,12)),ld(add(row,16)))
+  let f = out(85)
+  let g = out(114)
+  cTrapIf()
+}
+# Lex binary operators strictly; absent operator leaves the cursor unchanged.
+fn cWordOp(p: Int) -> Int {
+  let c = name()
+  if eq(c,6581857) { 2 } else {
+    if eq(c,29295) { 1 } else { let a = st(65536,p) 0 }
+  }
+}
+fn cComparison(c: Int,p: Int) -> Int {
+  let two = eq(atbyte(add(p,1)),61)
+  if eq(c,61) {
+    if two { let a = st(65536,add(p,2)) 3 } else { 0 }
+  } else {
+    if eq(c,33) {
+      if two { let b = st(65536,add(p,2)) 4 } else { 0 }
+    } else {
+      let a = st(65536,add(p,add(1,two)))
+      if eq(c,60) { add(5,two) } else { add(7,two) }
+    }
+  }
+}
+fn cOperator() -> Int {
+  let c = peek()
+  let p = ld(65536)
+  if isletter(c) { cWordOp(p) } else {
+    if bor(bor(eq(c,61),eq(c,33)),bor(eq(c,60),eq(c,62))) { cComparison(c,p) } else {
+      let op = if eq(c,43) { 9 } else {
+        if eq(c,45) { 10 } else {
+          if eq(c,42) { 11 } else {
+            if eq(c,47) { 12 } else { if eq(c,37) { 13 } else { 0 } }
+          }
+        }
+      }
+      if op { let a = st(65536,add(p,1)) op } else { 0 }
+    }
+  }
+}
+fn cPrecedence(op: Int) -> Int {
+  if le(op,2) { op } else {
+    if le(op,4) { 3 } else {
+      if le(op,8) { 4 } else {
+        if le(op,10) { 5 } else { 6 }
+      }
+    }
+  }
+}
+fn cCompareOpcode(op: Int) -> Int {
+  if eq(op,3) { 81 } else {
+    if eq(op,4) { 82 } else {
+      if eq(op,5) { 83 } else {
+        if eq(op,6) { 87 } else { if eq(op,7) { 85 } else { 89 } }
+      }
+    }
+  }
+}
+fn cArithmetic(op: Int) -> Int {
+  if eq(op,9) { let a = out(124) cCall(cCheckHelper()) } else {
+    if eq(op,10) { let b = out(125) cCall(cCheckHelper()) } else {
+      if eq(op,11) { cCall(cMulHelper()) } else {
+        if eq(op,12) { out(127) } else { out(129) }
+      }
+    }
+  }
+}
+fn cNormalizeBool() -> Int { out(173) }
+fn cShortCircuit(op: Int,precedence: Int) -> Int {
+  let a = out(80)
+  let b = if eq(op,2) { out(69) } else { 0 }
+  let c = out(4)
+  let d = out(126)
+  let right = cExpr(add(precedence,1))
+  let ok = require(eq(right,2))
+  let e = out(5)
+  let f = cConst(if eq(op,2) { 0 } else { 1 },0)
+  let g = out(11)
+  2
+}
+fn cBinaryRest(left: Int,min: Int) -> Int {
+  let p = ld(65536)
+  let op = cOperator()
+  let prec = cPrecedence(op)
+  if bor(eq(op,0),lt(prec,min)) { let a = st(65536,p) left } else {
+    let typ = if le(op,2) {
+      let ok = require(eq(left,2))
+      cShortCircuit(op,prec)
+    } else {
+      let right = cExpr(add(prec,1))
+      let ok = require(eq(left,right))
+      if le(op,8) {
+        let types = require(bor(le(op,4),eq(left,1)))
+        let cmp = out(cCompareOpcode(op))
+        let b = cNormalizeBool()
+        2
+      } else {
+        let c = require(eq(left,1))
+        let d = cArithmetic(op)
+        1
+      }
+    }
+    cBinaryRest(typ,min)
+  }
+}
+fn cArgsMore(row: Int,n: Int,i: Int) -> Int {
+  let ok = require(lt(i,n))
+  let actual = cExpr(1)
+  let type = require(eq(actual,ld(cArg(row,i))))
+  if take(44) {
+    if eq(peek(),41) { let a = want(41) require(eq(add(i,1),n)) } else { cArgsMore(row,n,add(i,1)) }
+  } else { let a = want(41) require(eq(add(i,1),n)) }
+}
+fn cCallArgs(row: Int,n: Int) -> Int {
+  if take(41) { require(eq(n,0)) } else { cArgsMore(row,n,0) }
+}
+fn cScalarBuiltin(c: Int) -> Int {
+  let first = cExpr(1)
+  let ok = require(eq(first,1))
+  if eq(c,7561825) {
+    let trailing = take(44)
+    let end = want(41)
+    let a = cCall(cAbsHelper())
+    1
+  } else {
+    let comma = want(44)
+    let second = cExpr(1)
+    let type = require(eq(second,1))
+    let trailing = take(44)
+    let end = want(41)
+    let a = cCall(if eq(c,7235949) { cMinHelper() } else { cMaxHelper() })
+    1
+  }
+}
+fn cFunctionCall(p: Int,l: Int) -> Int {
+  let c = smallCode(p,l)
+  if bor(eq(c,7561825),bor(eq(c,7235949),eq(c,7889261))) { cScalarBuiltin(c) } else {
+    let noCallBudget = require(eq(band(ld(65580),1),0))
+    let index = cFindFunction(p,l,0)
+    let ok = require(ge(index,0))
+    let row = cRow(index)
+    let a = cCallArgs(row,ld(add(row,8)))
+    let b = cCall(index)
+    ld(add(row,12))
+  }
+}
+fn cEmitLocal(p: Int,l: Int) -> Int {
+  let row = cFindLocal(p,l,0)
+  let ok = require(ge(row,0))
+  let a = cGet(ld(add(row,8)))
+  ld(add(row,12))
+}
+fn cIfExpr() -> Int {
+  let cond = cExpr(1)
+  let check = require(eq(cond,2))
+  let a = out(80)
+  let b = out(69)
+  let c = out(4)
+  let d = out(126)
+  let yes = cBlock()
+  let w = word(1702063205)
+  let e = out(5)
+  let no = cBlock()
+  let sameType = require(eq(yes,no))
+  let f = out(11)
+  yes
+}
+fn cNameExpr() -> Int {
+  let c = name()
+  let p = ld(65544)
+  let l = ld(65548)
+  if eq(c,26217) { cIfExpr() } else {
+    if eq(c,1702195828) {
+      let a = cConst(1,0)
+      2
+    } else {
+      if cMatchLong(p,l,1936482662,101,5) {
+        let b = cConst(0,0)
+        2
+      } else {
+        if eq(c,7630702) {
+          let arg = cExpr(7)
+          let ok = require(eq(arg,2))
+          let a = out(80)
+          let b = cNormalizeBool()
+          2
+        } else {
+          if take(40) { cFunctionCall(p,l) } else { cEmitLocal(p,l) }
+        }
+      }
+    }
+  }
+}
+fn cPrefix() -> Int {
+  let c = peek()
+  if isdigit(c) {
+    let a = cReadPositive()
+    let b = cConst(ld(65572),ld(65576))
+    1
+  } else {
+    if take(45) {
+      let a = cConst(0,0)
+      let arg = cExpr(7)
+      let ok = require(eq(arg,1))
+      let b = out(125)
+      1
+    } else {
+      if take(40) {
+        let typ = cExpr(1)
+        let a = want(41)
+        typ
+      } else { cNameExpr() }
+    }
+  }
+}
+fn cExpr(min: Int) -> Int { cBinaryRest(cPrefix(),min) }
+fn cOneLet() -> Int {
+  let c = cUserName()
+  let p = ld(65544)
+  let l = ld(65548)
+  let annotation = if take(58) { cTypeCode() } else { 0 }
+  let a = want(61)
+  let typ = cExpr(1)
+  let ok = require(bor(eq(annotation,0),eq(annotation,typ)))
+  let idx = cBind(p,l,typ)
+  let b = cSet(idx)
+  take(59)
+}
+fn cBlockBody() -> Int {
+  let p = ld(65536)
+  let c = peek()
+  if isletter(c) {
+    let id = name()
+    if eq(id,7628140) {
+      let a = cOneLet()
+      cBlockBody()
+    } else {
+      let b = st(65536,p)
+      cExpr(1)
+    }
+  } else { cExpr(1) }
+}
+fn cBlock() -> Int {
+  let a = want(123)
+  let count = ld(65560)
+  let typ = cBlockBody()
+  let b = take(59)
+  let c = want(125)
+  let d = st(65560,count)
+  typ
+}
+fn cMakeTypes(n: Int) -> Int {
+  if gt(n,8) { 0 } else {
+    let a = out(96)
+    let b = lebU(n)
+    let c = repeatOut(n,126)
+    let d = lebU(1)
+    let e = out(126)
+    cMakeTypes(add(n,1))
+  }
+}
+fn cTypeSection() -> Int {
+  let p = section(1)
+  let a = lebU(9)
+  let b = cMakeTypes(0)
+  closeSize(p)
+}
+fn cFunctionIndices(i: Int) -> Int {
+  if ge(i,ld(65552)) { 0 } else {
+    let a = lebU(ld(add(cRow(i),8)))
+    cFunctionIndices(add(i,1))
+  }
+}
+fn cFuncSection() -> Int {
+  let p = section(3)
+  let a = lebU(add(ld(65552),5))
+  let b = cFunctionIndices(0)
+  let c = lebU(1)
+  let d = lebU(1)
+  let e = lebU(2)
+  let f = lebU(2)
+  let g = lebU(2)
+  closeSize(p)
+}
+# Export user functions only. Checked runtime helpers are internal.
+fn cExports(i: Int) -> Int {
+  if ge(i,ld(65552)) { 0 } else {
+    let r = cRow(i)
+    let n = ld(add(r,4))
+    let a = lebU(n)
+    let b = copyBytes(ld(r),n)
+    let c = out(0)
+    let d = lebU(i)
+    cExports(add(i,1))
+  }
+}
+fn cExportSection() -> Int {
+  let p = section(7)
+  let a = lebU(ld(65552))
+  let b = cExports(0)
+  closeSize(p)
+}
+fn cParamGuards(row: Int,n: Int,i: Int) -> Int {
+  if ge(i,n) { 0 } else {
+    let a = cBounds(i,cArg(row,i))
+    cParamGuards(row,n,add(i,1))
+  }
+}
+fn cCompileOne(i: Int) -> Int {
+  let flags = cAnnotations(0)
+  let public = cTakePub()
+  let a = word(28262)
+  let id = cUserName()
+  let p = ld(65544)
+  let l = ld(65548)
+  let row = cRow(i)
+  let ok = require(same(p,l,ld(row),ld(add(row,4))))
+  let b = st(65560,0)
+  let c = st(65564,0)
+  let d = st(65568,add(ld(add(row,8)),64))
+  let args = cParams(row,1)
+  let e = require(eq(args,ld(add(row,8))))
+  let result = cResult(row)
+  let needs = cNeeds(public)
+  let checkFlags = require(eq(flags,ld(add(row,192))))
+  let flagState = st(65580,flags)
+  let start = ld(65556)
+  let g = lebU(0)
+  let h = out(1)
+  let j = lebU(65)
+  let k = out(126)
+  let guards = cParamGuards(row,args,0)
+  let actual = cBlock()
+  let exact = require(eq(result,actual))
+  let slot = add(args,64)
+  let m = cSet(slot)
+  let n = cBounds(slot,add(row,12))
+  let o = cGet(slot)
+  let q = out(11)
+  closeSize(start)
+}
+fn cCompileAll(i: Int) -> Int {
+  if ge(i,ld(65552)) { 0 } else {
+    let a = cCompileOne(i)
+    cCompileAll(add(i,1))
+  }
+}
+fn cHelperStart() -> Int {
+  let p = ld(65556)
+  let a = lebU(0)
+  let b = out(0)
+  p
+}
+fn cHelperEnd(p: Int) -> Int { let a = out(11) closeSize(p) }
+fn cEmitCheckHelper() -> Int {
+  let p = cHelperStart()
+  let a = cGet(0)
+  let b = cConst(1,-2097152)
+  let c = out(83)
+  let d = cGet(0)
+  let e = cConst(-1,2097151)
+  let f = out(85)
+  let g = out(114)
+  let h = cTrapIf()
+  let i = cGet(0)
+  cHelperEnd(p)
+}
+fn cEmitAbsHelper() -> Int {
+  let p = cHelperStart()
+  let a = cGet(0)
+  let b = cConst(0,0)
+  let c = out(83)
+  let d = out(4)
+  let e = out(126)
+  let f = cConst(0,0)
+  let g = cGet(0)
+  let h = out(125)
+  let i = out(5)
+  let j = cGet(0)
+  let k = out(11)
+  cHelperEnd(p)
+}
+fn cEmitMulHelper() -> Int {
+  let p = cHelperStart()
+  let a = cGet(0)
+  let b = out(80)
+  let c = cGet(1)
+  let d = out(80)
+  let e = out(114)
+  let f = out(4)
+  let g = out(126)
+  let h = cConst(0,0)
+  let i = out(5)
+  let j = cGet(0)
+  let k = cCall(cAbsHelper())
+  let l = cConst(-1,2097151)
+  let m = cGet(1)
+  let n = cCall(cAbsHelper())
+  let o = out(127)
+  let q = out(85)
+  let r = cTrapIf()
+  let s = cGet(0)
+  let t = cGet(1)
+  let u = out(126)
+  let v = out(11)
+  cHelperEnd(p)
+}
+fn cEmitMinMaxHelper(maximum: Int) -> Int {
+  let p = cHelperStart()
+  let a = cGet(0)
+  let b = cGet(1)
+  let c = out(if maximum { 85 } else { 83 })
+  let d = out(4)
+  let e = out(126)
+  let f = cGet(0)
+  let g = out(5)
+  let h = cGet(1)
+  let i = out(11)
+  cHelperEnd(p)
+}
+fn cCodeSection() -> Int {
+  let p = section(10)
+  let a = lebU(add(ld(65552),5))
+  let b = st(65536,0)
+  let mode = cMode()
+  let c = cCompileAll(0)
+  let d = peek()
+  let check = require(eq(ld(65536),ld(65540)))
+  let f = cEmitCheckHelper()
+  let g = cEmitAbsHelper()
+  let h = cEmitMulHelper()
+  let i = cEmitMinMaxHelper(0)
+  let j = cEmitMinMaxHelper(1)
+  closeSize(p)
+}
+fn compileChecked(n: Int) -> Int {
+  let check = require(band(gt(n,0),le(n,65536)))
+  let a = st(65536,0)
+  let b = st(65540,n)
+  let c = st(65552,0)
+  let d = validateBytes(0,n)
+  let mode = cMode()
+  let count = cScanAll()
+  let ok = require(gt(count,0))
+  let e = st(65556,131072)
+  let f = header()
+  let g = cTypeSection()
+  let h = cFuncSection()
+  let j = cExportSection()
+  let k = cCodeSection()
+  sub(ld(65556),131072)
+}

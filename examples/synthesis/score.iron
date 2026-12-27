@@ -1,0 +1,3 @@
+@max_alloc(0) @complexity(O(1))
+synthesize fn score(x: Int[-4..4]) -> Int
+ensure output == x*x + 3

@@ -1,0 +1,30 @@
+'use strict';
+const Iron=require('./iron'),pkg=require('./pkg'),fs=require('node:fs'),path=require('node:path');
+function demo(){
+  const example=path.join(__dirname,'../examples/project');
+  const graph=pkg.check(example);
+  const events=[];
+  const step=(name,data)=>events.push({step:name,...data});
+  step('Verified locked sources',{root:graph.lock.root,capabilities:graph.lock.audit.map(a=>({name:a.name,requested:a.requested}))});
+  const bad=graph.source.replace('needs { Clock }','needs {}');
+  const rejected=Iron.execute(bad,{mode:'check'});
+  if(rejected.error?.code!=='EFFECT')throw Error('Expected contract diagnostic');
+  step('Caught edited public contract',{diagnostic:rejected.error.code,proposal:rejected.error.fix.text.trim()});
+  const restored=Iron.patch(bad,rejected.error.fix);
+  if(restored!==graph.source)throw Error('Repair must restore the exact approved program');
+  step('Rechecked the exact original source',{identical:true});
+  let calls=0;
+  const handlers={'Clock.now':()=>{calls++;return 1700000000000;}};
+  const withheld=Iron.capture(restored,{policy:true,inputs:{votes:['G','G','C']},handlers});
+  if(withheld.report.status!=='withheld'||calls)throw Error('Invalid approval accepted.');
+  step('Rejected a duplicate vote',{status:withheld.report.status,clockReads:calls});
+  const fault=Iron.capture(restored,{policy:true,handlers:{'Clock.now':()=>{calls++;throw Error('Simulated clock failure');}}});
+  const replay=Iron.replay(fault.tape);
+  if(replay.error?.code!=='HANDLER'||calls!==1)throw Error('Unexpected replay');
+  step('Reproduced a failed request',{recordedCalls:calls,liveCallsDuringReplay:0,reason:replay.error.message});
+  const valid=Iron.capture(restored,{policy:true,handlers});
+  if(valid.report.status!=='ok'||calls!==2)throw Error('Expected one successful request');
+  step('Completed with three distinct votes',{status:valid.report.status,output:valid.report.output});
+  return {demo:'Simulated agent review. No external action.',steps:events};
+}
+module.exports={demo};

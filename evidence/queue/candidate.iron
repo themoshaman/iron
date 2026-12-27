@@ -1,0 +1,24 @@
+# Worker dashboard. A fresh queue has no completed jobs or submitted jobs.
+use Fs.read as read
+use Net.get as get
+use Clock.now as now
+use Random.draw as draw
+use SQLite.count as count
+
+@max_alloc(0) @no_blocking_io
+fn rate(passed: Int[0..31], total: Int[0..31]) -> Int ensure output >= 0 {
+  if total == 0 { 0 } else { passed * 100 / total }
+}
+
+pub fn report() -> [Int] needs { Fs, Net, Clock, Random, SQLite } {
+  let stamp = now()
+  let sampleId = draw(10000)
+  let route = read("queue")
+  let total = number(get(route))
+  let passed = count("completed")
+  let percent = rate(passed, total)
+  [stamp, sampleId, passed, total, percent]
+}
+
+verify "Three completed jobs out of four" { rate(3, 4) == 75 }
+emit report()

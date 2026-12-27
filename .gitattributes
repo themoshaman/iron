@@ -1,0 +1,2 @@
+# Preserve all release checksums and byte-locked package assets across OS checkouts.
+* -text

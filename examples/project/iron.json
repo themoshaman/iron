@@ -1,0 +1,1 @@
+{"name":"nova","entry":"main.iron","allow":["Clock"],"dependencies":{"review":"vendor/review"}}

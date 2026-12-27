@@ -1,0 +1,30 @@
+# No-Proof-No-Run · simulated approvals
+input proof: Bool = true
+input votes: [Text] = ["G", "C", "Neon"]
+
+gate release(ok: Bool, team: [Text]) {
+  need ok else "Evidence missing"
+  need len(team) == 3 else "Expected three votes"
+  need "G" in team else "Waiting for G"
+  need "C" in team else "Waiting for C"
+  need "Neon" in team else "Waiting for Neon"
+}
+
+verify "Duplicates cannot fill a seat" {
+  not allowed(release(true, ["G", "G", "C"]))
+}
+
+verify "Only a full team with proof passes"
+  for p in [false, true],
+      a in ["G", "C", "Neon", "Guest"],
+      b in ["G", "C", "Neon", "Guest"],
+      c in ["G", "C", "Neon", "Guest"] {
+  let team = [a, b, c]
+  let full = len(unique(team)) == 3
+  let known = not ("Guest" in team)
+  allowed(release(p, team)) == (p and full and known)
+}
+
+guard release(proof, votes)
+emit "Review complete"
+emit join(unique(votes), " + ")

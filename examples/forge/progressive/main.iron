@@ -1,0 +1,4 @@
+# A normal program. No release annotations, proof or attestation required.
+fn square(n: Int) -> Int { n * n }
+emit "IRON Forge"
+emit [square(n) for n in range(1, 6)]

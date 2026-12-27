@@ -1,0 +1,2 @@
+# Both arithmetic lexer/parser and the WebAssembly module writer now run in IRON.
+kernel kinetic(x: Int[-100..100]) -> Int { (x * x) + 3 * (x - 2) }

@@ -1,0 +1,4 @@
+emit c_bytes("IRON")
+emit c_completed([3, 1])
+emit c_waiting([3, 1])
+emit c_filter_job(42, "even")

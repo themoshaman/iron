@@ -1,0 +1,7 @@
+mode strict
+@max_alloc(0) @no_blocking_io
+kernel score(x: Int[0..1024]) -> Int
+ensure output >= 0
+ensure output <= 1048579 {
+  x * x + 3
+}

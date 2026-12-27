@@ -1,0 +1,57 @@
+{
+  "bytes": 206,
+  "exactHistoricalWire": true,
+  "sha256": "fb3db3b37553d26515706f17ba16f9fdee014a004069bf91237fd26a2a9f6386",
+  "exit": 70,
+  "positive": {
+    "exit": 0,
+    "stdout": "350\n"
+  },
+  "probe": {
+    "exit": 0,
+    "stdout": "IRON sandbox enforced: getpid/openat/socket/write(fd=9) denied EPERM\n"
+  },
+  "profile": {
+    "format": "IRON-RUNTIME-PROFILE/1",
+    "requestedProfile": "guarded",
+    "profile": "guarded",
+    "target": "linux",
+    "kind": "exe",
+    "sourceSha256": "3873c522a870958957d9207dcd459b9683464bd72fe44bb6066a558424dd18fb",
+    "originalSourceSha256": "3873c522a870958957d9207dcd459b9683464bd72fe44bb6066a558424dd18fb",
+    "directives": {
+      "sandbox": false,
+      "replayable": false
+    },
+    "artifactSha256": "370ed9f2ea76e933e423d30a2a564a7db67a337ea91f1b20114c61dc6feac482",
+    "backend": "compact-guarded-linux",
+    "sourceEffects": [],
+    "requested": [],
+    "included": [
+      "sandbox",
+      "trace"
+    ],
+    "excluded": [
+      "proof",
+      "gpu",
+      "network",
+      "receipt",
+      "hot-swap",
+      "teleport",
+      "pgo",
+      "python",
+      "heap"
+    ],
+    "proof": "none",
+    "enforcement": "seccomp-startup-required",
+    "runtimeObserved": false,
+    "verification": "verified-rebuild",
+    "artifactSize": {
+      "bytes": 9072,
+      "gzipBytes": 1386,
+      "brotliBytes": 1332
+    },
+    "manifestRequired": true,
+    "semantics": "runtime argv, stdout decimal result"
+  }
+}

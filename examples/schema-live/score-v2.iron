@@ -1,0 +1,4 @@
+mode strict
+kernel score(x: Int[-1024..1024]) -> Int {
+  x * 2 + 3
+}

@@ -1,0 +1,11 @@
+use Python.module as py
+use Python.call
+use Python.apply
+use Python.integer
+pub fn total() -> Int needs { Python } {
+  let np = py("numpy")
+  let scores = call(np, "arange", [1, 6])
+  let squared = apply(np, "square", scores)
+  integer(apply(np, "sum", squared))
+}
+emit total()
