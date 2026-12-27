@@ -3,7 +3,7 @@
 // Layout, platform fonts, file download behavior and touch interactions are outside this harness.
 const {test}=require('node:test');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const html=fs.readFileSync(path.resolve(__dirname,'../IRON-Lab-v0.11.1.html'),'utf8');
+const html=fs.readFileSync(path.resolve(__dirname,'../IRON-Lab-v0.11.2.html'),'utf8');
 class Stub {
   constructor(){this.children=[];this.value='';this.textContent='';this.classList={toggle(){}};}
   add(o){if (!this.value)this.value=o.value;this.children.push(o);}

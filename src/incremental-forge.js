@@ -3,10 +3,15 @@
 // build/run/verify entry point: no contract proof, code generation or runtime.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),os=require('node:os');
 const {TextDecoder}=require('node:util'),Iron=require('./iron');
-const FORMAT='iron-forge-workspace/1',CACHE_FORMAT='iron-forge-cache/1';
+// Cache v2 separates records from still-running v1 processes, whose identity
+// function read upgraded source bytes from disk rather than the loaded code.
+// This version is part of both compiler/key derivation and authenticated envelopes.
+const FORMAT='iron-forge-workspace/1',CACHE_FORMAT='iron-forge-cache/2';
 const MAX_MODULES=10000,MAX_MANIFEST=2*1024*1024,MAX_AST=32*1024*1024,MAX_SUMMARY=8*1024*1024;
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
-const identity=()=>sha(JSON.stringify({version:Iron.version,core:sha(fs.readFileSync(require.resolve('./iron'))),workspace:sha(fs.readFileSync(__filename)),directives:sha(fs.readFileSync(require.resolve('./progressive-forge'))),format:CACHE_FORMAT}));
+const workspaceSha=sha(fs.readFileSync(__filename));
+const directives=require('./progressive-forge');
+const identity=()=>sha(JSON.stringify({version:Iron.version,core:Iron.loadedSourceSha256,workspace:workspaceSha,directives:directives.loadedSourceSha256,format:CACHE_FORMAT}));
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const validName=x=>typeof x==='string'&&/^[a-zA-Z_][a-zA-Z0-9_-]{0,127}$/.test(x);
 const h=(...x)=>sha(JSON.stringify(x));
@@ -50,7 +55,7 @@ function cacheSecret(directory){
 function independentRoot(){
  if(process.platform==='win32')return null;
  const base=fs.realpathSync(os.tmpdir());
- const directory=path.join(base,'iron-forge-local-v1-'+process.getuid());
+ const directory=path.join(base,'iron-forge-local-v2-'+process.getuid());
  noSymlinkPath(directory);privateDir(directory,true);
  return directory;
 }
@@ -72,7 +77,7 @@ function readRegular(file,max){
 }
 function parseManifest(root){
  const f=path.join(root,'iron-forge.json');need(!fs.lstatSync(f).isSymbolicLink(),'Manifest may not be symbolic link.');
- const bytes=readRegular(f,MAX_MANIFEST),m=JSON.parse(new TextDecoder('utf8',{fatal:true}).decode(bytes));
+ const bytes=readRegular(f,MAX_MANIFEST),m=require('./input-json').parseInputJson(new TextDecoder('utf8',{fatal:true}).decode(bytes));
  need(obj(m)&&m.format===FORMAT&&obj(m.modules)&&Object.keys(m).every(k=>['format','modules'].includes(k)),'Expected '+FORMAT+' manifest.');
  const modules=new Map(),reverse=new Map(),paths=new Set();
  for(const [name,row] of Object.entries(m.modules)){
@@ -136,7 +141,7 @@ function sourceRecord(file){
  try{text=new TextDecoder('utf8',{fatal:true}).decode(bytes);}
  catch(e){if(!(e instanceof TypeError))throw e;return {digest:sha(bytes),bytes:bytes.length,text:'',physicalLines:0,directives:[],directiveError:{code:'SOURCE_ENCODING',line:1,column:1,message:'Declared module source is not valid UTF-8.'}};}
  const physicalLines=text.length?text.split(/\r\n|\r|\n/).length-(/(?:\r\n|\r|\n)$/.test(text)?1:0):0;
- let d;try{d=require('./progressive-forge').inspectDirectives(text);}catch(e){return {digest:sha(bytes),bytes:bytes.length,text,physicalLines,directives:[],directiveError:{code:'DIRECTIVE',line:1,column:1,message:e.message}};}
+ let d;try{d=directives.inspectDirectives(text);}catch(e){return {digest:sha(bytes),bytes:bytes.length,text,physicalLines,directives:[],directiveError:{code:'DIRECTIVE',line:1,column:1,message:e.message}};}
  return {digest:sha(bytes),bytes:bytes.length,text:d.source,physicalLines,directives:d.directives,normalizedSha256:d.normalizedSha256};
 }
 function parseCached(cache,src){

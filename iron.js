@@ -5,7 +5,11 @@ const Iron = require('./src/iron');
 const usage = 'iron check [FILE|WORKSPACE] [--tier1] [--cache DIR|--no-cache] [--strict] | iron check FILE --full\niron verify FILE [--tier2] [--cache DIR] [--mocks JSON] [--input JSON] | iron test FILE [--cache DIR] [--mocks JSON]\niron verify-profile BINARY MANIFEST [--source SOURCE]\niron build SOURCE --target TARGET [--profile lean|guarded|verified|ascension] [--enable MODULE,...] [--profile-manifest NEW.json] -o OUTPUT\niron init DEST --from-blood | iron explain [SOURCE]\niron tpm-appraise BUNDLE RECEIPT EXPECTED SIGNER_SHA ENROLLMENT POLICY POLICY_SHA test|hardware [--roots ROOT_PINS.json]\niron build SOURCE --target wasm --selfhosted -o NEW.wasm [--compiler STAGE2.wasm --sha256 PIN]\niron bootstrap gatebreak -o NEW_DIR | iron bootstrap normal SOURCE -o NEW.wasm [--compiler STAGE2.wasm --sha256 PIN]\niron teleport-device [keygen|identity|challenge|dispatch|accept|verify] ...\niron apple-sandbox [build|verify] ...\niron tpm-receipt verify RECEIPT.json EXPECTED.json KEY_SHA256 [EXISTING_LEDGER_DIR] | iron tpm-receipt quote RECEIPT.json EXPECTED.json KEY_SHA256 QUOTE.json ENROLLMENT.json [EXISTING_LEDGER_DIR]\niron portable-sandbox build SOURCE windows|macos FIXED_INT NEW_DIR | iron portable-sandbox verify BINARY MANIFEST [EXPECTED_SOURCE]\niron bootstrap build -o NEW_DIR | iron bootstrap compile FILE.iron -o NEW.wasm [--compiler STAGE2.wasm --sha256 PIN]\niron teleport [keygen|request|pause|serve|receive|resume|wasm] ...\niron pgo-live SOURCE\niron ui build SOURCE.iron MANIFEST.ui.json -o NEW.html\niron serve SOURCE.iron --services PROFILE.json [--port PORT]\niron selfhost-check SOURCE\niron new DEST [--locked] | iron install NEW_PREFIX | iron vscode -o NEW_FILE.vsix | iron doctor\niron run FILE [--services PROFILE.json] [--heap]\niron eval EXPRESSION | iron -e EXPRESSION\niron script FILE [--clock] [--random] [--read-root DIRECTORY] [--input DATA.json] [--strict] [--policy] [-- ARGS...]\niron orbit [prepare|score|keygen|finish|verify] ...\niron sandbox-trap SOURCE -o NEW_DIR\niron verify-trap BINARY [--source SOURCE]\niron run-trap BINARY ARG... [--source SOURCE]\niron cross-device [challenge|ticket|host|verify] ...\niron native-proof SOURCE --target windows|macos|ios -o NEW_DIR [--value N]\niron verify-native-proof BINARY [--source SOURCE]\niron sandbox-native SOURCE -o NEW_DIR\niron verify-native BINARY [--source SOURCE]\niron run-native BINARY INPUT|--self-test [--source SOURCE]\niron receipt challenge\niron receipt run BINARY PROOF INPUT CONTEXT.json PRIVATE.pem -o NEW.json\niron receipt verify RECEIPT.json BINARY PROOF INPUT OUTPUT CONTEXT.json PUBLIC.pem [--ledger DIR]\niron auto FILE --input DATA.json [--workers N]\niron synthesize SPEC -o NEW_DIR [--native]\niron cluster-live KERNEL.iron [--workers N]\niron branch TRACE CANDIDATE.iron -o RECORD.json [--at FRAME]\niron verify-branch TRACE RECORD.json\niron rollback-branch TRACE RECORD.json\niron certify SOURCE -o NEW_DIR\niron verify-binary BINARY CERTIFICATE [--source FILE]\niron parallel FILE --input DATA.json [--workers N]\niron schema-live KERNEL.iron\niron live KERNEL.iron\niron stitch spans.json -o combined.irontrace\niron queue DIRECTORY -o REPORT | iron run FILE --heal NEW_DIR\niron incident -o DIR | iron heal TRACE -o DIR [--smt] | iron replay --json TRACE\niron supervise FILE ARG... -o DIR | iron swap V1 V2 --value N\niron build FILE --target TARGET --exe [--value N] -o OUTPUT\niron pkg fetch ROOT --origin ORIGIN | iron demo | iron lsp | iron lint FILE | iron fmt FILE | iron replay FILE.irontrace | iron gpu list\niron pkg lock|audit|verify [DIRECTORY] [--update]\niron import-c HEADER [--cpp] [--borrow NAME,...] [--include DIR,...] [--define NAME,...] [--only NAME,...] -o WRAPPERS.iron\niron run FILE [--locked] [--python numpy,torch,fastapi] [--gpu]\niron run FILE --native WRAPPERS.iron --library PATH --permit SYMBOL[,SYMBOL]\niron [run|check|verify] FILE.iron [--input DATA.json] [--json] [--strict] [--policy] [--simulate] [--debug | --trace FILE | --replay FILE]\niron build KERNEL.iron --target TARGET [--link] -o OUTPUT\niron ast FILE.iron | iron fix FILE.iron -o NEW.iron\nUse - for a program on stdin. Use --version for the interpreter version.';
 function read(path, cap) {
   if (path !== '-' && fs.statSync(path).size > cap) throw new Error('File too large.');
-  const text = fs.readFileSync(path === '-' ? 0 : path, 'utf8').replace(/^\uFEFF/,'');
+  const bytes = fs.readFileSync(path === '-' ? 0 : path);
+  if (bytes.length > cap) throw new Error('File too large.');
+  let text;
+  try { text = new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
+  catch { const e = new Error('Invalid UTF-8 input.'); e.code='SOURCE_ENCODING'; throw e; }
   if (text.length > cap) throw new Error('File too large.');
   return text;
 }
@@ -33,7 +37,7 @@ function display(r,source) {
 async function main(args) {
   if (!args.length || (args[0]!=='script' && args[0]!=='eval' && args[0]!=='-e' && args.includes('--help'))) { console.log(usage); return args.length?0:2; }
   if (args.length===1 && args[0]==='--version') { console.log(Iron.version); return 0; }
-  const json = args.includes('--json');
+  const json = args.includes('--json') || ['parallel','auto'].includes(args[0]);
   let src = '',r,host,services,heap,packageLocations;
   const localReport=report=>packageLocations?require('./src/pkg').locateReport(report,packageLocations):report;
   const output=v=>console.log(typeof v==='string'?v:JSON.stringify(v,null,2));
@@ -190,7 +194,7 @@ async function main(args) {
     }
     if(args[0]==='auto'){
       if(!args[1]||!arg('--input')||!(args.length===4||(args.length===6&&args.includes('--workers'))))throw Error('Supply FILE --input DATA.json [--workers N].');
-      const result=await require('./src/auto-dispatch').run(sourceOf(args[1]),JSON.parse(read(arg('--input'),Iron.limits.data)),{workers:arg('--workers')===undefined?undefined:Number(arg('--workers'))});
+      const result=await require('./src/auto-dispatch').run(sourceOf(args[1]),require('./src/input-json').parseInputJson(read(arg('--input'),Iron.limits.data)),{workers:arg('--workers')===undefined?undefined:Number(arg('--workers'))});
       output(result);return 0;
     }
     if(args[0]==='synthesize'){
@@ -225,7 +229,7 @@ async function main(args) {
     }
     if(args[0]==='parallel'){
       if(!args[1]||!arg('--input')||!(args.length===4||(args.length===6&&args.includes('--workers'))))throw Error('Supply FILE --input DATA.json [--workers N].');
-      output(await require('./src/parallel').run(sourceOf(args[1]),JSON.parse(read(arg('--input'),Iron.limits.data)),{workers:arg('--workers')===undefined?undefined:Number(arg('--workers'))}));return 0;
+      output(await require('./src/parallel').run(sourceOf(args[1]),require('./src/input-json').parseInputJson(read(arg('--input'),Iron.limits.data)),{workers:arg('--workers')===undefined?undefined:Number(arg('--workers'))}));return 0;
     }
     if(['live','schema-live'].includes(args[0])){
       if(!args[1])throw Error('Provide one initial kernel.');
@@ -272,7 +276,7 @@ async function main(args) {
       if(args[0]==='lint')output(t.lint(text));else process.stdout.write(t.format(text));return 0;
     }
     if(args[0]==='replay'){
-      const tape=JSON.parse(read(args.slice(1).find(s=>s!=='--json'),8*Iron.limits.data));
+      const tape=require('./src/input-json').parseInputJson(read(args.slice(1).find(s=>s!=='--json'),8*Iron.limits.data));
       if(tape.forgeDirective)require('./src/progressive-forge').verifyReplayBinding(tape);
       if(tape.format==='IRON-DISTRIBUTED/1'){output(require('./src/heal').stitch(tape));return 0;}
       const run=Iron.replay(tape);
@@ -329,7 +333,7 @@ async function main(args) {
     }
     if(['verify','test'].includes(mode)){
       if(directive.directives.length)throw Error('Annotated execution requires its supported runtime path; verify/test cannot bypass sandbox or replay directives.');
-      const mocks=flags.has('--mocks')?JSON.parse(read(flags.get('--mocks'),Iron.limits.data)):{};
+      const mocks=flags.has('--mocks')?require('./src/input-json').parseInputJson(read(flags.get('--mocks'),Iron.limits.data)):{};
       const result=require('./src/verify-forge').verify(src,{cacheDir:flags.get('--cache'),inputs,mocks,strict,strictTypes,nondeterministic,testMode:mode==='test'?'run':'verify'});
       const status=result.status,report=localReport(result.tests.report);
       if(tier2||mode==='test'){output({...result,tests:{...result.tests,report}});return status==='verified'||status==='ok'?0:status==='unchecked'?3:status==='failed'?1:2;}
@@ -391,7 +395,7 @@ async function main(args) {
     if(gpu&&simulate)throw Error('Choose either hardware or simulation.');
     if(native)src+='\n'+read(native,Iron.limits.source*4);
     if(re){
-      const tape=JSON.parse(read(re,8*Iron.limits.data));
+      const tape=require('./src/input-json').parseInputJson(read(re,8*Iron.limits.data));
       if(tape.source!==src)throw Error('Trace source differs from program.');
       r=Iron.replay(tape);
     }else{
@@ -438,7 +442,7 @@ async function main(args) {
     if(host)host.close();
     const located=err?.info;
     const structured=located&&typeof located.file==='string'&&typeof located.package==='string'&&typeof located.code==='string'&&typeof located.message==='string'&&Number.isInteger(located.line)&&located.line>0&&Number.isInteger(located.column)&&located.column>0;
-    r = {version:Iron.version,status:'error',checks:[],gates:[],output:[],error:structured?located:{line:1,column:1,code:'CLI',message:err.message}};
+    r = {version:Iron.version,status:'error',checks:[],gates:[],output:[],error:structured?located:{line:1,column:1,code:err.code==='SOURCE_ENCODING'?'SOURCE_ENCODING':'CLI',message:err.message}};
   }
   if(host)host.close();
   if(services)services.close();

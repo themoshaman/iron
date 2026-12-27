@@ -2,7 +2,7 @@
 // Convenience frontend to the same compiler, not a second unchecked evaluator.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const Iron=require('./iron');
-function readFile(file,max){const st=fs.statSync(file);if(!st.isFile()||st.size>max)throw Error('Expected a regular file within the size limit.');return fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'');}
+function readFile(file,max){const st=fs.statSync(file);if(!st.isFile()||st.size>max)throw Error('Expected a regular file within the size limit.');return new TextDecoder('utf-8',{fatal:true}).decode(fs.readFileSync(file));}
 function readSource(file){if(file!=='-')return readFile(file,4*Iron.limits.source);
  const chunks=[],buf=Buffer.alloc(4096);let total=0;for(;;){const n=fs.readSync(0,buf,0,buf.length,null);if(!n)break;total+=n;if(total>4*Iron.limits.source)throw Error('Script exceeds source limit.');chunks.push(Buffer.from(buf.subarray(0,n)));}return new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)).replace(/^\uFEFF/,'');}
 function rootReader(root){

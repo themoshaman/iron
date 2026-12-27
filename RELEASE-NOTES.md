@@ -1,11 +1,18 @@
 # IRON TEMPER — source preview release notes
 
-**Tag:** v0.11.1-temper-preview  
-**Compiler version:** 0.11.1  
+**Tag:** v0.11.2-temper-preview  
+**Compiler version:** 0.11.2  
 **Distribution:** Apache-2.0 original source; no bundled native prebuilt executables or standalone Node installer.
 
-This preview includes the ten-round source QA repairs plus package runtime diagnostic localization and portable launcher repairs, source test suite, offline browser playground, language and integration guides, pinned original scalar WASM bootstrap fixtures, and synthetic replay artifacts.
+This maintenance preview carries forward v0.11.1 and addresses independent audit findings:
 
-See [CHANGELOG.md](CHANGELOG.md) for changes and [README.md](README.md) for commands. Verify the archive's release SHA-256 and run `sha256sum -c SHA256SUMS` from the extracted source root on Linux. The included manifest detects byte changes but does not authenticate a publisher. The final source run passed 221/221 tests with zero skips or failures. This result is separate from the preserved 450-case historical complete acceptance matrix. Full native and hardware validation requires additional private/optional fixtures and platform access.
+- Tier 1 cache identity follows the loaded compiler, workspace checker, and directive adapter rather than newly installed files. Cache format v2 and its own default local authority separate AST and summary records from still-running v1 processes during in-place upgrades. Existing v1 cache records are not migrated; the first v2 check is cold.
+- Exact integer and duplicate-key JSON handling is shared by ordinary, parallel, auto, and mock execution. Workspace manifests reject duplicate keys, and malformed UTF-8 source is rejected consistently.
+- Scoped recordings retain the permission-ceiling context during replay. Alternate-timeline branching remains withheld for such recordings.
+- Concurrent Tier 2 cache-directory creation accepts a competing creation only after normal owner/private-directory validation.
 
-This is an experimental research release, not full-language self-hosting, arbitrary native compilation or a production security certification.
+The versioned candidate passed 234/234 local source tests, with zero failures or skips, and the independent mixed-generation cache gate passed 8/8. The 221/221 result for v0.11.1 and 450-case historical complete acceptance matrix remain separate. Hosted GitHub Actions is a separate check. See [SOURCE-ACCEPTANCE.md](SOURCE-ACCEPTANCE.md) and [CHANGELOG.md](CHANGELOG.md).
+
+Verify the release archive digest and run `sha256sum -c SHA256SUMS` from the extracted source root on Linux. The included manifest detects byte changes but does not authenticate a publisher. The offline playground and original scalar WASM bootstrap fixtures are included; historical source and native trace formats remain independently scoped.
+
+This is experimental research software, not full-language self-hosting, arbitrary native compilation, universal replay authenticity, universal sandbox enforcement, or a production security certification. Full native and hardware validation requires additional private/optional fixtures and platform access.

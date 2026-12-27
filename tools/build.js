@@ -9,4 +9,4 @@ const html=read('web/lab.html').replace('/*ENGINE*/',()=>['src/complexity.js','s
   .replace('/*CLUSTER*/',()=>JSON.stringify(group).replace(/</g,'\\u003c'))
   .replace('/*DEFAULTS*/',()=>JSON.stringify({revision:read('examples/revision.json')}))
   .replace('/*EXAMPLES*/',()=>JSON.stringify(samples).replace(/</g,'\\u003c'));
-fs.writeFileSync(path.join(__dirname,'..','IRON-Lab-v0.11.1.html'),html);
+fs.writeFileSync(path.join(__dirname,'..','IRON-Lab-v0.11.2.html'),html);

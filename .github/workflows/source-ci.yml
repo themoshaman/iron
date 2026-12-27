@@ -24,6 +24,6 @@ jobs:
       - name: Regenerate current playground and check committed bytes
         run: |
           node tools/build.js
-          git diff --exit-code -- IRON-Lab-v0.11.1.html
+          git diff --exit-code -- IRON-Lab-v0.11.2.html
       - name: Test source subset
         run: npm run test:source

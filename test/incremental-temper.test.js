@@ -24,7 +24,7 @@ test('competing first opens publish one complete private authority and warm reus
  const exe=path.resolve(__dirname,'../src/incremental-forge.js'),env={...process.env,TMPDIR:tmp};
  const all=await Promise.all(Array.from({length:12},()=>new Promise((resolve,reject)=>cp.execFile(process.execPath,[exe,f],{env},(e,out)=>e?reject(e):resolve(JSON.parse(out))))));
  assert.equal(all.length,12);assert.ok(all.every(x=>x.status==='checked'));
- const local=path.join(tmp,'iron-forge-local-v1-'+process.getuid()),key=path.join(local,'.auth-key');
+ const local=path.join(tmp,'iron-forge-local-v2-'+process.getuid()),key=path.join(local,'.auth-key');
  assert.equal(fs.statSync(key).size,32);assert.equal(fs.statSync(key).mode&0o077,0);
  assert.deepEqual(fs.readdirSync(local).filter(x=>x.startsWith('.auth-key')),['.auth-key']);
  const r=cp.spawnSync(process.execPath,[exe,f],{env,encoding:'utf8'});assert.equal(r.status,0,r.stderr);assert.equal(JSON.parse(r.stdout).cache.summaryHits,1);

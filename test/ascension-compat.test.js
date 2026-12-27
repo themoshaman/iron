@@ -8,11 +8,11 @@ test('v0.11 replays exact v0.8 capture, legacy trap and current native wire',()=
  assert.equal(wire.length,206);assert.equal(JSON.parse(wire).version,'0.4.0');
  assert.equal(crypto.createHash('sha256').update(wire).digest('hex'),'fb3db3b37553d26515706f17ba16f9fdee014a004069bf91237fd26a2a9f6386');
  assert.equal(I.replay(JSON.parse(wire)).error.code,'ZERO');
- assert.equal(I.version,'0.11.1');assert.equal(I.nativeTraceVersion,'0.4.0');
+ assert.equal(I.version,'0.11.2');assert.equal(I.nativeTraceVersion,'0.4.0');
 });
 test('current UI HTML regenerated from current compiler, historical verified HTML separately unchanged',()=>{
  const root=path.resolve(__dirname,'..'),B=require('../src/ui-build'),src=fs.readFileSync(path.join(root,'apps/web/queue.iron'),'utf8'),manifest=require('../apps/web/queue.ui.json');
- const current=fs.readFileSync(path.join(root,'apps/web/IRON-Queue-v0.11.1.html'),'utf8');
+ const current=fs.readFileSync(path.join(root,'apps/web/IRON-Queue-v0.11.2.html'),'utf8');
  assert.equal(B.bundle(src,manifest),current);
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'apps/web/IRON-Queue.html'))).digest('hex'),'411f31c4b5afcb6b8d9ca7a8b68345fddb8be6dcda4b2daa6f969554dce94ff8');
 });

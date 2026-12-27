@@ -28,7 +28,7 @@ class Cache{
  constructor(dir){
   this.dir=null;this.secret=null;if(dir===undefined)return;
   need(typeof dir==='string'&&dir.length>0,'explicit cache directory required');
-  dir=P.resolve(dir);if(!F.existsSync(dir)){F.mkdirSync(dir,{mode:0o700});}
+  dir=P.resolve(dir);if(!F.existsSync(dir))try{F.mkdirSync(dir,{mode:0o700});}catch(e){if(e.code!=='EEXIST')throw e;}
   const st=F.lstatSync(dir);need(st.isDirectory()&&!st.isSymbolicLink()&&F.realpathSync(dir)===dir&&(process.platform==='win32'||(st.mode&0o077)===0),'private real cache directory required');
   // Windows ACLs are not established by mode bits; do not reuse unauthenticated Windows directories.
   need(process.platform!=='win32','persistent cache requires independently validated private POSIX directory; omit cache on Windows');

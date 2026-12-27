@@ -4,6 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const Iron=require('./iron');
 const sha=text=>crypto.createHash('sha256').update(text,'utf8').digest('hex');
+const loadedSourceSha256=sha(fs.readFileSync(__filename));
 const SAMPLE=path.resolve(__dirname,'../examples/forge/progressive');
 function inspectDirectives(originalSource){
   if(typeof originalSource!=='string')throw Error('Expected IRON source text.');
@@ -147,3 +148,5 @@ function cli(args){
   throw Error('Use iron init NEW_DIRECTORY --from-blood (manual migration starter) or iron explain [FILE].');
 }
 module.exports={cli,inspectDirectives,present,replayBinding,verifyReplayBinding,runReplayable,explainSource,explain,initFromBlood};
+
+Object.defineProperty(module.exports,'loadedSourceSha256',{value:loadedSourceSha256});

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.11.2-temper-preview — audit maintenance
+
+- Share exact safe-integer and duplicate-key decoding across run, parallel, auto and mock inputs; reject invalid UTF-8 rather than replacing bytes.
+- Reject duplicate keys in Forge workspace manifests. Preserve the permission ceiling context in direct API recordings; alternate timeline branching is withheld for ceiling-scoped recordings until scope remapping is supported.
+- Bind Tier 1 cache identity to the implementation actually loaded in the process; tolerate a competing Tier 2 private directory creation only after the normal directory checks. Tier 1 cache v2 also isolates authenticated AST and summary records from still-running pre-fix v1 processes during an in-place upgrade; existing v1 caches are not migrated.
+- Replay remains a consistency check, not an authenticity guarantee. Native binary size varies with target/toolchain. High-fanout interface changes and body-only edits remain different workloads.
+
 ## v0.11.1-temper-preview — source preview
 
 The first public candidate retains compiler version 0.11.1 and the frozen scalar bootstrap identity. This is pre-1.0 research software and does not promise API stability.
@@ -25,3 +32,4 @@ The first public candidate retains compiler version 0.11.1 and the frozen scalar
 - Earlier acceptance counts and measurements remain historical, not new public CI results.
 
 See [ROUNDLAB.md](ROUNDLAB.md) for the ten-round scope and [TEMPER.md](TEMPER.md) for the earlier frozen compiler hardening.
+

@@ -95,6 +95,7 @@ function priorReturns(source,candidate,name,f,frames){
 }
 function branch(parent,candidateSource,options={}){
   const raw=copyJSON(parent,'Parent trace');
+  if(Object.hasOwn(raw,'ceilings'))deny('module-scoped permission context cannot be safely remapped during a branch');
   if(typeof candidateSource!=='string'||candidateSource.length>I.limits.source)
     deny('candidate source is missing or too large');
   if(!options||typeof options!=='object'||Array.isArray(options)||Object.keys(options).some(k=>k!=='at'))

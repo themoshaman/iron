@@ -1,6 +1,6 @@
 {
   "name": "nova-iron-local",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "private": true,
   "description": "Local interpreter and playground for IRON",
   "main": "src/iron.js",
@@ -13,7 +13,7 @@
   "scripts": {
     "test": "node --test --test-concurrency=1 test/*.test.js",
     "build": "node tools/build.js",
-    "test:source": "node --test --test-concurrency=1 test/iron.test.js test/compiler.test.js test/heap.test.js test/incremental-forge.test.js test/incremental-temper.test.js test/registry.test.js test/release.test.js test/lab.test.js test/ascension-compat.test.js test/gatebreak-compat.test.js test/bootstrap-ascension.test.js test/bootstrap-gatebreak.test.js test/temper-scalar.test.js test/replay-branch.test.js test/self-hosted-effects.test.js test/dx-foundry.test.js test/license-distribution.test.js test/round45-import-recovery.test.js test/round9-package-diagnostics.test.js test/roundlab-exact-input-json.test.js test/temper-round-08.test.js test/temper-rounds-01-03.test.js test/temper-rounds-07-10.test.js test/foundry-script.test.js test/release-bug-regressions.test.js"
+    "test:source": "node --test --test-concurrency=1 test/iron.test.js test/compiler.test.js test/heap.test.js test/incremental-forge.test.js test/incremental-temper.test.js test/registry.test.js test/release.test.js test/lab.test.js test/ascension-compat.test.js test/gatebreak-compat.test.js test/bootstrap-ascension.test.js test/bootstrap-gatebreak.test.js test/temper-scalar.test.js test/replay-branch.test.js test/self-hosted-effects.test.js test/dx-foundry.test.js test/license-distribution.test.js test/round45-import-recovery.test.js test/round9-package-diagnostics.test.js test/roundlab-exact-input-json.test.js test/temper-round-08.test.js test/temper-rounds-01-03.test.js test/temper-rounds-07-10.test.js test/foundry-script.test.js test/release-bug-regressions.test.js test/audit-integration.test.js"
   },
   "license": "Apache-2.0"
 }

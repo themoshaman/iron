@@ -2,7 +2,7 @@
 
 **A research programming language for explicit effects, checked arithmetic, and reproducible debugging.**
 
-Source preview · Compiler version 0.11.1 · [Apache-2.0](LICENSE)
+Source preview · Compiler version 0.11.2 · [Apache-2.0](LICENSE)
 
 IRON combines a small typed language, lexical ownership and explicit effect contracts with optional verification, native lowering and deterministic replay. Ordinary scripts need only the interpreter; heavier guarantees are deliberately opt-in.
 
@@ -51,7 +51,7 @@ node iron.js replay evidence/native/failure.irontrace --json
 
 The source fixture is exactly 206 bytes. Recorded traces can contain program source, inputs and service responses; review before sharing. Reproducing a trace establishes consistency, not attestation or authorship.
 
-Open [IRON-Lab-v0.11.1.html](IRON-Lab-v0.11.1.html) in a local browser to explore the offline playground, replay viewer and repair suggestions. It contains an interpreter and synthetic examples; it does not need network access.
+Open [IRON-Lab-v0.11.2.html](IRON-Lab-v0.11.2.html) in a local browser to explore the offline playground, replay viewer and repair suggestions. It contains an interpreter and synthetic examples; it does not need network access.
 
 ## What is available
 
@@ -67,7 +67,8 @@ Open [IRON-Lab-v0.11.1.html](IRON-Lab-v0.11.1.html) in a local browser to explor
 ## Evidence and limits
 
 - The original frozen TEMPER archive passed **450/450** distinct tests. That is a historical complete-matrix result, not a result of CI on today's source distribution.
-- This public-source preview passed **221/221** fresh source tests, with zero skips/failures. The preceding ten-round source candidate passed 216/216. See [SOURCE-ACCEPTANCE.md](SOURCE-ACCEPTANCE.md); the final source test log and integrity manifest accompany the release. Test counts are not additive.
+- The v0.11.2 source preview passed **234/234** local source tests, with zero skips/failures; the separate mixed-version cache gate passed 8/8. The v0.11.1 public preview passed 221/221, and the preceding ten-round source candidate passed 216/216. See [SOURCE-ACCEPTANCE.md](SOURCE-ACCEPTANCE.md). These test counts are not additive; hosted CI is separately reported.
+- Tier 1 cache format v2 isolates results from pre-fix v1 processes across an in-place compiler upgrade. Existing v1 cache records are intentionally not migrated; the first v2 check is cold. Restart old editor/library processes to use the upgraded checker.
 - The pinned scalar WebAssembly bootstrap has an import-free, byte-identical stage1/stage2/stage3 fixed point. Full IRON is **not** self-hosted; arbitrary language features are not claimed to compile natively.
 - CPU/GPU selection, kernel sandboxing, live migration, receipts, physical hardware and cross-platform behavior are scoped experiments. The interpreter is not a security boundary for untrusted code. Do not treat a passing check or a signed receipt alone as proof of safe execution.
 - Full historical native/hardware tests require toolchains, fixtures and platform access not included here. Use `npm run test:source` for the portable source subset. CI configuration does not mean a hosted run has already passed.

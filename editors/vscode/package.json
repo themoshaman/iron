@@ -1,7 +1,7 @@
 {
   "name": "iron-language-local",
   "displayName": "IRON Language \u00b7 Local",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "publisher": "nova-local",
   "description": "Diagnostics, effect and ownership hints, reviewed fixes and format support for IRON",
   "engines": {

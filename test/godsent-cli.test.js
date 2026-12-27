@@ -6,7 +6,7 @@ const run=(args,expected=0)=>{const r=cp.spawnSync(process.execPath,[path.join(r
 const json=(args,expected=0)=>JSON.parse(run(args,expected));
 const temp=t=>{const p=fs.mkdtempSync(path.join(os.tmpdir(),'iron-cli-godsent-'));t.after(()=>fs.rmSync(p,{recursive:true,force:true}));return p;};
 test('v0.11 CLI keeps native wire protocol byte-compatible and legacy failure replay',()=>{
-  assert.equal(run(['--version']).trim(),'0.11.1');assert.equal(I.nativeTraceVersion,'0.4.0');
+  assert.equal(run(['--version']).trim(),'0.11.2');assert.equal(I.nativeTraceVersion,'0.4.0');
   const r=json(['replay','--json','evidence/native/failure.irontrace'],2);
   assert.equal(r.replayed,true);assert.equal(r.error.code,'ZERO');assert.equal(r.error.line,3);
 });

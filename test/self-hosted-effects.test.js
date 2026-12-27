@@ -121,7 +121,7 @@ test('standalone browser bundle explicitly uses host fallback with identical eff
   assert.equal(JSON.stringify(r.effects),JSON.stringify(I.execute(chain,{mode:'check'}).effects));assert.equal(r.output[0],1700000000000);
 });
 test('v0.6 interpreter trace replay and v0.4 native trace ABI remain unchanged',()=>{
-  assert.equal(I.version,'0.11.1');assert.equal(I.nativeTraceVersion,'0.4.0');
+  assert.equal(I.version,'0.11.2');assert.equal(I.nativeTraceVersion,'0.4.0');
   const {tape}=I.capture(chain,{handlers:I.simulation()});tape.version='0.6.0';
   const r=I.replay(tape);assert.equal(r.replayed,true);assert.deepEqual(r.output,[1700000000000]);
   const original=JSON.parse(fs.readFileSync(path.join(root,'evidence/native/failure.irontrace'),'utf8'));
