@@ -1,0 +1,52 @@
+# Bounded semantic context rules supplementary to std/type-pass.iron.
+# Concrete IDs: Int=1, Bool=2, Text=3, Decision=4; list depth adds 8.
+# The host transports declared type and syntax operation IDs, not judgments.
+# Type context operations: 0 validity, 1 list element, 2 list construction,
+# 3 scalar-list edit element, 4 fresh edit alias from signed guest state.
+fn semanticType(op:Int,t:Int)->Int {
+ let valid=t>=1 and t<73 and t%8>=1 and t%8<=5
+ if op==0 {if valid {1}else{0}}else{
+  if op==1 {if valid and t>=9 {t-8}else{0}}else{
+   if op==2 {if valid and t<65 {t+8}else{0}}else{
+    if op==3 {if t>=9 and t<=11 {t-8}else{0}}else{
+     if op==4 {if t<=0 {1}else{0}}else{if op==5 {if t==0 {1}else{0}}else{-1}}
+    }
+   }
+  }
+ }
+}
+# Syntax op IDs: 1 +, 2 -, 3 *, 4 /, 5 %, 6 <, 7 <=, 8 >, 9 >=,
+# 10 ==, 11 !=, 12 in, 13 and, 14 or. Side=0 left, 1 right.
+fn semanticHint(op:Int,left:Int,side:Int)->Int {
+ if op==13 or op==14 {2}else{
+  if op>=2 and op<=9 {1}else{
+   if op==1 or op==10 or op==11 or op==12 {
+    if side==0 {0}else{if op==12 {semanticType(2,left)}else{left}}
+   }else{-1}
+  }
+ }
+}
+fn semanticSubset(known:Int,lo:Int,hi:Int,requiredLo:Int,requiredHi:Int)->Bool {
+ known==1 and lo<=hi and requiredLo<=requiredHi and lo>=requiredLo and hi<=requiredHi
+}
+fn semanticCompare(a:Int,op:Int,b:Int)->Bool {
+ (op==6 and a<b) or (op==7 and a<=b) or (op==8 and a>b) or (op==9 and a>=b) or (op==10 and a==b) or (op==11 and a!=b)
+}
+fn semanticIntervalProof(lo:Int,hi:Int,op:Int,k:Int)->Bool {
+ lo<=hi and semanticCompare(lo,op,k) and semanticCompare(hi,op,k) and (op!=11 or k<lo or k>hi)
+}
+# Structural length shape: variable=1, edit=2, unfiltered map=3,
+# empty-let block=4, conditional=5, unsupported=0. Values are guest binder IDs
+# for the first three kinds, child truth values for the latter two.
+fn semanticShape(op:Int,a:Int,b:Int,expected:Int)->Bool {
+ if op>=1 and op<=3 {a==expected and expected>0}else{
+  if op==4 {a==1}else{if op==5 {a==1 and b==1}else{false}}
+ }
+}
+# kind 1=function, 2=emit, 3=kernel, 0=other. Hosts serialize
+# capability sets as masks/counts; the guest decides purity and equality.
+fn semanticEffectContract(kind:Int,exported:Int,declared:Int,actual:Int,want:Int,n:Int,m:Int)->Bool {
+ (n==0 or kind==1 or kind==2) and (if kind==1 or kind==3 {
+  if declared==0 {exported==0}else{actual==want and n==m}
+ }else{true})
+}

@@ -116,3 +116,43 @@ test('no-cache frontend never writes cache and never invokes evaluator or full p
  const d=temp(t),f=path.join(d,'x.iron');put(d,'x.iron','fn f(x:Int)->Int{x/0} emit f(1)');
  const r=F.checkFile(f,{cache:false});assert.equal(r.status,'checked');assert.equal(r.proofs,'deferred');assert.equal(r.cache.writes,0);assert.equal(fs.existsSync(path.join(d,'.iron-forge-cache')),false);
 });
+
+test('malformed persistent cache record cannot block or replace the actual source verdict',async t=>{
+ if(process.platform==='win32')return t.skip('Persistent cache disabled on Windows pending ACL validation.');
+ const cli=path.resolve(__dirname,'../iron.js');
+ const project=r=>Object.fromEntries(Object.entries(r).filter(([k])=>k!=='cache'&&k!=='work'));
+ for(const valid of [true,false])for(const cacheKind of ['summary','ast'])for(const kind of ['valid-control','fifo','symlink','symlink-fifo','directory','oversize','malformed-json','nonprivate'])await t.test(`${valid?'valid':'invalid'} source / ${cacheKind} / ${kind}`,sub=>{
+  const d=temp(sub),cache=path.join(d,'cache');manifest(d,{a:{file:'a.iron',dependencies:[]}});
+  put(d,'a.iron',valid?'pub fn a(x:Int)->Int needs {} {x}':'pub fn a(x:Int)->Int needs {} {true}');
+  const run=flags=>{const p=cp.spawnSync(process.execPath,[cli,'check','--tier1',d,'--json',...flags],{encoding:'utf8',timeout:3000});assert.equal(p.error,undefined,p.error?.message);assert.equal(p.status,valid?0:2,p.stderr);return JSON.parse(p.stdout);};
+  const cold=run(['--no-cache']),prime=run(['--cache',cache]);assert.deepEqual(project(prime),project(cold));assert.equal(prime.work.modulesChecked,1);
+  const summary=path.join(cache,'summary'),recordDir=path.join(cache,cacheKind);const records=fs.readdirSync(recordDir);assert.equal(records.length,1);const record=path.join(recordDir,records[0]);let sentinel=null;
+  // A summary hit deliberately bypasses AST lookup; remove only the synthetic
+  // summary control to exercise the AST path through the actual CLI.
+  const clearSummary=()=>{for(const name of fs.readdirSync(summary))fs.unlinkSync(path.join(summary,name));};
+  if(cacheKind==='ast')clearSummary();
+  switch(kind){
+   case 'fifo':{fs.unlinkSync(record);const q=cp.spawnSync('mkfifo',['-m','600',record],{encoding:'utf8'});if(q.error?.code==='ENOENT')return sub.skip('mkfifo not available');assert.equal(q.status,0,q.stderr);break;}
+   case 'symlink':{fs.unlinkSync(record);sentinel=path.join(d,'target');fs.writeFileSync(sentinel,'untouched',{mode:0o600});fs.symlinkSync(sentinel,record);break;}
+   case 'symlink-fifo':{fs.unlinkSync(record);sentinel=path.join(d,'target-fifo');const q=cp.spawnSync('mkfifo',['-m','600',sentinel],{encoding:'utf8'});if(q.error?.code==='ENOENT')return sub.skip('mkfifo not available');assert.equal(q.status,0,q.stderr);fs.symlinkSync(sentinel,record);break;}
+   case 'directory':{fs.unlinkSync(record);fs.mkdirSync(record,{mode:0o700});sentinel=path.join(record,'sentinel');fs.writeFileSync(sentinel,'untouched',{mode:0o600});break;}
+   case 'oversize':fs.truncateSync(record,(cacheKind==='ast'?32:8)*1024*1024+1);break;
+   case 'malformed-json':fs.writeFileSync(record,'{"format":');break;
+   case 'nonprivate':fs.chmodSync(record,0o644);break;
+  }
+  const after=run(['--cache',cache]);assert.deepEqual(project(after),project(cold));assert.equal(after.status,valid?'checked':'error');
+  if(kind==='valid-control'){
+   assert.equal(after.cache.invalidRecords,0);assert.equal(after.cache[cacheKind+'Hits'],1);assert.equal(after.work.modulesChecked,cacheKind==='ast'?1:0);
+  }else{
+   assert.equal(after.cache.summaryHits,0);assert.equal(after.cache.summaryMisses,1);assert.equal(after.cache.invalidRecords,1);assert.equal(after.work.modulesChecked,1);
+   assert.equal(after.cache.astHits,cacheKind==='ast'?0:1);assert.equal(after.cache.astMisses,cacheKind==='ast'?1:0);
+  }
+  if(sentinel){if(kind==='symlink-fifo')assert(fs.lstatSync(sentinel).isFIFO());else assert.equal(fs.readFileSync(sentinel,'utf8'),'untouched');}
+  if(kind==='directory'){
+   assert(fs.lstatSync(record).isDirectory());assert.equal(after.cache.writes,cacheKind==='ast'?1:0);
+   if(cacheKind==='ast')clearSummary();const again=run(['--cache',cache]);assert.deepEqual(project(again),project(cold));assert.equal(again.cache.invalidRecords,1);assert.equal(again.work.modulesChecked,1);
+  }else if(kind!=='valid-control'){
+   assert(fs.lstatSync(record).isFile());if(cacheKind==='ast')clearSummary();const again=run(['--cache',cache]);assert.deepEqual(project(again),project(cold));assert.equal(again.cache[cacheKind+'Hits'],1);assert.equal(again.work.modulesChecked,cacheKind==='ast'?1:0);
+  }
+ });
+});

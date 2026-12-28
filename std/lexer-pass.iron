@@ -1,0 +1,106 @@
+# Pure IRON lexical scanner over UTF-16 code units, matching source offsets.
+# Rows: kind (0 end,1 int,2 text,3 id,4 symbol,-1 error), start,end,line,column.
+# Internal skipped row kind 5; lexical fault kind -1 unexpected / -2 string.
+input chars: [Int]
+fn digit(c:Int)->Bool { c>=48 and c<=57 }
+fn letter(c:Int)->Bool { (c>=65 and c<=90) or (c>=97 and c<=122) or c==95 }
+fn space(c:Int)->Bool {
+  c in [9,10,11,12,13,32,160,5760,8232,8233,8239,8287,12288,65279] or (c>=8192 and c<=8202)
+}
+fn eol(c:Int)->Bool { c in [10,13,8232,8233] }
+fn matches(c:Int,kind:Int)->Bool {
+  if kind==0 {space(c)} else {if kind==1 {digit(c)} else {if kind==2 {letter(c) or digit(c)} else {c!=10}}}
+}
+fn runChunk(xs:[Int],i:Int,kind:Int,n:Int)->Int {
+  if i==len(xs) or n==0 {i} else {
+    if matches(at(xs,i),kind) {runChunk(xs,i+1,kind,n-1)} else {i}
+  }
+}
+fn runEnd(xs:[Int],i:Int,kind:Int)->Int {
+  let j=runChunk(xs,i,kind,16)
+  if j-i==16 and j<len(xs) {runEnd(xs,j,kind)} else {j}
+}
+# Positive result is next chunk position; negative wraps completed end.
+# Escape handling matches lexical regex, not JSON semantic escape validity.
+fn stringChunk(xs:[Int],i:Int,n:Int)->Int {
+  if i==len(xs) {-1} else {
+    if n<=0 {i} else {
+      let c=at(xs,i)
+      if c==34 {-i-2} else {
+        if c==10 or c==13 {-1} else {
+          if c==92 {
+            if i+1==len(xs) or eol(at(xs,i+1)) {-1} else {stringChunk(xs,i+2,n-2)}
+          } else {stringChunk(xs,i+1,n-1)}
+        }
+      }
+    }
+  }
+}
+fn stringEnd(xs:[Int],i:Int)->Int {
+  let j=stringChunk(xs,i,16)
+  if j==-1 {-1} else {if j<0 {-j-1} else {stringEnd(xs,j)}}
+}
+# Base-128 hash of <=6 ASCII identifier units is exact injective (no collisions).
+fn nameCode(xs:[Int],i:Int,j:Int,acc:Int)->Int {
+  if i==j {acc} else {nameCode(xs,i+1,j,acc*128+at(xs,i))}
+}
+fn keyword(xs:[Int],i:Int,j:Int)->Bool {
+  j-i<=6 and nameCode(xs,i,j,0) in [28418259700,1782516,13166,217610853,232354532,213596645,4081801917305,27895822692,213611764,13542,1685490,13550,1603428,14322,1816564,245152485,27585624549,1931749,12531,1850082,29741380211,3703844877036,213464308,1897204,230421093,230423397,3500104579429]
+}
+# Classify one full raw lexeme. Returns [kind,end] or [fault,start].
+fn token(xs:[Int],i:Int)->[Int] {
+  let c=at(xs,i)
+  let d=if i+1<len(xs) {at(xs,i+1)} else {-1}
+  if space(c) {[5,runEnd(xs,i,0)]} else {
+    if c==35 or (c==47 and d==47) {[5,runEnd(xs,i,3)]} else {
+      if c==34 {
+        let j=stringEnd(xs,i+1)
+        if j<0 {[-2,i]} else {[2,j]}
+      } else {
+        if digit(c) {[1,runEnd(xs,i,1)]} else {
+          if letter(c) {
+            let j=runEnd(xs,i,2)
+            [if keyword(xs,i,j) {4} else {3},j]
+          } else {
+            if (c==61 or c==33 or c==62 or c==60) and d==61 or (c==45 and d==62) or (c==46 and d==46) {[4,i+2]} else {
+              if c in [45,43,42,47,37,40,41,91,93,123,125,44,58,59,61,60,62,94,46,64] {[4,i+1]} else {[-1,i]}
+            }
+          }
+        }
+      }
+    }
+  }
+}
+# Position advances by LF only, exactly as the incumbent UTF-16 cursor does.
+fn advance(xs:[Int],i:Int,j:Int,line:Int,col:Int)->[Int] {
+  let breaks=[p for p in range(i,j) if at(xs,p)==10]
+  if len(breaks)==0 {[j,line,col+j-i]} else {[j,line+len(breaks),j-at(breaks,len(breaks)-1)]}
+}
+# Batches limit call depth even for dense punctuation; source is bounded.
+# Return rows with first row cursor and following emitted tokens.
+fn batch(xs:[Int],cursor:[Int],out:[[Int]],n:Int)->[[Int]] {
+  let i=at(cursor,0)
+  let line=at(cursor,1)
+  let col=at(cursor,2)
+  if i==len(xs) or n==0 { [cursor]+out } else {
+    let t=token(xs,i)
+    let k=at(t,0)
+    let j=at(t,1)
+    if k<0 { [[-1,line,col]]+out+[[k,i,i,line,col]] } else {
+      let next=advance(xs,i,j,line,col)
+      if k==5 {batch(xs,next,out,n-1)} else {batch(xs,next,out+[[k,i,j,line,col]],n-1)}
+    }
+  }
+}
+fn scan(xs:[Int],cursor:[Int])->[[Int]] {
+  let empty:[[Int]]=[]
+  let rows=batch(xs,cursor,empty,16)
+  let next=at(rows,0)
+  let tokens=[at(rows,j) for j in range(1,len(rows))]
+  let i=at(next,0)
+  if i<0 {tokens} else {
+    if i==len(xs) {tokens+[[0,i,i,at(next,1),at(next,2)]]} else {tokens+scan(xs,next)}
+  }
+}
+verify "bounded UTF-16 source" {len(chars)<=192 and all([c>=0 and c<=65535 for c in chars])}
+emit scan(chars,[0,1,1])

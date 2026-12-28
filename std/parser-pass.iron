@@ -1,0 +1,471 @@
+# Bounded pure declaration and Pratt expression parser.
+# Input is verified lexical token texts and kind IDs; no host AST.
+# Return: [[cursor], postfix AST rows...], invalid [[-1]].
+# AST op IDs: literal 1, var 2, unary 3, binary 4, call 5, list 6,
+# block 7, if 8, let 9, arg 10, fn 11, input 12, emit 13, guard 14,
+# mode 15, use 16, path 17, comprehension 18, gate 19, rule 20,
+# domain 21, verify 22, edit 23, write 24, term 25/26, obligation 27,
+# budget 28, annotated definition 29, span 30.
+input values:[Text]
+input kinds:[Int]
+input stream:Bool=false
+input lastWindow:Bool=true
+fn tok(ts:[Text],i:Int)->Text { if i>=0 and i<len(ts) {at(ts,i)} else {"<end>"} }
+fn tag(ks:[Int],i:Int)->Int { if i>=0 and i<len(ks) {at(ks,i)} else {0} }
+fn name(ts:[Text],ks:[Int],i:Int)->Bool { tag(ks,i)==3 or tok(ts,i)=="input" }
+fn cursor(r:[[Int]])->Int {at(at(r,0),0)}
+fn tail(r:[[Int]])->[[Int]] { [at(r,j) for j in range(1,len(r))] }
+fn invalid()->[[Int]] {[[-1]]}
+fn precedence(t:Text)->Int {
+ if t=="or" {1} else {if t=="and" {2} else {
+ if t in ["==","!=","in"] {3} else {if t in ["<","<=",">",">="] {4} else {
+ if t in ["+","-"] {5} else {if t in ["*","/","%"] {6} else {0}}}}}}
+}
+fn semi(ts:[Text],i:Int)->Int { if tok(ts,i)==";" {i+1} else {i} }
+fn typeEnd(ts:[Text],ks:[Int],i:Int,depth:Int)->Int {
+ if tok(ts,i)=="[" {
+  if depth>=8 {-1} else {
+   let j=typeEnd(ts,ks,i+1,depth+1)
+   if j>=0 and tok(ts,j)=="]" {j+1} else {-1}
+  }
+ } else {if name(ts,ks,i) and tok(ts,i) in ["Int","Bool","Text","Decision","Py"] {i+1} else {-1}}
+}
+fn signedEnd(ts:[Text],ks:[Int],i:Int)->Int {
+ let n=if tok(ts,i)=="-" {i+1} else {i}
+ if tag(ks,n)==1 {n+1} else {-1}
+}
+# Bounds use raw signed integer token starts, not host-converted values.
+fn bounds(ts:[Text],ks:[Int],a:Int,b:Int)->[Int] {
+ if b==a+1 and tok(ts,a)=="Int" and tok(ts,b)=="[" {
+  let lo=b+1
+  let j=signedEnd(ts,ks,lo)
+  if j<0 or tok(ts,j)!=".." {[-1,-1,-1]} else {
+   let hi=j+1
+   let k=signedEnd(ts,ks,hi)
+   if k<0 or tok(ts,k)!="]" {[-1,-1,-1]} else {[k+1,lo,hi]}
+  }
+ } else {[b,-1,-1]}
+}
+fn series(ts:[Text],ks:[Int],i:Int,end:Text,count:Int,out:[[Int]])->[[Int]] {
+ if tok(ts,i)==end {[[i+1,count]]+out} else {
+  let r=expr(ts,ks,i,1)
+  let j=cursor(r)
+  if j<0 {invalid()} else {
+   if tok(ts,j)==end {[[j+1,count+1]]+out+tail(r)} else {
+    if tok(ts,j)=="," {series(ts,ks,j+1,end,count+1,out+tail(r))} else {invalid()}
+   }
+  }
+ }
+}
+fn listExpr(ts:[Text],ks:[Int],i:Int)->[[Int]] {
+ if tok(ts,i+1)=="]" {[[i+2],[6,i,0]]} else {
+  let first=expr(ts,ks,i+1,1)
+  let j=cursor(first)
+  if j<0 {invalid()} else {
+   if tok(ts,j)=="for" {
+    let n=j+1
+    if not name(ts,ks,n) or tok(ts,n+1)!="in" {invalid()} else {
+     let from=expr(ts,ks,n+2,1)
+     let k=cursor(from)
+     if k<0 {invalid()} else {
+      if tok(ts,k)=="if" {
+       let cond=expr(ts,ks,k+1,1)
+       if cursor(cond)<0 or tok(ts,cursor(cond))!="]" {invalid()} else {[[cursor(cond)+1]]+tail(first)+tail(from)+tail(cond)+[[18,i,n,1]]}
+      } else {
+       if tok(ts,k)!="]" {invalid()} else {[[k+1]]+tail(first)+tail(from)+[[18,i,n,0]]}
+      }
+     }
+    }
+   } else {
+    if tok(ts,j)=="]" {[[j+1]]+tail(first)+[[6,i,1]]} else {
+     if tok(ts,j)!="," {invalid()} else {
+      let r=series(ts,ks,j+1,"]",1,tail(first))
+      if cursor(r)<0 {invalid()} else {[[cursor(r)]]+tail(r)+[[6,i,at(at(r,0),1)]]}
+     }
+    }
+   }
+  }
+ }
+}
+fn edits(ts:[Text],ks:[Int],i:Int,start:Int,original:Int,loan:Int,n:Int,out:[[Int]])->[[Int]] {
+ if tok(ts,i)!="set" or not name(ts,ks,i+1) or tok(ts,i+1)!=tok(ts,loan) or tok(ts,i+2)!="[" {invalid()} else {
+  let index=expr(ts,ks,i+3,1)
+  let j=cursor(index)
+  if j<0 or tok(ts,j)!="]" or tok(ts,j+1)!="=" {invalid()} else {
+   let r=expr(ts,ks,j+2,1)
+   if cursor(r)<0 {invalid()} else {
+    let k=semi(ts,cursor(r))
+    let next=out+tail(index)+tail(r)+[[24,i+1]]
+    if tok(ts,k)=="set" {edits(ts,ks,k,start,original,loan,n+1,next)} else {
+     if tok(ts,k)=="}" {[[k+1]]+next+[[23,start,original,loan,n+1]]} else {invalid()}
+    }
+   }
+  }
+ }
+}
+fn editExpr(ts:[Text],ks:[Int],i:Int)->[[Int]] {
+ let empty:[[Int]]=[]
+ if name(ts,ks,i+1) and tok(ts,i+2)=="as" and name(ts,ks,i+3) and tok(ts,i+4)=="{" {edits(ts,ks,i+5,i,i+1,i+3,0,empty)} else {invalid()}
+}
+fn prefix(ts:[Text],ks:[Int],i:Int)->[[Int]] {
+ let t=tok(ts,i)
+ let k=tag(ks,i)
+ if k==1 or k==2 or t in ["true","false"] {[[i+1],[1,i]]} else {
+  if t=="(" {
+   let r=expr(ts,ks,i+1,1)
+   let j=cursor(r)
+   if j>=0 and tok(ts,j)==")" {[[j+1]]+tail(r)} else {invalid()}
+  } else {
+   if t=="not" or t=="-" {
+    let r=expr(ts,ks,i+1,7)
+    if cursor(r)<0 {invalid()} else {r+[[3,i]]}
+   } else {
+    if t=="edit" {editExpr(ts,ks,i)} else {
+    if t=="[" {
+     listExpr(ts,ks,i)
+    } else {
+     if t=="if" {
+      let c=expr(ts,ks,i+1,1)
+      if cursor(c)<0 {invalid()} else {
+       let y=block(ts,ks,cursor(c))
+       if cursor(y)<0 or tok(ts,cursor(y))!="else" {invalid()} else {
+        let n=block(ts,ks,cursor(y)+1)
+        if cursor(n)<0 {invalid()} else {[[cursor(n)]]+tail(c)+tail(y)+tail(n)+[[8,i]]}
+       }
+      }
+     } else {
+      if name(ts,ks,i) {
+       if tok(ts,i+1)=="(" {
+        let empty:[[Int]]=[]
+        let r=series(ts,ks,i+2,")",0,empty)
+        if cursor(r)<0 {invalid()} else {[[cursor(r)]]+tail(r)+[[5,i,at(at(r,0),1)]]}
+       } else {[[i+1],[2,i]]}
+      } else {invalid()}
+     }
+    }
+    }
+   }
+  }
+ }
+}
+fn infix(ts:[Text],ks:[Int],left:[[Int]],minimum:Int)->[[Int]] {
+ let i=cursor(left)
+ if i<0 {invalid()} else {
+  let p=precedence(tok(ts,i))
+  if p<minimum {left} else {
+   let r=expr(ts,ks,i+1,p+1)
+   if cursor(r)<0 {invalid()} else {
+    infix(ts,ks,[[cursor(r)]]+tail(left)+tail(r)+[[4,i]],minimum)
+   }
+  }
+ }
+}
+fn expr(ts:[Text],ks:[Int],i:Int,minimum:Int)->[[Int]] {infix(ts,ks,prefix(ts,ks,i),minimum)}
+fn binding(ts:[Text],ks:[Int],i:Int)->[[Int]] {
+ let n=i+1
+ if not name(ts,ks,n) {invalid()} else {
+  let has=tok(ts,n+1)==":"
+  let a=if has {n+2} else {-1}
+  let b=if has {typeEnd(ts,ks,a,0)} else {n+1}
+  if b<0 or tok(ts,b)!="=" {invalid()} else {
+   if tok(ts,b+1)=="move" {
+    let m=b+2
+    if not name(ts,ks,m) {invalid()} else {[[semi(ts,m+1)],[2,m],[9,n,a,if has {b} else {-1},m]]}
+   } else {
+    let r=expr(ts,ks,b+1,1)
+    if cursor(r)<0 {invalid()} else {[[semi(ts,cursor(r))]]+tail(r)+[[9,n,a,if has {b} else {-1},-1]]}
+   }
+  }
+ }
+}
+fn blockLets(ts:[Text],ks:[Int],i:Int,start:Int,count:Int,out:[[Int]])->[[Int]] {
+ if tok(ts,i)=="let" {
+  let r=binding(ts,ks,i)
+  if cursor(r)<0 {invalid()} else {blockLets(ts,ks,cursor(r),start,count+1,out+tail(r))}
+ } else {
+  let r=expr(ts,ks,i,1)
+  if cursor(r)<0 {invalid()} else {
+   let j=semi(ts,cursor(r))
+   if tok(ts,j)!="}" {invalid()} else {[[j+1]]+out+tail(r)+[[7,start,count]]}
+  }
+ }
+}
+fn block(ts:[Text],ks:[Int],i:Int)->[[Int]] {
+ let empty:[[Int]]=[]
+ if tok(ts,i)=="{" {blockLets(ts,ks,i+1,i,0,empty)} else {invalid()}
+}
+fn args(ts:[Text],ks:[Int],i:Int,count:Int,out:[[Int]])->[[Int]] {
+ if tok(ts,i)==")" {[[i+1,count]]+out} else {
+  if not name(ts,ks,i) or tok(ts,i+1)!=":" {invalid()} else {
+   let j=typeEnd(ts,ks,i+2,0)
+   if j<0 {invalid()} else {
+    let r=bounds(ts,ks,i+2,j)
+    let k=at(r,0)
+    if k<0 {invalid()} else {
+     let next=out+[[10,i,i+2,j,at(r,1),at(r,2)]]
+     if tok(ts,k)==")" {[[k+1,count+1]]+next} else {
+      if tok(ts,k)=="," {args(ts,ks,k+1,count+1,next)} else {invalid()}
+     }
+    }
+   }
+  }
+ }
+}
+fn needsList(ts:[Text],ks:[Int],i:Int,count:Int,out:[[Int]])->[[Int]] {
+ if tok(ts,i)=="}" {[[i+1,count]]+out} else {
+  let j=pathEnd(ts,ks,i)
+  if j<0 {invalid()} else {
+   let next=out+[[17,i,j]]
+   if tok(ts,j)=="}" {[[j+1,count+1]]+next} else {
+    if tok(ts,j)=="," {needsList(ts,ks,j+1,count+1,next)} else {invalid()}
+   }
+  }
+ }
+}
+fn term(ts:[Text],ks:[Int],i:Int)->[[Int]] {
+ if tag(ks,i)==1 or tok(ts,i)=="-" {
+  let j=signedEnd(ts,ks,i)
+  if j<0 {invalid()} else {[[j],[25,i]]}
+ } else {
+  if not name(ts,ks,i) {invalid()} else {
+   if tok(ts,i+1)=="." {
+    if tok(ts,i+2)=="len" {[[i+3],[26,i,1]]} else {invalid()}
+   } else {[[i+1],[26,i,0]]}
+  }
+ }
+}
+fn obligations(ts:[Text],ks:[Int],i:Int,count:Int,out:[[Int]])->[[Int]] {
+ if tok(ts,i)!="ensure" {[[i,count]]+out} else {
+  let a=term(ts,ks,i+1)
+  let j=cursor(a)
+  if j<0 or not (tok(ts,j) in [">=",">","<=","<","==","!="]) {invalid()} else {
+   let b=term(ts,ks,j+1)
+   if cursor(b)<0 {invalid()} else {
+    obligations(ts,ks,semi(ts,cursor(b)),count+1,out+tail(a)+tail(b)+[[27,i,j]])
+   }
+  }
+ }
+}
+fn definition(ts:[Text],ks:[Int],i:Int,pubbed:Bool,annotated:Bool)->[[Int]] {
+ let n=if pubbed {i+2} else {i+1}
+ let empty:[[Int]]=[]
+ if (pubbed and tok(ts,i+1)!="fn" and not (annotated and tok(ts,i+1)=="kernel")) or not name(ts,ks,n) or tok(ts,n+1)!="(" {invalid()} else {
+  let a=args(ts,ks,n+2,0,empty)
+  let j=cursor(a)
+  if j<0 or tok(ts,j)!="->" {invalid()} else {
+   let k=typeEnd(ts,ks,j+1,0)
+   if k<0 {invalid()} else {
+    let boundsRow=bounds(ts,ks,j+1,k)
+    let contract=at(boundsRow,0)
+    if contract<0 {invalid()} else {
+     let needRows=if tok(ts,contract)=="needs" {
+      if tok(ts,contract+1)=="{" {needsList(ts,ks,contract+2,0,empty)} else {invalid()}
+     } else {[[contract,-1]]}
+     let end=cursor(needRows)
+     if end<0 {invalid()} else {
+      let obligationsRows=obligations(ts,ks,end,0,empty)
+      if cursor(obligationsRows)<0 {invalid()} else {
+       let b=block(ts,ks,cursor(obligationsRows))
+       if cursor(b)<0 {invalid()} else {[[cursor(b)]]+tail(a)+tail(needRows)+tail(obligationsRows)+tail(b)+[[11,n,at(at(a,0),1),j+1,k,if pubbed {1} else {0},at(at(needRows,0),1),contract,end,at(boundsRow,1),at(boundsRow,2),if tok(ts,if pubbed {i+1} else {i})=="kernel" {1} else {0},at(at(obligationsRows,0),1)]]}
+      }
+     }
+    }
+   }
+  }
+ }
+}
+fn inputDecl(ts:[Text],ks:[Int],i:Int)->[[Int]] {
+ let n=i+1
+ if not name(ts,ks,n) or tok(ts,n+1)!=":" {invalid()} else {
+  let b=typeEnd(ts,ks,n+2,0)
+  if b<0 {invalid()} else {
+   let boundsRow=bounds(ts,ks,n+2,b)
+   let j=at(boundsRow,0)
+   if j<0 {invalid()} else {
+    if tok(ts,j)=="=" {
+     let r=expr(ts,ks,j+1,1)
+     if cursor(r)<0 {invalid()} else {r+[[12,n,n+2,b,1,at(boundsRow,1),at(boundsRow,2)]]}
+    } else {[[j],[12,n,n+2,b,0,at(boundsRow,1),at(boundsRow,2)]]}
+   }
+  }
+ }
+}
+fn pathEnd(ts:[Text],ks:[Int],i:Int)->Int {
+ if not name(ts,ks,i) {-1} else {
+  if tok(ts,i+1)=="." {pathEnd(ts,ks,i+2)} else {i+1}
+ }
+}
+fn rules(ts:[Text],ks:[Int],i:Int,n:Int,out:[[Int]])->[[Int]] {
+ if tok(ts,i)!="need" {invalid()} else {
+  let cond=expr(ts,ks,i+1,1)
+  let j=cursor(cond)
+  if j<0 or tok(ts,j)!="else" {invalid()} else {
+   let r=expr(ts,ks,j+1,1)
+   if cursor(r)<0 {invalid()} else {
+    let end=semi(ts,cursor(r))
+    let next=out+tail(cond)+tail(r)+[[20,i]]
+    if tok(ts,end)=="need" {rules(ts,ks,end,n+1,next)} else {
+     if tok(ts,end)=="}" {[[end+1,n+1]]+next} else {invalid()}
+    }
+   }
+  }
+ }
+}
+fn gateDecl(ts:[Text],ks:[Int],i:Int)->[[Int]] {
+ let empty:[[Int]]=[]
+ let n=i+1
+ if not name(ts,ks,n) or tok(ts,n+1)!="(" {invalid()} else {
+  let a=args(ts,ks,n+2,0,empty)
+  let j=cursor(a)
+  if j<0 or tok(ts,j)!="{" {invalid()} else {
+   let r=rules(ts,ks,j+1,0,empty)
+   if cursor(r)<0 {invalid()} else {[[cursor(r)]]+tail(a)+tail(r)+[[19,n,at(at(a,0),1),at(at(r,0),1)]]}
+  }
+ }
+}
+fn domains(ts:[Text],ks:[Int],i:Int,n:Int,out:[[Int]])->[[Int]] {
+ if not name(ts,ks,i) or tok(ts,i+1)!="in" {invalid()} else {
+  let r=expr(ts,ks,i+2,1)
+  let j=cursor(r)
+  if j<0 {invalid()} else {
+   let next=out+tail(r)+[[21,i]]
+   if tok(ts,j)=="," {domains(ts,ks,j+1,n+1,next)} else {[[j,n+1]]+next}
+  }
+ }
+}
+fn verifyDecl(ts:[Text],ks:[Int],i:Int)->[[Int]] {
+ let empty:[[Int]]=[]
+ if tag(ks,i+1)!=2 {invalid()} else {
+  let d=if tok(ts,i+2)=="for" {domains(ts,ks,i+3,0,empty)} else {[[i+2,0]]}
+  if cursor(d)<0 {invalid()} else {
+   let b=block(ts,ks,cursor(d))
+   if cursor(b)<0 {invalid()} else {[[cursor(b)]]+tail(d)+tail(b)+[[22,i,i+1,at(at(d,0),1)]]}
+  }
+ }
+}
+# Budget AST rows: [28,name-token,form,operand], [29,start,count].
+# Numeric literal conversion stays in the same decoder as other literals.
+# The guest determines annotation grammar, order, duplicate names and
+# structural complexity form/degree before attaching the definition.
+fn productDegree(ts:[Text],i:Int,n:Int)->[Int] {
+ if n>16 {[-1,0]} else {
+  if tok(ts,i)=="*" {
+   if tok(ts,i+1)=="n" {productDegree(ts,i+2,n+1)} else {[-1,0]}
+  } else {[i,n]}
+ }
+}
+fn complexityTerm(ts:[Text],ks:[Int],i:Int)->[Int] {
+ if tok(ts,i)=="1" {[i+1,2,0]} else {
+  if tok(ts,i)!="n" {[-1,0,0]} else {
+   let j=i+1
+   if tok(ts,j)=="log" {
+    if tok(ts,j+1)=="n" {[j+2,4,0]} else {[-1,0,0]}
+   } else {
+    if tok(ts,j)=="^" {
+     if tag(ks,j+1)==1 {[j+2,5,j+1]} else {[-1,0,0]}
+    } else {
+     if tok(ts,j)=="*" {
+      if tok(ts,j+1)!="n" {[-1,0,0]} else {
+       let r=productDegree(ts,j+2,2)
+       [at(r,0),6,at(r,1)]
+      }
+     } else {[j,3,0]}
+    }
+   }
+  }
+ }
+}
+fn budgetOne(ts:[Text],ks:[Int],i:Int)->[[Int]] {
+ let n=i+1
+ let t=tok(ts,n)
+ if not name(ts,ks,n) {invalid()} else {
+  if t in ["max_alloc","max_time"] {
+   if tok(ts,n+1)=="(" and tag(ks,n+2)==1 and tok(ts,n+3)==")" {[[n+4],[28,n,1,n+2]]} else {invalid()}
+  } else {
+   if t=="no_blocking_io" {[[n+1],[28,n,7,0]]} else {
+    if t!="complexity" or tok(ts,n+1)!="(" or tok(ts,n+2)!="O" or tok(ts,n+3)!="(" {invalid()} else {
+     let r=complexityTerm(ts,ks,n+4)
+     let end=at(r,0)
+     if end<0 or tok(ts,end)!=")" or tok(ts,end+1)!=")" {invalid()} else {[[end+2],[28,n,at(r,1),at(r,2)]]}
+    }
+   }
+  }
+ }
+}
+fn budgetList(ts:[Text],ks:[Int],i:Int,start:Int,seen:[Text],out:[[Int]])->[[Int]] {
+ if tok(ts,i)=="@" {
+  let n=tok(ts,i+1)
+  if n in seen {invalid()} else {
+   let r=budgetOne(ts,ks,i)
+   if cursor(r)<0 {invalid()} else {budgetList(ts,ks,cursor(r),start,seen+[n],out+tail(r))}
+  }
+ } else {
+  let pubbed=tok(ts,i)=="pub"
+  let kind=tok(ts,if pubbed {i+1} else {i})
+  if not (kind in ["fn","kernel"]) {invalid()} else {
+   let r=definition(ts,ks,i,pubbed,true)
+   if cursor(r)<0 {invalid()} else {[[cursor(r)]]+out+tail(r)+[[29,start,len(seen)]]}
+  }
+ }
+}
+fn annotatedDef(ts:[Text],ks:[Int],i:Int)->[[Int]] {
+ let seen:[Text]=[]
+ let out:[[Int]]=[]
+ budgetList(ts,ks,i,i,seen,out)
+}
+fn statement(ts:[Text],ks:[Int],i:Int)->[[Int]] {
+ let t=tok(ts,i)
+ if t=="@" {annotatedDef(ts,ks,i)} else {
+ if t=="let" {binding(ts,ks,i)} else {
+  if t=="input" {inputDecl(ts,ks,i)} else {
+  if t=="gate" {gateDecl(ts,ks,i)} else {
+  if t=="verify" {verifyDecl(ts,ks,i)} else {
+   if t=="fn" or t=="pub" or t=="kernel" {definition(ts,ks,i,t=="pub",false)} else {
+    if t=="emit" or t=="guard" {
+     let r=expr(ts,ks,i+1,1)
+     if cursor(r)<0 {invalid()} else {r+[[if t=="emit" {13} else {14},i]]}
+    } else {
+     if t=="mode" {
+      if name(ts,ks,i+1) {[[i+2],[15,i,i+1]]} else {invalid()}
+     } else {
+      if t=="use" {
+       let j=pathEnd(ts,ks,i+1)
+       if j<0 {invalid()} else {
+        if tok(ts,j)=="as" {
+         if name(ts,ks,j+1) {[[j+2],[16,i,i+1,j,j+1]]} else {invalid()}
+        } else {[[j],[16,i,i+1,j,j-1]]}
+       }
+      } else {invalid()}
+     }
+    }
+   }
+  }
+  }
+  }
+ }
+ }
+}
+fn program(ts:[Text],ks:[Int],i:Int,count:Int,out:[[Int]])->[[Int]] {
+ if tag(ks,i)==0 {
+  if count==0 or i!=len(ts)-1 {invalid()} else {[[i]]+out}
+ } else {
+  let r=statement(ts,ks,i)
+  if cursor(r)<0 {invalid()} else {
+   let j=semi(ts,cursor(r))
+   if j<=i {invalid()} else {program(ts,ks,j,count+1,out+tail(r)+[[30,i,j]])}
+  }
+ }
+}
+# Each window commits one complete declaration. A synthetic end is not
+# sufficient lookahead to commit an expression. Separate guest calls keep
+# stack depth independent of the total number of declarations.
+fn streamStatement(ts:[Text],ks:[Int],last:Bool)->[[Int]] {
+ let r=statement(ts,ks,0)
+ let j=semi(ts,cursor(r))
+ if cursor(r)<0 or j<=0 or j>len(ts)-1 or (j==len(ts)-1 and not last) {
+  invalid()
+ } else {[[j]]+tail(r)+[[30,0,j]]}
+}
+verify "bounded token rows" {len(values)>0 and len(values)<=(if stream {97} else {48}) and len(kinds)==len(values) and at(kinds,len(kinds)-1)==0 and at(values,len(values)-1)=="<end>" and all([at(kinds,i)>=1 and at(kinds,i)<=4 for i in range(0,len(kinds)-1)])}
+let empty:[[Int]]=[]
+emit if stream {streamStatement(values,kinds,lastWindow)} else {program(values,kinds,0,0,empty)}

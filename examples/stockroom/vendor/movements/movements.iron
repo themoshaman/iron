@@ -1,0 +1,50 @@
+# Event rows: [catalog index (zero-based), signed quantity, reason code].
+# Reason 1 receives positive units, 2 ships negative units, 3 corrects +/- units.
+fn movementRowValid(row: [Int], n: Int) -> Bool {
+  len(row) == 3 and at(row, 0) >= 0 and at(row, 0) < n and
+  at(row, 1) >= -100000 and at(row, 1) <= 100000 and at(row, 1) != 0 and
+  ((at(row, 2) == 1 and at(row, 1) > 0) or
+   (at(row, 2) == 2 and at(row, 1) < 0) or at(row, 2) == 3)
+}
+
+pub fn movementShape(ids: [Text], events: [[Int]], n: Int) -> Bool needs {} {
+  len(ids) == len(events) and len(events) <= 128 and
+  all([movementRowValid(e, n) for e in events])
+}
+
+pub fn movementIds(ids: [Text]) -> Bool needs {} {
+  len(ids) == len(unique(ids)) and
+  all([width(id) > 0 and width(id) <= 64 and width(trimEnd(id)) == width(id) for id in ids])
+}
+
+# Balanced fold preserves chronological order with logarithmic call depth.
+# State holds per-SKU stock followed by a one-based index of the first invalid event,
+# or zero when the prefix is valid. Stop at the first failure; do not apply later rows.
+fn movementWalk(events: [[Int]], caps: [Int], state: [Int], lo: Int, hi: Int) -> [Int] {
+  let marker = len(caps)
+  if lo == hi or at(state, marker) != 0 { state }
+  else {
+    if hi - lo == 1 {
+      let event = at(events, lo)
+      let sku = at(event, 0)
+      let stock = at(state, sku) + at(event, 1)
+      if stock < 0 or stock > at(caps, sku) {
+        edit state as buf { set buf[marker] = lo + 1 }
+      } else {
+        edit state as buf { set buf[sku] = stock }
+      }
+    } else {
+      let mid = lo + (hi - lo) / 2
+      let left = movementWalk(events, caps, state, lo, mid)
+      movementWalk(events, caps, left, mid, hi)
+    }
+  }
+}
+
+pub fn movementFirstBad(catalog: [[Int]], events: [[Int]]) -> Int needs {} {
+  # Caller validates both input shapes first. -1 means all prefixes valid.
+  let caps = [at(row, 2) for row in catalog]
+  let start = [at(row, 0) for row in catalog] + [0]
+  let folded = movementWalk(events, caps, start, 0, len(events))
+  at(folded, len(caps)) - 1
+}

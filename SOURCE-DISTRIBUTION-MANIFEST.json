@@ -1,7 +1,7 @@
 {
   "originalArchiveSHA256": "81ec217a3b35dae6bcd8e5fa3bb268ff6f7751c6f37a85103da8b2fe0f84c37c",
   "apacheLicenseSHA256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-  "unchangedOriginalFiles": 344,
+  "unchangedOriginalFiles": 334,
   "changedOriginalFiles": [
     {
       "path": "APPLE-GATEBREAK.md",
@@ -24,6 +24,11 @@
       "staged": "a3d4e1ec988134441554e610b2ab9e70abbea6691483b4dc3c7d3aa340a137c0"
     },
     {
+      "path": "INCREMENTAL-FORGE.md",
+      "original": "1f74173ccbd53b6a2acf36ed0f8df2eaf468cdc9778084a1880e8ce9497b71e0",
+      "staged": "b5d62cda64b5a773bf819bc41bc99b5ae2a6e0c264cd664e03d153448712e853"
+    },
+    {
       "path": "ORBIT.md",
       "original": "3912d34289fdef0ff2709993c0e2d04acf874f29ab4f08f02e854e6d538e8c21",
       "staged": "cd8c96712b7d5d4830ee2e7844ca6c806340801299cb085f01958855dd70c29e"
@@ -36,7 +41,7 @@
     {
       "path": "README.md",
       "original": "1dddf64a2ed07ed07e49f321ad62c73a601434b21abf4d72bff554a12dfa142b",
-      "staged": "b8e6a29c1947a914c02d8a42973707108f9604ad28fc1ee6f08e80a142bc220a"
+      "staged": "f6123894f5ad59dea0db56d2141377c4c617af5c573f6a560175c071a3a5f888"
     },
     {
       "path": "SANDBOX-ASCENSION.md",
@@ -76,7 +81,7 @@
     {
       "path": "editors/vscode/package.json",
       "original": "e6c6d4f4ccc37657c1de961980b92ba1199c90137a6eb15c1bef3e25c03fc8cc",
-      "staged": "1df9baf991b9c623fce02d8ed286944a877f77043be0fab303f2fc4876e61d63"
+      "staged": "a515d3c4240206e351ff5162192310744854debb9f5e6b10ad985796afbc495e"
     },
     {
       "path": "examples/hello.iron",
@@ -86,27 +91,37 @@
     {
       "path": "iron.js",
       "original": "a87db01960ce6fc4f10435aa7ba4f901e08cb5a36e697c6205083a8d2e3662ba",
-      "staged": "7e9200abf4b21ee88b74263aa3314b957e7e692f8b070bd1941b7bee5234247d"
+      "staged": "c540922bb8c91ff0a87d41f3e1b1beb5f63d632c9fc4be26788d76a85fde3c8a"
     },
     {
       "path": "package.json",
       "original": "9b5fe8ea9325f9f998ca3d411153341e506d0fe9fa7a68573c89bae1bde0dc1f",
-      "staged": "047584a83e916ad41daf9b05329483664a609467cca73013d882925494d54a22"
+      "staged": "3164ce9d280a89b12ab77525112485372b0732b5630b85086a0ed7d9a99f68ca"
+    },
+    {
+      "path": "src/bootstrap-guest.js",
+      "original": "c386d10b16c5ab12c57974f3c11ba6e32445f538266cf417115201ed0af79a26",
+      "staged": "53110c63d9392a6ccfd28e4357f8fb4277da196f3a17f87b97006ef3edb329fc"
+    },
+    {
+      "path": "src/bootstrap-normal-guest.js",
+      "original": "aba88e6a816897023fb65567aa4e59508db23e37888da46319ee6e9d5f201cf5",
+      "staged": "aa19ee9deca30fa8dc38375577c5ccf26bc4556657d3a574912352bdccc8fcf8"
     },
     {
       "path": "src/dx-foundry.js",
       "original": "a9f4b77668ddfc4007c9d36003220896e5761cf76f9db991a8d15c8ad0ba0c91",
-      "staged": "3f94cfbaa8958a2dce7dabac4926db511cc636bfc0c2f709e640f41e018d1483"
+      "staged": "cd3032ffb23158f638cd19c18c0d826cd2a82948143422521578294335a75cca"
     },
     {
       "path": "src/incremental-forge.js",
       "original": "6acf374a0ebd7a3905823dc5f3803fed75b1ca52d4ff081db42b0d39fb29549d",
-      "staged": "250c7e4a4c286da1b8de79aa9e16b853dab1aaafa35cdb9e6b4d25d04066bf9e"
+      "staged": "f204fcb7ee1c2e31dd70cbb89f9633f3d2bd15d1a654a73127bb89e03da10d6d"
     },
     {
       "path": "src/iron.js",
       "original": "348f698966c788460c3b73083edbf033b295245a48c9135c2e36480fd520a1f5",
-      "staged": "47a18f14ed7a11742df71a387f5cc83d9019cb344ff1e43b4cd9d9a013e7c014"
+      "staged": "1096f6ed4ba43446378f8bfed79ac8bdc9243fe3980bfaea9f647bc6821cb9a5"
     },
     {
       "path": "src/lsp.js",
@@ -121,7 +136,12 @@
     {
       "path": "src/progressive-forge.js",
       "original": "ce16c41edba1fad6aaadcf083ea817b00ee822c913e3c4c0f18f9f8bac653957",
-      "staged": "b80436da8f37c36815e226e7e01c89ec29aa106fdec474f1e257e962f1708d32"
+      "staged": "bcc5ec03b55d2b3c6def43086cadbf51019640101a2560a5703750ce0295a4ad"
+    },
+    {
+      "path": "src/proof-binary.js",
+      "original": "df6ff53483c38ffb32c0d4b94d38462fa02b5bbf9331ab5bef1cf32d56f43d74",
+      "staged": "a76351b88229fe7f7159f892a933522339d506dcec28ea60e8cf459ccbd7e02b"
     },
     {
       "path": "src/replay-branch.js",
@@ -134,6 +154,11 @@
       "staged": "b0a330477731a60a2ebe05327f707521f5302a32288551630f92ae5d3a7a2e9b"
     },
     {
+      "path": "src/teleport-device.js",
+      "original": "0a8feb51e30219b7e552a89166e249901bc70da0ef36c937be8ec20a05f4382f",
+      "staged": "7fe32937ba4e7b78d7456271693cea316b62d040f4e8ebf821606540cb0c34e0"
+    },
+    {
       "path": "src/tooling.js",
       "original": "47f3cc247e1f33bd4da3eba11d9e5bf30e9278ec007eb6709f7a435b008003ce",
       "staged": "9b7571f10c0a39298c4ae79c88c8ff1f0c9938b31db8f22a6368ebe7ee31a3db"
@@ -141,7 +166,7 @@
     {
       "path": "src/verify-forge.js",
       "original": "8907c04cafa8c0b5412bdd027a25300f20efdacfa2b018441c6355d63298da8c",
-      "staged": "57e58e13299b01fb64c78291f286f4130b1b8d154d5a255cb3e113c3a6749e08"
+      "staged": "3764bf4cdb0da1603ac762bb4f0a26666d74ac94ece2dad5dcee7771e1d0a49f"
     },
     {
       "path": "std/format.iron",
@@ -151,22 +176,27 @@
     {
       "path": "test/ascension-compat.test.js",
       "original": "2d22f15142c77facffa9c8961a93ff962ee3f4217255b3f1f79683d65176a70c",
-      "staged": "0e7ca433796c40bc981ed1457070d18ff517ce70211656a401a51252f51ce073"
+      "staged": "f2f6369f427b774bc2406c83debcabb0b819b39e1f7a2b7c470e70a1b34cc9e5"
     },
     {
       "path": "test/gatebreak-compat.test.js",
       "original": "7b3272435bf43ef4453f984cc447b15231522501d66986c4b7473a1698a7ad8e",
-      "staged": "8fe76e57d0b9eedf20c3c033e9feeea937cf29c864f99aa03556f9752ecc9d78"
+      "staged": "20dc82c81376f4a22efa22903cec4652125eef39621dc3c756126bf3a9b31e8c"
     },
     {
       "path": "test/godsent-cli.test.js",
       "original": "a45174e050f735b3fb7d88ef078d592579417da8b571d04d15053ce83a1da387",
-      "staged": "9830e1bb02ad427ee11067a1586c1a569d76faf3f2ac12d7df317a9b68f19485"
+      "staged": "c145c641d9d3c8da915af792d3be2f8587d8266fe1c340e8b536f8f04989bedc"
+    },
+    {
+      "path": "test/incremental-forge.test.js",
+      "original": "36768252f562029ad855cbcc6ad735fc8da65d4367d87b407e14771e5609b1e2",
+      "staged": "b4c81e57170c5c6935d01fded2fce3373e2dcbaf9b6a7080d3c54b610b4b0039"
     },
     {
       "path": "test/incremental-temper.test.js",
       "original": "182657499a443a123dc79eb72e666f98a89e066ed0845fdac3b4a10e2b03de32",
-      "staged": "2a682a680aa008c97c61ae1fe23b893e783a5d778e3fe3b14f27766ccc104749"
+      "staged": "93afdd4163c272410d360ad68369df6a33611e08c42e23b5c40a7a3507e2175a"
     },
     {
       "path": "test/iron.test.js",
@@ -176,57 +206,155 @@
     {
       "path": "test/lab.test.js",
       "original": "c5b14481a64d4857330f1e237edf30a8cae3e48f5bead6b59e7608d2b37e068d",
-      "staged": "f798b9b9c867361a441056eb2ac193253e62aff02e658b11ecbd20f5ae759a80"
+      "staged": "a8b33fe1ecae133c2faa7986686d871d842028d9988713bb0b839fff0444c046"
+    },
+    {
+      "path": "test/load-provenance-temper.test.js",
+      "original": "a6de8f4c062d67391c5b245e4af4e2ca325f1bc2fa6f2406abfad4b40ca3268c",
+      "staged": "5791f7898f9fbfe09c69efed44b649d6db676d66862394d061c54bcc2994bba4"
+    },
+    {
+      "path": "test/proof-temper.test.js",
+      "original": "aefc9379a2889978cbb185e4da94ad541e3a0edd8f960074e6bf47a682136999",
+      "staged": "37bc5d7130a680b21e0d2fb453ee5140ca3c3d7c5f9f57ffa1a9770f716f5276"
     },
     {
       "path": "test/self-hosted-effects.test.js",
       "original": "bb5ad403c3b45de51cbf962c06abb270169958e6c07bcf87ad4fa585094dda7b",
-      "staged": "6e59812abd2dfeb9a312d9ef955e6a210ddde1a35d0a3de1dd82506d11ff5472"
+      "staged": "fb392f7333b41b1ba98658bd74c9d4dffac530b97a0cbe07d660a078bf142f10"
+    },
+    {
+      "path": "test/verify-forge.test.js",
+      "original": "047e35f9d47d2bbad914b7a210b0081fbb8501b6d317d3c532ef88a4345f2528",
+      "staged": "287bf97cbf7fb64c298636de5104f01ad93e5c94fc7d2aa04a35ba8f40eec3b9"
+    },
+    {
+      "path": "test/verify-temper.test.js",
+      "original": "92f0621562bf124e63e6862526f087f6678f1cb77b89b654373f1a563934843d",
+      "staged": "315f15e15a77ffd1063cdd690ae5fd5e86268963cb523b962e2bcb97562989a1"
     },
     {
       "path": "tools/build.js",
       "original": "b5fe23772eab755ee4825e3ab549ae1eb871a290eda4b250f3e492bc4740472a",
-      "staged": "5379773a6e6e96712655e9856d50634655b102279efda60aca7ef5394dac9686"
+      "staged": "d328cc060522d5316469b64c945c250383eb4e57a2ce8961d4b13dde0c1c9840"
     },
     {
       "path": "web/lab.html",
       "original": "4801dcdc5573af58642117ee54a994050291217b0e4ebead5a0f003e15177736",
-      "staged": "5135fdd75e9ad8ffcb8bfc6bc28725aa4fb3267ac62466cbeac7cdcc15806fbb"
+      "staged": "eded3471257a3e60beba3590dbf706ccbaf0828f08f15ffd4bd7686ea9eba126"
     }
   ],
   "newFiles": [
     ".gitattributes",
     ".github/ISSUE_TEMPLATE/bug.yml",
     ".github/pull_request_template.md",
+    ".github/workflows/portable-smoke.yml",
     ".github/workflows/source-ci.yml",
     ".gitignore",
+    ".npmignore",
+    "BENCHMARKS.md",
     "CHANGELOG.md",
+    "CLAIMS-EVIDENCE.md",
     "CONTRIBUTING.md",
-    "IRON-Lab-v0.11.2.html",
+    "IRON-Lab-v0.12.0-rc.1.html",
+    "KNOWN_LIMITATIONS.md",
     "LICENSE",
     "LICENSE_SCOPE.md",
+    "MIGRATION.md",
     "NOTICE",
     "PUBLICATION_CHECKLIST.md",
     "QA-REVIEW.md",
     "RELEASE-NOTES.md",
+    "REPRODUCIBILITY.md",
     "ROUNDLAB.md",
     "SECURITY.md",
     "SOURCE-ACCEPTANCE.md",
+    "SOURCE-INSTALL.md",
     "SOURCE-SMOKE.log",
     "THIRD_PARTY_NOTICES.md",
-    "apps/web/IRON-Queue-v0.11.2.html",
+    "V012-CLOSURE-STATUS.md",
+    "V012-INTEGRATION.md",
+    "V012-PARSER-STREAM.md",
+    "V012-RELEASE-GATES.md",
+    "V012-SELFHOST-FULL-LEXER.md",
+    "V012-SELFHOST-GLOBAL.md",
+    "V012-SELFHOST-LEXER.md",
+    "V012-SELFHOST-OWNERSHIP.md",
+    "V012-SELFHOST-PARSER.md",
+    "V012-SELFHOST-PORTABLE-IR.md",
+    "V012-SELFHOST-REFINEMENT.md",
+    "V012-SELFHOST-RESOLVER.md",
+    "V012-SELFHOST-SPARSE-EFFECTS.md",
+    "V012-SELFHOST.md",
+    "V012-SEMANTIC-GATE.md",
+    "apps/web/IRON-Queue-v0.12.0-rc.1.html",
     "editors/vscode/LICENSE",
+    "evidence/temper/v0111-preview-clock.irontrace",
+    "evidence/temper/v0112-preview-clock.irontrace",
+    "evidence/temper/v0112-preview-scoped-refusal.irontrace",
+    "examples/stockroom/README.md",
+    "examples/stockroom/fixtures/boundary-single.json",
+    "examples/stockroom/fixtures/boundary.json",
+    "examples/stockroom/fixtures/invalid-duplicate.json",
+    "examples/stockroom/fixtures/invalid-transient.json",
+    "examples/stockroom/fixtures/valid.json",
+    "examples/stockroom/iron.json",
+    "examples/stockroom/iron.lock",
+    "examples/stockroom/main.iron",
+    "examples/stockroom/vendor/catalog/catalog.iron",
+    "examples/stockroom/vendor/catalog/iron.json",
+    "examples/stockroom/vendor/movements/iron.json",
+    "examples/stockroom/vendor/movements/movements.iron",
+    "examples/stockroom/vendor/report/iron.json",
+    "examples/stockroom/vendor/report/report.iron",
+    "src/effect-sparse-pass.js",
+    "src/global-pass.js",
     "src/input-json.js",
+    "src/lexer-pass.js",
+    "src/ownership-pass.js",
+    "src/parser-pass.js",
+    "src/portable-ir.js",
+    "src/portable-semantic-cohort.js",
+    "src/refinement-pass.js",
+    "src/resolver-pass.js",
+    "src/semantic-rules.js",
+    "src/type-pass.js",
+    "std/effects-sparse.iron",
+    "std/global-pass.iron",
+    "std/lexer-pass.iron",
+    "std/lexer-wasm.iron",
+    "std/ownership-pass.iron",
+    "std/parser-pass.iron",
+    "std/portable-ir.iron",
+    "std/refinement-pass.iron",
+    "std/resolver.iron",
+    "std/semantic-rules.iron",
+    "std/type-pass.iron",
     "test/audit-integration.test.js",
+    "test/incremental-export-reuse.test.js",
     "test/license-distribution.test.js",
+    "test/portable-semantic-cohort.test.js",
     "test/release-bug-regressions.test.js",
+    "test/release-portable-smoke.test.js",
     "test/round45-import-recovery.test.js",
     "test/round9-package-diagnostics.test.js",
     "test/roundlab-exact-input-json.test.js",
+    "test/selfhost-core-types.test.js",
+    "test/selfhost-global.test.js",
+    "test/selfhost-lexer.test.js",
+    "test/selfhost-ownership.test.js",
+    "test/selfhost-parser-full.test.js",
+    "test/selfhost-parser-stream.test.js",
+    "test/selfhost-portable-ir.test.js",
+    "test/selfhost-refinement.test.js",
+    "test/selfhost-resolver.test.js",
+    "test/selfhost-sparse-effects.test.js",
+    "test/stockroom.test.js",
     "test/temper-round-08.test.js",
     "test/temper-rounds-01-03.test.js",
-    "test/temper-rounds-07-10.test.js"
+    "test/temper-rounds-07-10.test.js",
+    "test/v012-closure-heldout.test.js"
   ],
   "heldOriginalFileCount": 527,
-  "note": "Original complete v0.11.1 acceptance archive retained privately; manifest describes this v0.11.2 source preview. Omitted native binaries, hardware-specific evidence, private-device-specific tests and obsolete playground snapshots remain preserved in the original archive or the earlier preview. SOURCE-SMOKE.log is the historical v0.11.1 source run. This source manifest excludes itself and SHA256SUMS from comparison; SHA256SUMS includes this manifest."
+  "note": "Feature-frozen release candidate; inventory recomputed directly against the original complete v0.11.1 archive. The source-distribution inventory and SHA256SUMS are excluded from this inventory to avoid self-reference. SHA256SUMS covers every other shipped source file including this inventory. No historical artifacts were overwritten."
 }

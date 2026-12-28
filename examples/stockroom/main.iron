@@ -1,0 +1,56 @@
+# Stockroom: inventory movement reconciliation. All decisions and reporting in IRON.
+input batch: Text
+input skus: [Text]
+input catalog: [[Int]]
+input event_ids: [Text]
+input events: [[Int]]
+
+let validCatalog = catalogShape(skus, catalog)
+let validSkus = catalogNames(skus)
+let validEvents = movementShape(event_ids, events, len(skus))
+let validIds = movementIds(event_ids)
+let validBatch = width(batch) > 0 and width(batch) <= 64 and width(trimEnd(batch)) == width(batch)
+let bad = if validCatalog and validEvents { movementFirstBad(catalog, events) } else { -1 }
+let rows: [[Int]] = if validBatch and validCatalog and validSkus and validEvents and validIds and bad == -1 { stockroomRows(catalog, events) } else { [] }
+
+# A denied batch emits nothing, including the timestamp. No warehouse mutation is performed.
+gate acceptBatch(batchOk: Bool, catalogOk: Bool, namesOk: Bool, eventsOk: Bool, idsOk: Bool, bad: Int) {
+  need batchOk else "Batch identifier must have 1-64 non-trailing-space characters"
+  need catalogOk else "Catalog requires 1-32 rows [opening, reorder, capacity], bounded by capacity"
+  need namesOk else "SKU labels must be unique and nonempty, 64 characters maximum"
+  need eventsOk else "Events require up to 128 valid [sku index, signed quantity, reason] rows"
+  need idsOk else "Event identifiers must be unique and nonempty, 64 characters maximum"
+  need bad == -1 else "Timeline violates stock capacity or nonnegative stock at zero-based event: " + str(bad)
+}
+
+# Finite verification fixtures protect validation and business arithmetic at runtime.
+verify "Reason direction and SKU bounds" {
+  movementShape(["r", "s", "c"], [[0, 1, 1], [0, -1, 2], [0, -1, 3]], 1) and
+  not movementShape(["r"], [[0, -1, 1]], 1) and
+  not movementShape(["s"], [[0, 1, 2]], 1) and
+  not movementShape(["n"], [[1, 1, 1]], 1)
+}
+verify "Stock timeline rejects transient loss or overflow" {
+  movementFirstBad([[2, 1, 5]], [[0, -3, 2], [0, 3, 1]]) == 0 and
+  movementFirstBad([[2, 1, 5]], [[0, 4, 1], [0, -4, 2]]) == 0
+}
+verify "One-unit threshold triggers refill, capacity preserved" {
+  let testRows = stockroomRows([[2, 1, 5]], [[0, -1, 2]])
+  at(at(testRows, 0), 4) == 1 and at(at(testRows, 0), 7) == 4
+}
+verify "Catalog and event labels reject duplicates" {
+  not catalogNames(["A", "A"]) and not movementIds(["x", "x"])
+}
+
+guard acceptBatch(validBatch, validCatalog, validSkus, validEvents, validIds, bad)
+
+emit "stockroom-reconciliation/v1"
+emit batch
+emit stockroomTimestamp()
+emit len(events)
+emit ["opening", "received", "shipped", "correction", "ending", "reorder_level", "capacity", "suggested_reorder"]
+emit skus
+emit rows
+emit ["opening", "received", "shipped", "correction", "ending", "suggested_reorder"]
+emit stockroomRollup(rows)
+emit stockroomAlerts(skus, rows)

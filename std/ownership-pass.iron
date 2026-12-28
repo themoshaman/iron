@@ -1,0 +1,38 @@
+# Scalar bootstrap guest: lexical ownership is signed declaration ID.
+# 0 = never bound; +ID = available; -ID = moved in the current lexical scope.
+# A bind may reintroduce a moved spelling. Edit is a non-consuming copy.
+fn ownScope(depth: Int, op: Int) -> Int {
+  if depth < 0 or depth > 64 { -3 } else {
+    if op == 1 { if depth == 64 { -3 } else { depth+1 } } else {
+      if op == 2 and depth > 0 { depth-1 } else { -3 }
+    }
+  }
+}
+fn ownBind(state: Int, site: Int) -> Int {
+  if state < -255 or state > 255 or site < 1 or site > 255 { -3 } else {
+    if state > 0 { -2 } else { site }
+  }
+}
+fn ownRead(state: Int) -> Int {
+  if state < -255 or state > 255 { -3 } else {
+    if state > 0 { state } else { if state == 0 { -1 } else { -4 } }
+  }
+}
+fn ownConsume(state: Int) -> Int {
+  if state < -255 or state > 255 or state == 0 { -300 } else {
+    if state < 0 { -300 } else { -state }
+  }
+}
+fn ownEdit(state: Int) -> Int {
+  if state < -255 or state > 255 { -3 } else {
+    if state > 0 { state } else { -5 }
+  }
+}
+fn ownFresh(state: Int) -> Int {
+  if state < -255 or state > 255 { -3 } else {
+    if state > 0 { -5 } else { 0 }
+  }
+}
+fn ownRestore(before: Int, after: Int) -> Int {
+  if before < -255 or before > 255 or after < -255 or after > 255 { -300 } else { before }
+}

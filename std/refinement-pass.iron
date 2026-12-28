@@ -1,0 +1,45 @@
+# Bounded interval evaluation from a postfix expression tape.
+# A row [state, lo, hi] is known (1), unknown (0), or outside safe guest arithmetic (2).
+# The safe operand envelope protects exact JS-number arithmetic including multiplication.
+input ops: [Int]
+input leaves: [[Int]]
+fn small(x: Int) -> Bool {x>=-67108863 and x<=67108863}
+fn min2(a: Int,b: Int)->Int {if a<b {a}else{b}}
+fn max2(a: Int,b: Int)->Int {if a>b {a}else{b}}
+fn low4(a: Int,b: Int,c: Int,d: Int)->Int {min2(min2(a,b),min2(c,d))}
+fn high4(a: Int,b: Int,c: Int,d: Int)->Int {max2(max2(a,b),max2(c,d))}
+fn unary(a:[Int])->[Int] {
+  if at(a,0)==1 {[1,-at(a,2),-at(a,1)]}else{a}
+}
+fn binary(op:Int,a:[Int],b:[Int])->[Int] {
+  if at(a,0)==2 or at(b,0)==2 {[2,0,0]}else{
+    if at(a,0)==0 or at(b,0)==0 {[0,0,0]}else{
+      let al=at(a,1)
+      let ah=at(a,2)
+      let bl=at(b,1)
+      let bh=at(b,2)
+      if not (small(al) and small(ah) and small(bl) and small(bh)) {[2,0,0]}else{
+        if op==2 {[1,al+bl,ah+bh]}else{
+          if op==3 {[1,al-bh,ah-bl]}else{
+            [1,low4(al*bl,al*bh,ah*bl,ah*bh),high4(al*bl,al*bh,ah*bl,ah*bh)]
+          }
+        }
+      }
+    }
+  }
+}
+fn step(op:Int,leaf:[Int],stack:[[Int]])->[[Int]] {
+  let n=len(stack)
+  if op==0 {stack+[leaf]}else{
+    if op==1 {
+      [at(stack,j) for j in range(0,n-1)]+[unary(at(stack,n-1))]
+    }else{
+      [at(stack,j) for j in range(0,n-2)]+[binary(op,at(stack,n-2),at(stack,n-1))]
+    }
+  }
+}
+fn fold(i:Int,ops:[Int],leaves:[[Int]],stack:[[Int]])->[[Int]] {
+  if i==len(ops) {stack}else{fold(i+1,ops,leaves,step(at(ops,i),at(leaves,i),stack))}
+}
+verify "bounded interval tape" {len(ops)==len(leaves) and len(ops)>0 and len(ops)<=48 and all([x>=0 and x<=4 for x in ops]) and all([len(x)==3 for x in leaves])}
+emit fold(0,ops,leaves,[])

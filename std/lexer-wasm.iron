@@ -1,0 +1,128 @@
+# Raw Bootstrap IRON: bounded UTF-16 lexer, import-free WASM.
+# Input memory [0,131072) holds little-endian UTF-16 units.
+# State: len=131072 cursor=131076 line=131080 col=131084 count=131088 stop=131092.
+# Output starts at 131104; rows of 5 i32: kind,start,end,line,column.
+fn unit(p:Int)->Int { if lt(p,ld(131072)) { bor(lb(mul(p,2)),shl(lb(add(mul(p,2),1)),8)) } else { -1 } }
+fn between(c:Int,a:Int,b:Int)->Int { band(ge(c,a),le(c,b)) }
+fn digit(c:Int)->Int { between(c,48,57) }
+fn letter(c:Int)->Int { bor(between(c,65,90),bor(between(c,97,122),eq(c,95))) }
+fn space(c:Int)->Int { bor(between(c,9,13),bor(eq(c,32),bor(eq(c,160),bor(eq(c,5760),bor(between(c,8192,8202),bor(eq(c,8232),bor(eq(c,8233),bor(eq(c,8239),bor(eq(c,8287),bor(eq(c,12288),eq(c,65279))))))))))) }
+fn eol(c:Int)->Int { bor(bor(eq(c,10),eq(c,13)),bor(eq(c,8232),eq(c,8233))) }
+fn matches(c:Int,k:Int)->Int {
+ if eq(k,0) { space(c) } else { if eq(k,1) {digit(c)} else {if eq(k,2) {bor(letter(c),digit(c))} else {ne(c,10)}}}
+}
+fn span(p:Int,e:Int,k:Int)->Int {
+ if ge(p,e) {p} else {
+  if eq(add(p,1),e) {if matches(unit(p),k) {e} else {p}} else {
+   let m=div(add(p,e),2)
+   let q=span(p,m,k)
+   if lt(q,m) {q} else {span(q,e,k)}
+  }
+ }
+}
+# Negative result -1 = failure; <=-2 = encoded complete end; positive = cursor.
+fn stringRange(p:Int,e:Int)->Int {
+ if ge(p,e) {p} else {
+  if eq(add(p,1),e) {
+   let c=unit(p)
+   if eq(c,34) {sub(-2,p)} else {
+    if bor(eq(c,10),eq(c,13)) {-1} else {
+     if eq(c,92) {if bor(eq(unit(add(p,1)),-1),eol(unit(add(p,1)))) {-1} else {add(p,2)}} else {e}
+    }
+   }
+  } else {
+   let m=div(add(p,e),2)
+   let q=stringRange(p,m)
+   if lt(q,0) {q} else {stringRange(q,e)}
+  }
+ }
+}
+fn packed(p:Int,n:Int)->Int {
+ if le(n,0) {0} else {bor(unit(p),shl(packed(add(p,1),sub(n,1)),8))}
+}
+fn keyword(p:Int,n:Int)->Int {
+ if gt(n,6) {0} else {
+  let a=packed(p,if lt(n,4) {n} else {4})
+  let b=if gt(n,4) {packed(add(p,4),sub(n,4))} else {0}
+  bor(bor(bor(bor(band(eq(n,5),band(eq(a,1970302569),eq(b,116))),bor(band(eq(n,3),eq(a,7628140)),band(eq(n,2),eq(a,28262)))),bor(band(eq(n,4),eq(a,1702125927)),bor(band(eq(n,4),eq(a,1684366702)),band(eq(n,4),eq(a,1702063205))))),bor(bor(band(eq(n,6),band(eq(a,1769104758),eq(b,31078))),bor(band(eq(n,5),band(eq(a,1918989671),eq(b,100))),band(eq(n,4),eq(a,1953066341)))),bor(bor(band(eq(n,2),eq(a,26217)),band(eq(n,3),eq(a,7499622))),bor(band(eq(n,2),eq(a,28265)),band(eq(n,3),eq(a,6581857)))))),bor(bor(bor(band(eq(n,2),eq(a,29295)),bor(band(eq(n,3),eq(a,7630702)),band(eq(n,4),eq(a,1702195828)))),bor(bor(band(eq(n,5),band(eq(a,1936482662),eq(b,101))),band(eq(n,3),eq(a,6648693))),bor(band(eq(n,2),eq(a,29537)),band(eq(n,3),eq(a,6452592))))),bor(bor(band(eq(n,5),band(eq(a,1684366702),eq(b,115))),bor(band(eq(n,6),band(eq(a,1852990827),eq(b,27749))),band(eq(n,4),eq(a,1953064037)))),bor(bor(band(eq(n,3),eq(a,7628147)),band(eq(n,4),eq(a,1701080941))),bor(band(eq(n,4),eq(a,1702260589)),band(eq(n,6),band(eq(a,1970499173),eq(b,25970))))))))
+ }
+}
+fn double(c:Int,d:Int)->Int {
+ bor(band(bor(bor(eq(c,61),eq(c,33)),bor(eq(c,62),eq(c,60))),eq(d,61)),bor(band(eq(c,45),eq(d,62)),band(eq(c,46),eq(d,46))))
+}
+fn symbol(c:Int)->Int { bor(bor(bor(bor(eq(c,45),eq(c,43)),bor(eq(c,42),bor(eq(c,47),eq(c,37)))),bor(bor(eq(c,40),eq(c,41)),bor(eq(c,91),bor(eq(c,93),eq(c,123))))),bor(bor(bor(eq(c,125),eq(c,44)),bor(eq(c,58),bor(eq(c,59),eq(c,61)))),bor(bor(eq(c,60),eq(c,62)),bor(eq(c,94),bor(eq(c,46),eq(c,64)))))) }
+fn position(p:Int,e:Int)->Int {
+ if ge(p,e) {0} else {
+  if eq(add(p,1),e) {if eq(unit(p),10) {let a=st(131080,add(ld(131080),1)) st(131084,1)} else {st(131084,add(ld(131084),1))}} else {
+   let m=div(add(p,e),2)
+   let a=position(p,m)
+   position(m,e)
+  }
+ }
+}
+fn row(k:Int,p:Int,e:Int)->Int {
+ let count=ld(131088)
+ let addr=add(131104,mul(count,20))
+ let a=st(addr,k)
+ let b=st(add(addr,4),p)
+ let c=st(add(addr,8),e)
+ let d=st(add(addr,12),ld(131080))
+ let f=st(add(addr,16),ld(131084))
+ st(131088,add(count,1))
+}
+fn fault(k:Int,p:Int)->Int {
+ let a=row(k,p,p)
+ st(131092,1)
+}
+fn consumed(k:Int,p:Int,e:Int)->Int {
+ if band(ne(k,5),eq(ld(131088),16000)) {fault(-3,p)} else {
+  let a=if eq(k,5) {0} else {row(k,p,e)}
+  let b=position(p,e)
+  st(131076,e)
+ }
+}
+fn token(p:Int)->Int {
+ let c=unit(p)
+ let d=unit(add(p,1))
+ let n=ld(131072)
+ if space(c) {consumed(5,p,span(p,n,0))} else {
+  if bor(eq(c,35),band(eq(c,47),eq(d,47))) {consumed(5,p,span(p,n,3))} else {
+   if eq(c,34) {
+    let j=stringRange(add(p,1),n)
+    if ge(j,-1) {fault(-2,p)} else {consumed(2,p,sub(-1,j))}
+   } else {
+    if digit(c) {consumed(1,p,span(p,n,1))} else {
+     if letter(c) {
+      let j=span(p,n,2)
+      consumed(if keyword(p,sub(j,p)) {4} else {3},p,j)
+     } else {
+      if double(c,d) {consumed(4,p,add(p,2))} else {if symbol(c) {consumed(4,p,add(p,1))} else {fault(-1,p)}}
+     }
+    }
+   }
+  }
+ }
+}
+# Divide by source-position windows, a lexeme may jump across multiple windows.
+fn scanRange(e:Int)->Int {
+ let p=ld(131076)
+ if bor(ge(p,e),ld(131092)) {0} else {
+  if eq(add(p,1),e) {token(p)} else {
+   let m=div(add(p,e),2)
+   let a=scanRange(m)
+   scanRange(e)
+  }
+ }
+}
+fn scan(n:Int)->Int {
+ let check=if between(n,0,65536) {0} else {trap()}
+ let a=st(131072,n)
+ let b=st(131076,0)
+ let c=st(131080,1)
+ let d=st(131084,1)
+ let f=st(131088,0)
+ let g=st(131092,0)
+ let h=scanRange(n)
+ let j=if ld(131092) {0} else {row(0,n,n)}
+ ld(131088)
+}

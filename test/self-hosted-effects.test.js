@@ -78,11 +78,11 @@ test('standalone IRON pass validates dimensions and matches BFS up to worst veri
   const unbounded=I.execute(s.text,{inputs:{nodes:13,capabilities:1,calls:[],direct:[]}});
   assert.equal(unbounded.error.code,'REFINEMENT');assert.deepEqual(unbounded.output,[]);
 });
-test('graphs outside verified bounds and zero-effect graphs explicitly use trusted host reference',()=>{
+test('larger graphs use sparse IRON-WASM; zero-effect graphs explicitly use trusted host reference',()=>{
   const defs=Array.from({length:13},(_,i)=>'fn f'+i+'()->Int{'+(i===12?'now()':'f'+(i+1)+'()')+'}');
   const r=I.execute(['use Clock.now',...defs,'emit f0()'].join('\n'),{handlers:I.simulation()});
-  assert.equal(r.status,'ok');assert.deepEqual(r.output,[1700000000000]);assert.equal(r.effectPass.engine,'host');
-  assert.equal(r.effectPass.reason,'graph-outside-verified-bound');assert.ok(r.effectPass.nodes>12);
+  assert.equal(r.status,'ok');assert.deepEqual(r.output,[1700000000000]);assert.equal(r.effectPass.engine,'IRON-WASM');
+  assert.equal(r.effectPass.validatedAgainst,'host-fixed-point');assert.ok(r.effectPass.nodes>12);
   for(let i=0;i<13;i++)assert.deepEqual(r.effects['f'+i],['Clock']);
   const empty=I.execute('fn a()->Int {b()} fn b()->Int {a()}',{mode:'check'});
   assert.equal(empty.status,'checked');assert.equal(empty.effectPass.reason,'no-direct-effects');assert.deepEqual(empty.effects.a,[]);
@@ -121,7 +121,7 @@ test('standalone browser bundle explicitly uses host fallback with identical eff
   assert.equal(JSON.stringify(r.effects),JSON.stringify(I.execute(chain,{mode:'check'}).effects));assert.equal(r.output[0],1700000000000);
 });
 test('v0.6 interpreter trace replay and v0.4 native trace ABI remain unchanged',()=>{
-  assert.equal(I.version,'0.11.2');assert.equal(I.nativeTraceVersion,'0.4.0');
+  assert.equal(I.version,'0.12.0-rc.1');assert.equal(I.nativeTraceVersion,'0.4.0');
   const {tape}=I.capture(chain,{handlers:I.simulation()});tape.version='0.6.0';
   const r=I.replay(tape);assert.equal(r.replayed,true);assert.deepEqual(r.output,[1700000000000]);
   const original=JSON.parse(fs.readFileSync(path.join(root,'evidence/native/failure.irontrace'),'utf8'));

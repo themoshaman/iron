@@ -20,6 +20,26 @@ function tools() {
   // v0.7 binds the actual IRON-written effect checker and its AST bridge.
   if(fs.existsSync(path.join(__dirname,'effect-pass.js')))identity['effect-pass.js']=fileHash('effect-pass.js');
   if(fs.existsSync(path.join(__dirname,'../std/effects.iron')))identity['effects.iron']=fileHash('../std/effects.iron');
+  identity['effect-sparse-pass.js']=fileHash('effect-sparse-pass.js');
+  identity['effects-sparse.iron']=fileHash('../std/effects-sparse.iron');
+  identity['bootstrap-guest.js']=fileHash('bootstrap-guest.js');
+  identity['type-pass.js']=fileHash('type-pass.js');
+  identity['type-pass.iron']=fileHash('../std/type-pass.iron');
+  identity['lexer-pass.js']=fileHash('lexer-pass.js');
+  identity['lexer-pass.iron']=fileHash('../std/lexer-pass.iron');
+  identity['lexer-wasm.iron']=fileHash('../std/lexer-wasm.iron');
+  identity['resolver-pass.js']=fileHash('resolver-pass.js');
+  identity['ownership-pass.js']=fileHash('ownership-pass.js');
+  identity['global-pass.js']=fileHash('global-pass.js');
+  identity['global-pass.iron']=fileHash('../std/global-pass.iron');
+  identity['ownership-pass.iron']=fileHash('../std/ownership-pass.iron');
+  identity['bootstrap-normal-guest.js']=fileHash('bootstrap-normal-guest.js');
+  identity['resolver.iron']=fileHash('../std/resolver.iron');
+  identity['resolver-compiler.wasm']=fileHash('../evidence/temper/bootstrap-fixed-point/stage2.wasm');
+  identity['refinement-pass.js']=fileHash('refinement-pass.js');
+  identity['refinement-pass.iron']=fileHash('../std/refinement-pass.iron');
+  identity['parser-pass.js']=fileHash('parser-pass.js');
+  identity['parser-pass.iron']=fileHash('../std/parser-pass.iron');
   for(const f of ['selfhost-backend.js','selfhost-parser.js','../std/selfhost-wasm.iron','../std/selfhost-kernel-parser.iron'])identity[f]=fileHash(f);
   return identity;
 }
@@ -27,7 +47,7 @@ function tools() {
 // attach a newly changed on-disk digest to an older loaded implementation.
 // Resources/solver bridge are also pinned until restart to prevent mid-issue drift.
 const loadedTooling=Object.freeze(tools());
-const loadedModules=Object.freeze({'iron.js':I.loadedSourceSha256,'checks.js':require('./checks').loadedSourceSha256,'complexity.js':require('./complexity').loadedSourceSha256,'effect-pass.js':require('./effect-pass').loadedSourceSha256,'backend.js':B.loadedSourceSha256,'selfhost-backend.js':require('./selfhost-backend').loadedSourceSha256,'selfhost-parser.js':require('./selfhost-parser').loadedSourceSha256});
+const loadedModules=Object.freeze({'iron.js':I.loadedSourceSha256,'checks.js':require('./checks').loadedSourceSha256,'complexity.js':require('./complexity').loadedSourceSha256,'effect-pass.js':require('./effect-pass').loadedSourceSha256,'effect-sparse-pass.js':require('./effect-sparse-pass').loadedSourceSha256,'bootstrap-guest.js':require('./bootstrap-guest').loadedSourceSha256,'type-pass.js':require('./type-pass').loadedSourceSha256,'lexer-pass.js':require('./lexer-pass').loadedSourceSha256,'parser-pass.js':require('./parser-pass').loadedSourceSha256,'refinement-pass.js':require('./refinement-pass').loadedSourceSha256,'resolver-pass.js':require('./resolver-pass').loadedSourceSha256,'ownership-pass.js':require('./ownership-pass').loadedSourceSha256,'global-pass.js':require('./global-pass').loadedSourceSha256,'bootstrap-normal-guest.js':require('./bootstrap-normal-guest').loadedSourceSha256,'backend.js':B.loadedSourceSha256,'selfhost-backend.js':require('./selfhost-backend').loadedSourceSha256,'selfhost-parser.js':require('./selfhost-parser').loadedSourceSha256});
 function stableTools(){
   for(const [name,digest] of Object.entries(loadedModules))need(typeof digest==='string'&&digest===loadedTooling[name],'Loaded proof compiler/verifier changed before proof import; restart before proof issuance or verification.');
   need(canonical(tools())===canonical(loadedTooling),'Loaded proof compiler/verifier changed; restart before proof issuance or verification.');

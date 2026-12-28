@@ -1,0 +1,70 @@
+{
+  "format": "iron-lock/1",
+  "root": "sha256:7a14915fe7fde687714cf01560f0736b9ae63d6b47d82c8a44296b846bd9c807",
+  "packages": {
+    "sha256:7a14915fe7fde687714cf01560f0736b9ae63d6b47d82c8a44296b846bd9c807": {
+      "name": "stockroom",
+      "manifest": "sha256:0173c106e85ef290ee4cc9aff5bf2ebdaaa2882929d39e0bfda4dc0e39105e71",
+      "source": "sha256:25ed0c0924b7c6a68340a5f36dcebc76b8b10335dee5d60fe5a0fe0eb8745591",
+      "dependencies": {
+        "catalog": "sha256:7d438df3302efc229b6ccc38fbffec8915638467d3b4e3742fd8a4c91ad09e87",
+        "movements": "sha256:a14bbaa2dcfe60dde1baf6dcaa33bd27e59fe0ae720f6151911664b742272c94",
+        "report": "sha256:cc9398668e344834b235b75a94be8c187b21f2a53019e314193a73a16a1075a9"
+      }
+    },
+    "sha256:7d438df3302efc229b6ccc38fbffec8915638467d3b4e3742fd8a4c91ad09e87": {
+      "name": "catalog",
+      "manifest": "sha256:8af3af22607cee033c2ef399c1d1c1e55ce94edc6c362ca87ab1cd4cc6a61825",
+      "source": "sha256:60d3a6a256b031f10c595f120f6f530ae94673b5304e5ef78350f92aec8f61d5",
+      "dependencies": {}
+    },
+    "sha256:a14bbaa2dcfe60dde1baf6dcaa33bd27e59fe0ae720f6151911664b742272c94": {
+      "name": "movements",
+      "manifest": "sha256:eb01e119d36329c8d9a901fa77f3214bf4cba32440b116022bf813a984693388",
+      "source": "sha256:9d50e673ac368d428d58ff2f58dbe2eb2937f1768a20b15f0331f59a0bafa972",
+      "dependencies": {}
+    },
+    "sha256:cc9398668e344834b235b75a94be8c187b21f2a53019e314193a73a16a1075a9": {
+      "name": "report",
+      "manifest": "sha256:08f3ca6c94c4b75ddfe59e8be775f6748bec3e6a3acbc610ee24d44c34413092",
+      "source": "sha256:64fdb6de1c6c5d030b7e38a2e64a6dc53923281fadda7c3904e79a637510b29c",
+      "dependencies": {}
+    }
+  },
+  "audit": [
+    {
+      "name": "stockroom",
+      "requested": [
+        "Clock"
+      ],
+      "denied": [],
+      "imports": [],
+      "id": "sha256:7a14915fe7fde687714cf01560f0736b9ae63d6b47d82c8a44296b846bd9c807"
+    },
+    {
+      "name": "catalog",
+      "requested": [],
+      "denied": [],
+      "imports": [],
+      "id": "sha256:7d438df3302efc229b6ccc38fbffec8915638467d3b4e3742fd8a4c91ad09e87"
+    },
+    {
+      "name": "movements",
+      "requested": [],
+      "denied": [],
+      "imports": [],
+      "id": "sha256:a14bbaa2dcfe60dde1baf6dcaa33bd27e59fe0ae720f6151911664b742272c94"
+    },
+    {
+      "name": "report",
+      "requested": [
+        "Clock"
+      ],
+      "denied": [],
+      "imports": [
+        "Clock"
+      ],
+      "id": "sha256:cc9398668e344834b235b75a94be8c187b21f2a53019e314193a73a16a1075a9"
+    }
+  ]
+}

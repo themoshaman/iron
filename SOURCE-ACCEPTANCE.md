@@ -1,3 +1,29 @@
+# IRON 0.12.0-rc.1 acceptance evidence
+
+The exact release tree, archive SHA-256 and measured current RC test results are recorded in the accompanying release verification receipt and asset checksum manifest. They are kept outside the source inventory to avoid a circular tree hash. Verify this extract against its SHA256SUMS before using the receipt. Historical results below do not certify the RC. Hosted CI, optional native/hardware testing and macOS validation are separately reported.
+
+## Earlier exact pre-RC candidate (historical)
+
+Tree: `01e043597a2028a6f5c619fb3b290fda4e7efeb9`
+Archive SHA-256: `1b6414a7f8be7ed064699128d58035aba4868da714d93f756a3a4bc59e6b78a9`
+
+- 369/369 Linux source tests and 39/39 optional proof/provenance/WASM proof
+  tests, zero failures/skips, with two separately vetted genuine Z3 native
+  runtimes. All 487 source manifest entries verified before and after.
+- Windows x64 Node 24.24.0 / isolated npm 11.21.3 passed 3/3 portable tests
+  and actual fixed/semantic cohorts. Across the selected Linux and Windows
+  configurations all 36 component artifact hashes matched. Mac unvalidated.
+- Two clean Linux archive extractions retained exact fixed outputs and
+  semantic receipt; Node child-process instrumentation observed zero calls.
+  Kernel syscall tracing was not available; no OS-isolation claim.
+- Independent compiler-type falsification, resident invalidation and
+  matched benchmark evidence are separately scoped. See [claims-to-evidence](CLAIMS-EVIDENCE.md).
+
+These are historical measurements of the named development tree, not final
+RC numbers. The older public source preview results remain below.
+
+---
+
 # TEMPER v0.11.2 source-preview acceptance
 
 **234/234 local source tests passed, zero failures, zero skips**, Node v24.24.0 on Linux x86-64. Command: `npm run test:source`. The source subset includes the closure regression for mixed-version Tier 1 cache isolation.

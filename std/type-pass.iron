@@ -1,0 +1,102 @@
+# Core type pass. Concrete type IDs comprise base (1 Int,2 Bool,3 Text,
+# 4 Decision,5 Py) plus eight for each list nesting level.
+# Resolved symbol signatures are data, not host-computed call result types.
+# Special signature IDs: -1 S, -2 [T], -3 [S], -4 T.
+input operators: [Text]
+input arities: [Int]
+input leaves: [Int]
+input signatures: [[Int]]
+fn scalar(t: Int) -> Bool { t>=1 and t<=3 }
+fn baseWidth(t: Int) -> Int {
+  if t==1 {3} else {if t==2 or t==3 {4} else {if t==4 {8} else {2}}}
+}
+fn valid(t: Int) -> Bool { t>0 and t%8>=1 and t%8<=5 and baseWidth(t%8)+2*(t/8)<=64 }
+fn list(t: Int) -> Bool { valid(t) and t>=9 }
+fn listOf(t: Int) -> Int { if valid(t+8) {t+8} else {0} }
+fn binary(op: Text,a: Int,b: Int) -> Int {
+  if op=="+" and a==b and (a==1 or a==3 or list(a)) {a} else {
+    if op in ["-","*","/","%"] and a==1 and b==1 {1} else {
+      if op in ["<","<=",">",">="] and a==1 and b==1 {2} else {
+        if op in ["==","!="] and scalar(a) and a==b {2} else {
+          if op=="in" and scalar(a) and b==listOf(a) {2} else {
+            if op in ["and","or"] and a==2 and b==2 {2} else {0}
+          }
+        }
+      }
+    }
+  }
+}
+fn arityOK(op: Text,n: Int) -> Bool {
+  if op=="leaf" {n==0} else {
+    if op=="call" {n>=0} else {
+      if op in ["neg","not","block"] {n==1} else {
+        if op in ["if","map-where"] {n==3} else {
+          if op=="list" {n>0} else {n==2 and op in ["map","+","-","*","/","%","<","<=",">",">=","==","!=","in","and","or"]}
+        }
+      }
+    }
+  }
+}
+fn matchArgs(sig: [Int],stack: [Int],start: Int,i: Int,generic: Int) -> Int {
+  let expected=at(sig,i)
+  if i==len(sig)-1 {
+    if expected==-4 {generic} else {
+      if expected==-3 and generic>0 {listOf(generic)} else {expected}
+    }
+  } else {
+    let actual=at(stack,start+i)
+    if expected==-1 and scalar(actual) {matchArgs(sig,stack,start,i+1,generic)} else {
+      if expected==-2 and list(actual) {matchArgs(sig,stack,start,i+1,actual-8)} else {
+        if expected==-3 and list(actual) and scalar(actual-8) {matchArgs(sig,stack,start,i+1,actual-8)} else {
+          if expected==actual and valid(expected) {matchArgs(sig,stack,start,i+1,generic)} else {0}
+        }
+      }
+    }
+  }
+}
+fn infer(op: Text,n: Int,leaf: Int,sig: [Int],stack: [Int]) -> Int {
+  let k=len(stack)
+  if not arityOK(op,n) or n>k {0} else {
+    if op=="leaf" {if valid(leaf) and len(sig)==0 {leaf} else {0}} else {
+      if op=="call" {if len(sig)==n+1 {matchArgs(sig,stack,k-n,0,0)} else {0}} else {
+        let a=at(stack,k-n)
+        if len(sig)!=0 {0} else {
+          if op=="block" {a} else {
+            if op=="neg" {if a==1 {1} else {0}} else {
+              if op=="not" {if a==2 {2} else {0}} else {
+                if op=="list" {
+                  if all([at(stack,i)==a for i in range(k-n,k)]) {listOf(a)} else {0}
+                } else {
+                  let b=at(stack,k-n+1)
+                  if op=="if" {if a==2 and b==at(stack,k-1) {b} else {0}} else {
+                    if op=="map" {if list(a) {listOf(b)} else {0}} else {
+                      if op=="map-where" {if list(a) and b==2 {listOf(at(stack,k-1))} else {0}} else {binary(op,a,b)}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+fn runTape(i: Int,stack: [Int],out: [Int],ops: [Text],ns: [Int],ls: [Int],ss: [[Int]]) -> [Int] {
+  if i==len(ops) {
+    if len(stack)==1 {out} else {[0]}
+  } else {
+    let n=at(ns,i)
+    let t=infer(at(ops,i),n,at(ls,i),at(ss,i),stack)
+    if not valid(t) {[0]} else {
+      runTape(i+1,[at(stack,j) for j in range(0,len(stack)-n)]+[t],out+[t],ops,ns,ls,ss)
+    }
+  }
+}
+verify "type tape dimensions" {
+  len(operators)>0 and len(operators)<=48 and len(arities)==len(operators) and len(leaves)==len(operators) and len(signatures)==len(operators)
+}
+let empty: [Int]=[]
+let types=runTape(0,empty,empty,operators,arities,leaves,signatures)
+verify "type tape valid" { len(types)==len(operators) and not (0 in types) }
+emit types

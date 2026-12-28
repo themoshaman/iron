@@ -4,7 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
 const T=require('./teleport-frame'),V=require('./teleport-vm');
 const MAX=65536,CHALLENGE='IRON-TELEPORT-DEVICE-CHALLENGE/1',DISPATCH='IRON-TELEPORT-DEVICE-DISPATCH/1',RECEIPT='IRON-TELEPORT-DEVICE-RECEIPT/1';
-const FILES=['src/iron.js','src/checks.js','src/complexity.js','src/effect-pass.js','std/effects.iron','src/teleport-vm.js','src/teleport-frame.js','src/teleport-device.js','src/network-http3.js','src/network-json.js'];
+const FILES=['src/iron.js','src/checks.js','src/complexity.js','src/effect-pass.js','src/effect-sparse-pass.js','src/bootstrap-guest.js','src/type-pass.js','src/lexer-pass.js','src/parser-pass.js','src/refinement-pass.js','src/resolver-pass.js','src/ownership-pass.js','src/global-pass.js','src/bootstrap-normal-guest.js','std/parser-pass.iron','std/refinement-pass.iron','std/resolver.iron','std/ownership-pass.iron','std/global-pass.iron','evidence/temper/bootstrap-fixed-point/stage2.wasm','std/effects.iron','std/effects-sparse.iron','std/type-pass.iron','std/lexer-pass.iron','std/lexer-wasm.iron','src/teleport-vm.js','src/teleport-frame.js','src/teleport-device.js','src/network-http3.js','src/network-json.js'];
 const sha=v=>crypto.createHash('sha256').update(v).digest('hex');
 const digest=v=>sha(T.canonical(v));
 const same=(a,b)=>T.canonical(a)===T.canonical(b);

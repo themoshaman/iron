@@ -68,3 +68,40 @@ test('imported cache records and attacker-supplied local key cannot authenticate
  const b=V.verify(source,{...opts,cacheDir:importDir});A.equal(b.tests.cache,'miss');A.deepEqual(b.tests.report.output,[7]);
  A.equal(F.existsSync(P.join(cacheDir,'.local-cache-key')),false);
 });
+
+test('Tier2 actual CLI malformed proof/test records are misses and cannot mask the verified source verdict',async t=>{
+ if(process.platform==='win32')return t.skip('Persistent Tier2 cache requires independently validated POSIX ownership.');
+ const SP=require('node:child_process'),cli=P.resolve(__dirname,'../iron.js');
+ const project=r=>({...r,proofs:r.proofs.map(({cache,key,...p})=>p),tests:{report:r.tests.report}});
+ for(const pass of [true,false])await t.test(pass?'verified source':'failing finite assertion',sub=>{
+  const d=temp(sub),src=P.join(d,'source.iron'),cacheDir=P.join(d,'cache');F.writeFileSync(src,pass?source:source.replace('score(1)==2','score(1)==3'));
+  const run=(cache=true,env=process.env,expect=pass?0:1)=>{const p=SP.spawnSync(process.execPath,[cli,'verify',src,'--tier2','--json',...(cache?['--cache',cacheDir]:[])],{encoding:'utf8',env,timeout:30000});A.equal(p.error,undefined,p.error?.message);A.equal(p.status,expect,p.stderr||p.stdout);return JSON.parse(p.stdout);};
+  const cold=run(false),prime=run();A.equal(cold.proofs[0].solver,'unsat');A.equal(cold.status,pass?'verified':'failed');A.deepEqual(project(prime),project(cold));A.equal(prime.proofs[0].cache,'miss');A.equal(prime.tests.cache,'miss');
+  const warm=run();A.deepEqual(project(warm),project(cold));A.equal(warm.proofs[0].cache,'hit');A.equal(warm.tests.cache,'hit');
+  for(const target of ['proof','test'])for(const kind of ['fifo','symlink-fifo','directory','oversize','truncated','bitflip','wrong-identity','nonprivate']){
+   const record=P.join(cacheDir,(target==='proof'?prime.proofs[0].key:prime.tests.key)+'.json');A.ok(F.lstatSync(record).isFile());let sentinel=null;
+   switch(kind){
+    case 'fifo':{F.unlinkSync(record);const q=SP.spawnSync('mkfifo',['-m','600',record],{encoding:'utf8'});A.equal(q.status,0,q.stderr);break;}
+    case 'symlink-fifo':{F.unlinkSync(record);sentinel=P.join(d,target+'-fifo');const q=SP.spawnSync('mkfifo',['-m','600',sentinel],{encoding:'utf8'});A.equal(q.status,0,q.stderr);F.symlinkSync(sentinel,record);break;}
+    case 'directory':F.unlinkSync(record);F.mkdirSync(record,{mode:0o700});sentinel=P.join(record,'sentinel');F.writeFileSync(sentinel,'untouched',{mode:0o600});break;
+    case 'oversize':F.truncateSync(record,2097153);break;
+    case 'truncated':F.writeFileSync(record,'{"record":');break;
+    case 'bitflip':{const r=JSON.parse(F.readFileSync(record,'utf8'));r.mac=(r.mac[0]==='0'?'1':'0')+r.mac.slice(1);F.writeFileSync(record,JSON.stringify(r));break;}
+    case 'wrong-identity':{const r=JSON.parse(F.readFileSync(record,'utf8'));r.record.key='0'.repeat(64);F.writeFileSync(record,JSON.stringify(r));break;}
+    case 'nonprivate':F.chmodSync(record,0o644);break;
+   }
+   const r=run();A.deepEqual(project(r),project(cold),target+' '+kind);A.equal(r.proofs[0].solver,'unsat');A.equal(r.proofs[0].cache,target==='proof'?'miss':'hit',target+' '+kind);A.equal(r.tests.cache,target==='test'?'miss':'hit',target+' '+kind);
+   if(kind==='symlink-fifo'){A.ok(F.lstatSync(sentinel).isFIFO());F.unlinkSync(sentinel);}
+   if(kind==='directory'){
+    A.equal(F.readFileSync(sentinel,'utf8'),'untouched');A.ok(F.lstatSync(record).isDirectory());const again=run();A.deepEqual(project(again),project(cold));A.equal(target==='proof'?again.proofs[0].cache:again.tests.cache,'miss');
+    // Remove only the test-owned directory after preserving its contents was verified.
+    F.unlinkSync(sentinel);F.rmdirSync(record);const rebuilt=run();A.deepEqual(project(rebuilt),project(cold));A.equal(target==='proof'?rebuilt.proofs[0].cache:rebuilt.tests.cache,'miss');
+   }
+   const restored=run();A.deepEqual(project(restored),project(cold));A.equal(restored.proofs[0].cache,'hit');A.equal(restored.tests.cache,'hit');
+  }
+  const changedEnv=run(true,{...process.env,IRON_TIER2_MALFORMED_CONTROL:'different'});A.deepEqual(project(changedEnv),project(cold));A.equal(changedEnv.proofs[0].cache,'miss');A.equal(changedEnv.tests.cache,'miss');
+  F.writeFileSync(src,(pass?source:source.replace('score(1)==2','score(1)==3')).replace('x+1','x+2').replace('score(1)==2','score(1)==3').replace('score(1)==3',pass?'score(1)==3':'score(1)==2'));
+  const changedCold=run(false),changed=run();A.deepEqual(project(changed),project(changedCold));A.equal(changed.proofs[0].cache,'miss');A.notEqual(changed.proofs[0].key,prime.proofs[0].key);A.equal(changed.tests.cache,'miss');
+  F.writeFileSync(src,source);const unavailable=run(true,{...process.env,IRON_PYTHON:P.join(d,'missing-python')},3);A.equal(unavailable.status,'unchecked');A.equal(unavailable.proofs[0].status,'unchecked');A.equal(unavailable.proofCoverage,'none');
+ });
+});

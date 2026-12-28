@@ -57,7 +57,7 @@ dialog::backdrop{background:#000a}h2{font-size:21px;margin:0}p{color:#bfc0c8}cod
 </head>
 <body>
 <header>
-<div class="brand"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path fill="#ff783d" d="M1 2h38l-6 9H7zM12 14h16l-4 5v7h-8v-7zM7 29h26l6 9H1z"/></svg><span class="word">IRON</span><span class="version">v0.11.2</span><span class="desc">Replay lab</span></div>
+<div class="brand"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path fill="#ff783d" d="M1 2h38l-6 9H7zM12 14h16l-4 5v7h-8v-7zM7 29h26l6 9H1z"/></svg><span class="word">IRON</span><span class="version">v0.12.0-rc.1</span><span class="desc">Replay lab</span></div>
 <div class="actions">
 <input type="file" id="file" hidden accept=".irontrace,application/json">
 <button id="load" class="border" aria-label="Load trace" title="Load a local .irontrace"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7"><path d="M3 19V5h7l3 3h8v11zM9 14l3-3 3 3m-3-3v6"/></svg><span class="label">Load trace</span></button>
@@ -363,7 +363,7 @@ emit double(21)</pre>
   return {check};
 });
 
-// IRON 0.11.2 — no JS code generation. Both front ends use this exact interpreter.
+// IRON 0.12.0-rc.1 — no JS code generation. Both front ends use this exact interpreter.
 (function (root, factory) {
   'use strict';
   if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('node:crypto').createHash('sha256').update(require('node:fs').readFileSync(__filename)).digest('hex'));
@@ -371,14 +371,23 @@ emit double(21)</pre>
 })(globalThis, function (loadedSourceSha256) {
   'use strict';
 
-  const version = '0.11.2';
+  const version = '0.12.0-rc.1';
   const nativeTraceVersion = '0.4.0'; // Preserve the verified IRON-NATIVE/1 byte format.
   const contracts = typeof module==='object' && module.exports?require('./checks'):globalThis.IronChecks;
   // The browser standalone lab intentionally retains the bootstrap host pass.
   // The Node compiler runs std/effects.iron for eligible typed call graphs.
   const selfHostedEffects=typeof module==='object'&&module.exports?require('./effect-pass'):null;
-  const effectBootstrap=Symbol('private effect compiler bootstrap');
-  let effectPassState=null;
+  const sparseEffects=typeof module==='object'&&module.exports?require('./effect-sparse-pass'):null;
+  const effectBootstrap=Symbol('private compiler-pass bootstrap');
+  const parserCompilerData=Symbol('private large declaration compiler parser value budget');
+  const selfHostedTypes=typeof module==='object'&&module.exports?require('./type-pass'):null;
+  const selfHostedLexer=typeof module==='object'&&module.exports?require('./lexer-pass'):null;
+  const selfHostedResolver=typeof module==='object'&&module.exports?require('./resolver-pass'):null;
+  const selfHostedOwnership=typeof module==='object'&&module.exports?require('./ownership-pass'):null;
+  const selfHostedGlobal=typeof module==='object'&&module.exports?require('./global-pass'):null;
+  const selfHostedParser=typeof module==='object'&&module.exports?require('./parser-pass'):null;
+  const selfHostedRefinement=typeof module==='object'&&module.exports?require('./refinement-pass'):null;
+  let effectPassState=null,typePassState=null,lexerPassState=null,parserPassState=null,parserLargePassState=null,refinementPassState=null;
   const limits = Object.freeze({
     source: 65536, tokens: 16000, list: 4096, text: 16384, depth: 100,
     steps: 500000, cases: 10000, output: 65536, data: 1000000
@@ -421,6 +430,152 @@ emit double(21)</pre>
     }
     out.push({line, column, offset:at, value:'<end>', kind:'end'});
     return out;
+  }
+
+  // Node full compilation consumes guest lexical rows after exact independent
+  // parity. Browser, editor-only and private bootstrap paths retain host lex.
+  function closeLex(source,bootstrap) {
+    if(typeof source!=='string'||source.length>limits.source) return {tokens:lex(source)};
+    const fallback=reason=>({tokens:lex(source),lexPass:{engine:'host',pass:'lexical-tokenization',reason}});
+    if(bootstrap)return fallback('private-bootstrap');
+    if(!selfHostedLexer)return fallback('browser-host-fallback');
+    let expected,expectedError;
+    try{expected=lex(source);}catch(err){if(!(err instanceof IronError))throw err;expectedError=err.info;}
+    let decoded,receipt;
+    try{
+      if(source.length>selfHostedLexer.MAX_UNITS){
+        const result=selfHostedLexer.scanWasm(source);
+        decoded=selfHostedLexer.decode(source,result.rows);
+        const equal=expectedError?JSON.stringify(decoded.error)===JSON.stringify(expectedError):
+          !decoded.error&&JSON.stringify(decoded.tokens)===JSON.stringify(expected);
+        if(!equal)throw Error('IRON WASM lexer disagrees with independent host tokenization.');
+        receipt={engine:'IRON-WASM',pass:'lexical-tokenization',source:'std/lexer-wasm.iron',
+          sourceSha256:result.sourceSha256,moduleSha256:result.moduleSha256,compilerSha256:result.compilerSha256,
+          validatedAgainst:'host-lexer',committed:true,utf16Units:source.length,tokens:decoded.tokens.length};
+      }else{
+      const guest=selfHostedLexer.source();
+      if(!lexerPassState||lexerPassState.sha256!==guest.sha256){
+        const compiled=compile(guest.text,{[effectBootstrap]:true});
+        for(const d of compiled.program)walk(d,n=>{if(n.operation)throw Error('Self-hosted lexer must have no host effects.');});
+        if(Object.values(compiled.effects).some(row=>row.length))throw Error('Self-hosted lexer must be pure.');
+        lexerPassState={sha256:guest.sha256,compiled,cache:new Map()};
+      }
+      const {cache,compiled:{functions,program:passProgram}}=lexerPassState;
+      let result=cache.get(source);
+      if(!result){
+        const report={status:'error',checks:[],gates:[],output:[],steps:0};
+        const runtime=new Runtime(functions,report,{});
+        runtime.run(passProgram,selfHostedLexer.input(source),'run',false);
+        if(report.status!=='ok'||report.output.length!==1||report.checks.length!==1||!report.checks[0].passed)
+          throw Error('IRON lexer did not complete and verify source bounds.');
+        result={rows:report.output[0].map(row=>Object.freeze(row.slice())),steps:report.steps};
+      }
+      decoded=selfHostedLexer.decode(source,result.rows);
+      const equal=expectedError?JSON.stringify(decoded.error)===JSON.stringify(expectedError):
+        !decoded.error&&JSON.stringify(decoded.tokens)===JSON.stringify(expected);
+      if(!equal)throw Error('IRON lexer disagrees with independent host tokenization.');
+      if(!cache.has(source)){
+        if(cache.size>=128)cache.delete(cache.keys().next().value);
+        cache.set(source,result);
+      }
+      receipt={engine:'IRON',pass:'lexical-tokenization',source:'std/lexer-pass.iron',sourceSha256:guest.sha256,
+        validatedAgainst:'host-lexer',committed:true,utf16Units:source.length,tokens:decoded.tokens.length,steps:result.steps};
+      }
+    }catch(err){fail('LEX_PASS',null,'Self-hosted lexer withheld: '+err.message);}
+    if(decoded.error)fail(decoded.error.code,decoded.error,decoded.error.message);
+    return {tokens:decoded.tokens,lexPass:receipt};
+  }
+
+  // Guest parser structure is calculated directly from verified guest token
+  // text/kinds. The incumbent parser is an independent oracle for exact AST
+  // equality, including every token position and top-level span.
+  function closeParser(program,lexical,bootstrap) {
+    const fallback=reason=>({engine:'host',pass:'declaration-expression-parser',reason});
+    if(bootstrap)return fallback('private-bootstrap');
+    if(!selfHostedParser)return fallback('browser-host-fallback');
+    if(!lexical?.tokens)return fallback('outside-guest-lexer-bound');
+    const {tokens}=lexical,lexerEngine=lexical.lexPass?.engine||'host';
+    const guestLex=lexerEngine==='IRON'||lexerEngine==='IRON-WASM';
+    const small=guestLex&&tokens.length<=selfHostedParser.MAX_TOKENS;
+    const reason=small?selfHostedParser.eligibility(tokens):selfHostedParser.streamEligibility(tokens,program);
+    if(reason)return fallback(reason);
+    try{
+      const base=selfHostedParser.source();
+      // Separate compiler-only state: wide declarations use exactly the
+      // same grammar and a larger input guard, never the portable VM or
+      // an ordinary recursive compiler call.
+      const stateFor=large=>{
+        const guest=large?selfHostedParser.largeSource():base;
+        if(large&&guest.baseSha256!==base.sha256)throw Error('Parser source changed during compilation.');
+        let state=large?parserLargePassState:parserPassState;
+        if(!state||state.sha256!==guest.sha256){
+          const compiled=compile(guest.text,{[effectBootstrap]:true});
+          for(const d of compiled.program)walk(d,n=>{if(n.operation)throw Error('Self-hosted parser must have no host effects.');});
+          if(Object.values(compiled.effects).some(row=>row.length))throw Error('Self-hosted parser must be pure.');
+          state={sha256:guest.sha256,compiled,cache:new Map()};
+          if(large)parserLargePassState=state;else parserPassState=state;
+        }
+        return state;
+      };
+      const runGuest=(inputs,large=false)=>{
+        const {cache,compiled:{functions,program:passProgram}}=stateFor(large);
+        const key=JSON.stringify(inputs);let result=cache.get(key);
+        if(!result){
+          const report={status:'error',checks:[],gates:[],output:[],steps:0};
+          const runtime=new Runtime(functions,report,large?{[parserCompilerData]:true}:{});
+          runtime.run(passProgram,inputs,'run',false);
+          if(report.status!=='ok'||report.output.length!==1||report.checks.length!==1||!report.checks[0].passed)
+            throw Error('IRON parser did not complete and verify token bounds.');
+          result={rows:report.output[0].map(row=>Object.freeze(row.slice())),steps:report.steps,
+            dataCharged:(large?selfHostedParser.MAX_COMPILER_DATA:limits.data)-runtime.remaining};
+        }
+        return {cache,key,result};
+      };
+      const remember=(cache,key,result)=>{if(!cache.has(key)){if(cache.size>=128)cache.delete(cache.keys().next().value);cache.set(key,result);}};
+      let decoded,steps=0,rows=0,windows=0,wideWindows=0,wideData=0,wideSteps=0;
+      if(small){
+        const {cache,key,result}=runGuest(selfHostedParser.input(tokens));
+        decoded=selfHostedParser.decode(tokens,result.rows);
+        steps=result.steps;rows=result.rows.length-1;
+        if(!decoded.accepted||JSON.stringify(decoded.program)!==JSON.stringify(program))throw Error('IRON parser disagrees with independent host AST.');
+        remember(cache,key,result);
+      }else{
+        const declarations=[];let cursor=0;
+        while(cursor<tokens.length-1){
+          const wide=program[declarations.length]?.tokenCount>selfHostedParser.MAX_DECLARATION_TOKENS;
+          const window=selfHostedParser.window(tokens,cursor,wide);
+          let run;
+          try{run=runGuest(window.inputs,wide);}
+          catch(err){
+            // An expanded declaration may exhaust the unchanged private
+            // interpreter resource budget. The original 47-token envelope
+            // must still succeed; wrong/malformed guest AST never falls back.
+            if(err instanceof IronError&&err.info.code==='LIMIT'&&program[declarations.length]?.tokenCount>=selfHostedParser.MAX_TOKENS)
+              return fallback('guest-declaration-resource-limit');
+            throw err;
+          }
+          const {cache,key,result}=run;
+          const part=selfHostedParser.decodeWindow(window,result.rows);
+          cursor+=part.consumed;steps+=result.steps;rows+=result.rows.length-1;windows++;
+          if(wide){wideWindows++;wideData=Math.max(wideData,result.dataCharged);wideSteps=Math.max(wideSteps,result.steps);}
+          for(const d of part.program)declarations.push(d);
+          // Verify each complete prefix against the independent oracle before
+          // caching; a final exact whole-AST comparison is also mandatory.
+          const end=declarations.length,start=end-part.program.length;
+          if(JSON.stringify(part.program)!==JSON.stringify(program.slice(start,end)))throw Error('IRON parser disagrees with independent host AST.');
+          remember(cache,key,result);
+        }
+        decoded={accepted:true,program:declarations};
+        if(cursor!==tokens.length-1||JSON.stringify(decoded.program)!==JSON.stringify(program))throw Error('IRON parser disagrees with independent host AST.');
+      }
+      // Commit only the complete, independently decoded guest AST.
+      program.splice(0,program.length,...decoded.program);
+      const receipt={engine:'IRON',pass:'declaration-expression-parser',source:'std/parser-pass.iron',sourceSha256:base.sha256,
+        validatedAgainst:'host-parser',committed:true,tokens:tokens.length,rows,declarations:program.length,steps};
+      if(!small)Object.assign(receipt,{streamed:true,windows,windowTokens:wideWindows?selfHostedParser.MAX_LARGE_STREAM_TOKENS:selfHostedParser.MAX_STREAM_TOKENS,lexicalEngine:lexerEngine});
+      if(wideWindows)Object.assign(receipt,{largeWindows:wideWindows,largeSourceSha256:parserLargePassState.sha256,profile:'bounded-compiler-large-declaration',compilerDataBudget:selfHostedParser.MAX_COMPILER_DATA,peakLargeWindowData:wideData,peakLargeWindowSteps:wideSteps});
+      return receipt;
+    }catch(err){fail('PARSE_PASS',null,'Self-hosted parser withheld: '+err.message);}
   }
 
   class Parser {
@@ -697,7 +852,138 @@ emit double(21)</pre>
     env.set(name,type);
   }
   class Checker {
-    constructor(externals=[]) { this.functions = new Map(externals.map(d=>[d.name,d])); this.imports = new Map(); }
+    constructor(externals=[],enableResolver=false) {
+      this.functions = new Map(externals.map(d=>[d.name,d])); this.imports = new Map();
+      this.enableResolver=enableResolver&&!!selfHostedResolver;this.resolution=null;this.resolverImplementation=null;this.ownershipImplementation=null;
+      this.resolverStats={engine:'host',pass:'lexical-names',functions:0,events:0,adoptedUses:0,calls:0,cachedFunctions:0,fallback:{}};
+      this.ownershipStats={engine:'host',pass:'lexical-ownership',functions:0,events:0,adoptedUses:0,adoptedMoves:0,adoptedEdits:0,calls:0,cachedFunctions:0,fallback:{}};
+      this.globalNamespace=null;
+      this.globalStats={engine:'host',pass:'global-names',reason:enableResolver?'browser-host-fallback':'frontend-or-private-bootstrap'};
+    }
+    startGlobal() {
+      if(!this.enableResolver||!selfHostedGlobal)return;
+      try{
+        this.globalNamespace=new selfHostedGlobal.Namespace();
+        for(const [name,signature] of builtins)this.globalNamespace.bind(name,'builtin',signature,true,true);
+        for(const name of keywords)this.globalNamespace.bind(name,'keyword',null,!builtins.has(name),true);
+        this.globalStats=this.globalNamespace.stats;
+      }catch(err){fail('GLOBAL_PASS',null,'Self-hosted global namespace withheld: '+err.message);}
+    }
+    globalValue(method,pos,...args) {
+      if(!this.globalNamespace)return method==='readValue'?args[2]:method==='moveValue'?args[1]:undefined;
+      try{return this.globalNamespace[method](...args);}
+      catch(err){fail('GLOBAL_PASS',pos,'Self-hosted global value withheld: '+err.message);}
+    }
+    registerGlobal(name,kind,row,allowed,pos) {
+      if(!this.globalNamespace)return;
+      try{this.globalNamespace.bind(name,kind,row,allowed);}
+      catch(err){fail('GLOBAL_PASS',pos,'Self-hosted global registration withheld: '+err.message);}
+    }
+    resolveCall(name,pos) {
+      const imp=this.imports.get(name),f=this.functions.get(name),sig=builtins.get(name);
+      if(!this.globalNamespace)return {imp,f,sig};
+      try{
+        const kind=imp?'import':f?f.kind:sig?'builtin':null;
+        const got=this.globalNamespace.resolve(name,kind,imp||f||sig);
+        // Actual signature and operation metadata come from selected guest ID.
+        if(!got)return {};
+        if(got.kind==='import')return {imp:got.row};
+        if(got.kind==='builtin')return {sig:got.row};
+        return {f:got.row};
+      }catch(err){fail('GLOBAL_PASS',pos,'Self-hosted global lookup withheld: '+err.message);}
+    }
+    resolveKernel(name,pos) {
+      const f=this.functions.get(name),kernel=f?.kind==='kernel'?f:null;
+      if(!this.globalNamespace)return kernel;
+      try{return this.globalNamespace.resolve(name,kernel?'kernel':null,kernel,true)?.row??null;}
+      catch(err){fail('GLOBAL_PASS',pos,'Self-hosted kernel lookup withheld: '+err.message);}
+    }
+    resolverFallback(reason) {
+      this.resolverStats.fallback[reason]=(this.resolverStats.fallback[reason]||0)+1;
+    }
+    ownershipFallback(reason) {this.ownershipStats.fallback[reason]=(this.ownershipStats.fallback[reason]||0)+1;}
+    startOwnership(d,opts) {
+      if(!selfHostedOwnership)return null;
+      try {
+        const tape=selfHostedOwnership.plan(d,{...opts,callBoundary:n=>{
+          const f=this.functions.get(n.name),sig=f?[...f.args.map(a=>a.type),f.type]:(this.imports.get(n.name)?.sig||builtins.get(n.name)||[]);
+          return opts.callBoundary(n)||sig.some(selfHostedOwnership.opaqueType);
+        }});
+        if(!tape.supported){this.ownershipFallback(tape.reason);return null;}
+        if(this.resolverStats.functions+this.ownershipStats.functions>=selfHostedResolver.MAX_FUNCTIONS){this.ownershipFallback('program-function-limit');return null;}
+        if(this.resolverStats.events+this.ownershipStats.events+tape.events.length>selfHostedResolver.MAX_TOTAL_EVENTS){this.ownershipFallback('program-event-limit');return null;}
+        if(!this.ownershipImplementation)this.ownershipImplementation=selfHostedOwnership.guest();
+        const result=selfHostedOwnership.checked(tape,this.ownershipImplementation);
+        result.ownership=true;
+        if(!result.ok)return result;
+        this.resolution={ownership:true,binds:result.binds,uses:result.uses,types:new Map(),names:new Map(),moveUses:result.moveUses,editUses:result.editUses,adopted:0,moves:0,edits:0};
+        Object.assign(this.ownershipStats,{engine:'IRON-WASM',validatedAgainst:'host-declaration-oracle',source:'std/ownership-pass.iron',sourceSha256:result.sourceSha256,guestSha256:result.guestSha256,compilerSha256:result.compilerSha256});
+        this.ownershipStats.functions++;this.ownershipStats.events+=tape.events.length;this.ownershipStats.calls+=result.calls;
+        return result;
+      }catch(err){fail('OWNERSHIP_PASS',d.pos,'Self-hosted lexical ownership withheld: '+err.message);}
+    }
+    startResolution(d) {
+      this.resolution=null;
+      if(!this.enableResolver)return null;
+      if(this.resolverStats.functions+this.ownershipStats.functions>=selfHostedResolver.MAX_FUNCTIONS){this.resolverFallback('program-function-limit');this.ownershipFallback('program-function-limit');return null;}
+      try {
+        const opts={callBoundary:n=>this.imports.get(n.name)?.effect==='Compute.Gpu'};
+        const tape=selfHostedResolver.plan(d,opts);
+        if(!tape.supported){this.resolverFallback(tape.reason);
+          if(tape.reason==='ownership-move'||tape.reason==='ownership-edit')return this.startOwnership(d,opts);
+          this.ownershipFallback(tape.reason);return null;
+        }
+        if(this.resolverStats.events+this.ownershipStats.events+tape.events.length>selfHostedResolver.MAX_TOTAL_EVENTS){this.resolverFallback('program-event-limit');return null;}
+        if(!this.resolverImplementation)this.resolverImplementation=selfHostedResolver.guest();
+        const result=selfHostedResolver.checked(tape,this.resolverImplementation);
+        // Invalid names continue through the original type checker so a preceding
+        // type error (or a richer lexical diagnostic) keeps its original priority.
+        // If the host accepts a guest+oracle-refused function, fail closed below.
+        if(!result.ok)return result;
+        this.resolution={binds:result.binds,uses:result.uses,types:new Map(),adopted:0};
+        Object.assign(this.resolverStats,{engine:'IRON-WASM',validatedAgainst:'host-scope-stack',source:'std/resolver.iron',
+          sourceSha256:result.sourceSha256,guestSha256:result.guestSha256,compilerSha256:result.compilerSha256});
+        this.resolverStats.functions++;this.resolverStats.events+=tape.events.length;this.resolverStats.calls+=result.calls;
+        return result;
+      }catch(err){if(err?.info?.code==='OWNERSHIP_PASS')throw err;fail('RESOLVER_PASS',d.pos,'Self-hosted lexical resolver withheld: '+err.message);}
+    }
+    recordBinding(node,type,pos) {
+      if(!this.resolution)return;
+      const id=this.resolution.binds.get(node);
+      if(!id||this.resolution.types.has(id))fail(this.resolution.ownership?'OWNERSHIP_PASS':'RESOLVER_PASS',pos,'Missing or repeated validated guest binder ID.');
+      this.resolution.types.set(id,type);
+      if(this.resolution.ownership)this.resolution.names.set(id,node.name??node.value);
+    }
+    resolvedType(node,hostType) {
+      if(!this.resolution)return hostType;
+      const binder=this.resolution.uses.get(node),type=this.resolution.types.get(binder);
+      if(typeof type!=='string'||type!==hostType)fail(this.resolution.ownership?'OWNERSHIP_PASS':'RESOLVER_PASS',node.pos??node,'Guest binder type disagreed with host lexical environment.');
+      this.resolution.adopted++;
+      return type; // Consume guest-selected binder ID, not the spelling lookup.
+    }
+    moveName(b,env) {
+      if(!this.resolution?.ownership)return b.moved.value;
+      const id=this.resolution.moveUses.get(b.expr),name=this.resolution.names.get(id);
+      if(!id||id!==this.resolution.uses.get(b.expr)||name!==b.moved.value||!env.has(name))fail('OWNERSHIP_PASS',b.pos,'Guest move target disagreed with host available binding.');
+      this.resolution.moves++;return name;
+    }
+    editType(node,hostType) {
+      if(!this.resolution?.ownership)return hostType;
+      const id=this.resolution.editUses.get(node.original),name=this.resolution.names.get(id);
+      if(!id||name!==node.original.value||id!==this.resolution.uses.get(node.original))fail('OWNERSHIP_PASS',node.pos,'Guest edit source disagreed with host available binding.');
+      this.resolution.edits++;return this.resolvedType(node.original,hostType);
+    }
+    finishResolution(result,pos) {
+      if(result&&!result.ok)fail(result.ownership?'OWNERSHIP_PASS':'RESOLVER_PASS',pos,'Guest and oracle refused lexical scope but host type checker accepted it.');
+      if(this.resolution){
+        if(this.resolution.adopted!==result.edges.length)fail(this.resolution.ownership?'OWNERSHIP_PASS':'RESOLVER_PASS',pos,'Not all validated lexical edges were consumed.');
+        if(this.resolution.ownership){
+          if(this.resolution.moves!==result.moves.length||this.resolution.edits!==result.edits.length)fail('OWNERSHIP_PASS',pos,'Not all validated ownership operations were consumed.');
+          this.ownershipStats.adoptedUses+=this.resolution.adopted;this.ownershipStats.adoptedMoves+=this.resolution.moves;this.ownershipStats.adoptedEdits+=this.resolution.edits;
+        }else this.resolverStats.adoptedUses+=this.resolution.adopted;
+      }
+      this.resolution=null;
+    }
     infer(node, env, hint=null, depth=0) {
       const {pos,kind,name} = node;
       if (depth > limits.depth) fail('LIMIT',pos,'Expression too deep.');
@@ -705,17 +991,20 @@ emit double(21)</pre>
       let type;
       switch (kind) {
         case 'literal': type = primitive(node.value); break;
-        case 'var':
+        case 'var': {
+          const globalType=this.globalValue('readValue',pos,env,name,env.get(name));
           if (!env.has(name) && env.has('@moved:'+name)) {
             const origin=env.get('@moved:'+name);
             fail('NAME',pos,name+' was moved into '+origin.name+' on line '+origin.line+'. Its original binding is no longer available.');
           }
           if (!env.has(name)) fail('NAME',pos,'Unknown value '+name+'. Functions and gates only see their arguments and local bindings.');
-          type = env.get(name); break;
+          type = this.resolvedType(node,globalType); break;
+        }
         case 'edit': {
-          type = env.get(node.original.value);
+          type = this.globalValue('readValue',pos,env,node.original.value,env.get(node.original.value));
           if (!isList(type) || !scalar(itemOf(type))) fail('LOAN',pos,'edit expects a list of scalar values.');
           if (env.has(node.loan.value)) fail('LOAN',node.loan,'The edit name must be fresh.');
+          type=this.editType(node,type);
           for (const w of node.writes) { infer(w.index,'Int'); infer(w.expr,itemOf(type)); }
           break;
         }
@@ -730,19 +1019,25 @@ emit double(21)</pre>
           const from = infer(node.from);
           if (!isList(from)) fail('TYPE',node.from.pos,'A comprehension needs a list.');
           const local = new Map(env);
+          this.globalValue('cloneValues',pos,env,local);
+          this.globalValue('bindValue',node.item,local,node.item.value,itemOf(from));
           bind(local,node.item.value,itemOf(from),node.item);
+          this.recordBinding(node.item,itemOf(from),node.item);
           if (node.cond) infer(node.cond,'Bool',local);
           type = listOf(infer(node.body,isList(hint)?itemOf(hint):null,local));
           break;
         }
         case 'block': {
           const local = new Map(env);
+          this.globalValue('cloneValues',pos,env,local);
           for (const b of node.lets) {
             const type = infer(b.expr,b.type,local);
             if (b.moved) {
-              local.delete(b.moved.value);local.set('@moved:'+b.moved.value,{line:b.pos.line,name:b.name});
+              const name=this.globalValue('moveValue',b.pos,local,this.moveName(b,local));local.delete(name);local.set('@moved:'+name,{line:b.pos.line,name:b.name});
             }
+            this.globalValue('bindValue',b.pos,local,b.name,type);
             bind(local,b.name,type,b.pos);
+            this.recordBinding(b,type,b.pos);
           }
           type = infer(node.result,hint,local); break;
         }
@@ -769,18 +1064,17 @@ emit double(21)</pre>
           break;
         }
         case 'call': {
-          const imp = this.imports.get(name);
+          const {imp,f,sig}=this.resolveCall(name,pos);
           if (imp) {
             node.operation = imp.path;
             if (imp.effect === 'Compute.Gpu') {
               const k = node.args[0];
-              if (node.args.length !== 2 || k.kind !== 'var' || this.functions.get(k.name)?.kind !== 'kernel')
+              if (node.args.length !== 2 || k.kind !== 'var' || !this.resolveKernel(k.name,k.pos))
                 fail('TYPE',pos,'Expected a kernel name and an integer list.');
               infer(node.args[1],'[Int]'); type = '[Int]'; break;
             }
           }
-          const f = this.functions.get(name);
-          const signature = f ? [...f.args.map(a=>a.type),f.type] : (imp?.sig || builtins.get(name));
+          const signature = f ? [...f.args.map(a=>a.type),f.type] : (imp?.sig || sig);
           if (!signature) fail('NAME',pos,'Unknown function '+name+'.');
           if (node.args.length !== signature.length-1) fail('ARITY',pos,name+' expects '+(signature.length-1)+' argument(s).');
           let generic;
@@ -809,44 +1103,57 @@ emit double(21)</pre>
     check(program,cache,source,stats) {
       const programHasBudgets = program.some(d=>d.budgets);
       const globals = new Map(), labels = new Set(), topNames = new Set();
+      this.startGlobal();
+      this.globalValue('startValues',null,globals);
       for (const d of program) if (d.kind === 'use') {
         if (!operations.has(d.path)) fail('IMPORT',d.pos,'Unknown service '+d.path+'.');
-        if (builtins.has(d.name) || keywords.has(d.name) || this.functions.has(d.name)) fail('IMPORT',d.pos,'Use a fresh local alias.');
-        bind(this.imports,d.name,{...operations.get(d.path),path:d.path},d.pos);
+        const aliasReserved=builtins.has(d.name)||keywords.has(d.name)||this.functions.has(d.name);
+        const row={...operations.get(d.path),path:d.path};
+        this.registerGlobal(d.name,'import',row,!aliasReserved&&!this.imports.has(d.name),d.pos);
+        if (aliasReserved) fail('IMPORT',d.pos,'Use a fresh local alias.');
+        bind(this.imports,d.name,row,d.pos);
       }
       for (const d of program) if (definition(d)) {
-        if (builtins.has(d.name) || this.imports.has(d.name)) fail('DUPLICATE',d.pos,'Cannot redefine '+d.name+'.');
+        const reserved=builtins.has(d.name)||this.imports.has(d.name);
+        this.registerGlobal(d.name,d.kind,d,!reserved&&!this.functions.has(d.name),d.pos);
+        if (reserved) fail('DUPLICATE',d.pos,'Cannot redefine '+d.name+'.');
         bind(this.functions,d.name,d,d.pos);
       }
       for (const d of program) {
         if (d.kind === 'use' || d.kind === 'mode') continue;
         if (definition(d)) {
           const key = cache && queryKey(d,source,this.functions,this.imports);
-          if (cache && !programHasBudgets && cache.get(d.name) === key) { stats.reused++; continue; }
+          if (cache && !programHasBudgets && cache.get(d.name) === key) { stats.reused++; if(this.enableResolver){this.resolverStats.cachedFunctions++;this.ownershipStats.cachedFunctions++;}if(this.globalNamespace)this.globalStats.cachedFunctions++; continue; }
           stats.checked++;
+          const resolved=this.startResolution(d);
           const local = new Map();
-          for (const a of d.args) bind(local,a.name,a.type,a.pos);
+          for (const a of d.args) {bind(local,a.name,a.type,a.pos);this.recordBinding(a,a.type,a.pos);}
           if (d.body) this.infer(d.body,local,d.type);
           else for (const r of d.rules) {
             this.infer(r.cond,local,'Bool'); this.infer(r.reason,local,'Text');
           }
+          this.finishResolution(resolved,d.pos);
           if (cache) cache.set(d.name,key);
         } else if (d.kind === 'input' || d.kind === 'let') {
+          this.globalValue('top',d.pos,d.name,topNames.has(d.name));
           if (topNames.has(d.name)) fail('DUPLICATE',d.pos,'Top-level name already used.');
           topNames.add(d.name);
           if (d.kind === 'input' && /Decision|Py/.test(d.type)) fail('TYPE',d.pos,'Inputs cannot supply decisions or Python handles.');
           const type = d.expr ? this.infer(d.expr,globals,d.type) : d.type;
           if (d.moved) {
-            globals.delete(d.moved.value);globals.set('@moved:'+d.moved.value,{line:d.pos.line,name:d.name});
+            const name=this.globalValue('moveValue',d.pos,globals,d.moved.value);globals.delete(name);globals.set('@moved:'+name,{line:d.pos.line,name:d.name});
           }
+          this.globalValue('bindValue',d.pos,globals,d.name,type);
           bind(globals,d.name,type,d.pos);
         } else if (d.kind === 'verify') {
           if (!d.label.trim() || labels.has(d.label)) fail('DUPLICATE',d.pos,'Give each check a unique, nonempty name.');
           labels.add(d.label);
           const local = new Map(globals);
+          this.globalValue('cloneValues',d.pos,globals,local);
           for (const dom of d.domains) {
             const t = this.infer(dom.expr,globals);
             if (!isList(t)) fail('TYPE',dom.pos,'Verification needs a list of cases.');
+            this.globalValue('bindValue',dom.pos,local,dom.name,itemOf(t));
             bind(local,dom.name,itemOf(t),dom.pos);
           }
           this.infer(d.body,local,'Bool');
@@ -962,6 +1269,48 @@ emit double(21)</pre>
       fail('KERNEL',n.pos,'Kernel needs bounded, signed 32-bit +, - or * expressions. INT_MIN is reserved.');
     return r;
   }
+  // The incumbent interval recursion remains a separate oracle and preserves
+  // the original first-error location for invalid kernels. Accepted guest
+  // interval rows are the values consumed by refinement/subset checks.
+  function refinementQuery(n,env,checkedKernel,bootstrap,receipt) {
+    const expected=interval(n,env,checkedKernel);
+    const fallback=reason=>{receipt.fallback[reason]=(receipt.fallback[reason]||0)+1;return expected;};
+    if(bootstrap)return fallback('private-bootstrap');
+    if(!selfHostedRefinement)return fallback('browser-host-fallback');
+    const plan=selfHostedRefinement.plan(n,env);
+    if(!plan.eligible)return fallback(plan.reason);
+    try {
+      const source=selfHostedRefinement.source();
+      if(!refinementPassState||refinementPassState.sha256!==source.sha256){
+        const compiled=compile(source.text,{[effectBootstrap]:true});
+        for(const d of compiled.program)walk(d,x=>{if(x.operation)throw Error('Self-hosted refinement pass must have no host effects.');});
+        if(Object.values(compiled.effects).some(row=>row.length))throw Error('Self-hosted refinement pass must be pure.');
+        refinementPassState={sha256:source.sha256,compiled,cache:new Map()};
+      }
+      const {cache,compiled:{functions,program:passProgram}}=refinementPassState,
+        key=JSON.stringify(plan.inputs);
+      let result=cache.get(key);
+      if(!result){
+        const report={status:'error',checks:[],gates:[],output:[],steps:0};
+        new Runtime(functions,report,{}).run(passProgram,plan.inputs,'run',false);
+        if(report.status!=='ok'||report.output.length!==1||report.checks.length!==1||!report.checks[0].passed)
+          throw Error('IRON refinement pass did not complete.');
+        result={value:report.output[0],steps:report.steps};
+      }
+      const decoded=selfHostedRefinement.decode(result.value);
+      if(decoded.fallback)return fallback(decoded.fallback);
+      const prior=expected??null;
+      if(JSON.stringify(decoded.range)!==JSON.stringify(prior))throw Error('IRON interval disagrees with independent host inference.');
+      if(!cache.has(key)){
+        if(cache.size>=128)cache.delete(cache.keys().next().value);
+        cache.set(key,result);
+      }
+      receipt.engine='IRON';receipt.source='std/refinement-pass.iron';receipt.sourceSha256=source.sha256;
+      receipt.validatedAgainst='host-interval-inference';receipt.committed=true;receipt.queries++;
+      receipt.nodes+=plan.nodes;receipt.steps+=result.steps;
+      return decoded.range;
+    }catch(err){fail('REFINEMENT_PASS',n.pos,'Self-hosted refinement pass withheld: '+err.message);}
+  }
   function boundFix(n,bounds) {
     if (n.kind!=='literal' || n.pos.kind!=='int') return;
     const value = Math.min(bounds[1],Math.max(bounds[0],n.value));
@@ -988,7 +1337,21 @@ emit double(21)</pre>
     if(!selfHostedEffects)return fallback('browser-host-fallback');
     const plan=selfHostedEffects.plan(program,direct,reverse);
     const {nodes,statements,capabilities,edges}=plan,size={nodes,statements,capabilities,edges};
-    if(!plan.eligible)return fallback(plan.reason,{...size,...(plan.limits?{limits:plan.limits}:{})});
+    if(!plan.eligible){
+      if(plan.reason==='graph-outside-verified-bound'&&sparseEffects){
+        const sparse=sparseEffects.plan(program,direct,reverse);
+        if(!sparse.eligible)return fallback(sparse.reason,{...size,limits:{nodes:sparseEffects.MAX_NODES,edges:sparseEffects.MAX_EDGES,capabilities:sparseEffects.MAX_CAPS}});
+        try {
+          const expected=propagateHostEffects(new Map([...direct].map(([d,row])=>[d,new Set(row)])),reverse,queue.slice());
+          const result=sparseEffects.run(sparse),computed=sparseEffects.decode(program,sparse,result);
+          if(!selfHostedEffects.equal(program,computed,expected))throw Error('IRON sparse effect closure disagreed with independent host fixed point.');
+          return {rows:computed,effectPass:{engine:'IRON-WASM',pass:'transitive-effects-sparse',source:'std/effects-sparse.iron',
+            sourceSha256:result.sourceSha256,guestSha256:result.guestSha256,compilerSha256:result.compilerSha256,
+            validatedAgainst:'host-fixed-point',processed:result.processed,...size}};
+        }catch(err){fail('EFFECT_PASS',program[0]?.pos,'Self-hosted sparse effect pass withheld: '+err.message);}
+      }
+      return fallback(plan.reason,{...size,...(plan.limits?{limits:plan.limits}:{})});
+    }
     // Independent host fixed point is an acceptance gate, not the committed
     // effect rows. Only the decoded IRON pass result flows to checker rules.
     const expected=propagateHostEffects(new Map([...direct].map(([d,row])=>[d,new Set(row)])),reverse,queue.slice());
@@ -1027,6 +1390,50 @@ emit double(21)</pre>
       fail('EFFECT_PASS',program[0]?.pos,'Self-hosted effect pass withheld: '+err.message);
     }
   }
+  // Type pass is hosted only by the existing pure interpreter during bootstrap.
+  // The independently decoded IRON judgments replace eligible typed AST nodes;
+  // no mismatch can proceed to effect/refinement/contracts or execution.
+  function closeTypes(program,bootstrap,checker) {
+    if(bootstrap)return {engine:'host',pass:'operator-types',reason:'private-bootstrap'};
+    if(!selfHostedTypes)return {engine:'host',pass:'operator-types',reason:'browser-host-fallback'};
+    try {
+      const plan=selfHostedTypes.plan(program,n=>{
+        const imp=checker.imports.get(n.name),f=checker.functions.get(n.name);
+        if(imp?.effect==='Compute.Gpu')return null;
+        return f?[...f.args.map(a=>a.type),f.type]:(imp?.sig||builtins.get(n.name));
+      });
+      const size={tapes:plan.tapes.length,typedNodes:plan.typedNodes,boundaryLeaves:plan.boundaryLeaves,signatureCalls:plan.signatureCalls,fallback:plan.fallback};
+      if(!plan.tapes.length)return {engine:'host',pass:'operator-types',reason:'no-eligible-operator-tape',...size};
+      const source=selfHostedTypes.source();
+      if(!typePassState||typePassState.sha256!==source.sha256){
+        const compiled=compile(source.text,{[effectBootstrap]:true});
+        for(const d of compiled.program)walk(d,n=>{if(n.operation)throw Error('Self-hosted type pass must have no host effects.');});
+        if(Object.values(compiled.effects).some(row=>row.length))throw Error('Self-hosted type pass must be pure.');
+        typePassState={sha256:source.sha256,compiled,cache:new Map()};
+      }
+      const {cache,compiled:{functions,program:passProgram}}=typePassState;
+      const pending=[];let steps=0;
+      for(const tape of plan.tapes){
+        const key=JSON.stringify(tape.inputs);let result=cache.get(key);
+        if(!result){
+          const report={status:'error',checks:[],gates:[],output:[],steps:0};
+          const runtime=new Runtime(functions,report,{});
+          runtime.run(passProgram,tape.inputs,'run',false);
+          if(report.status!=='ok'||report.output.length!==1||report.checks.length!==2||report.checks.some(c=>!c.passed))
+            throw Error('IRON type pass did not complete and verify tape.');
+          result={types:Object.freeze(report.output[0].slice()),steps:report.steps};
+          selfHostedTypes.verify(tape,result.types);
+          if(cache.size>=128)cache.delete(cache.keys().next().value);
+          cache.set(key,result);
+        }
+        const decoded=selfHostedTypes.verify(tape,result.types);
+        pending.push([tape,decoded]);steps+=result.steps;
+      }
+      for(const [tape,types] of pending)selfHostedTypes.commit(tape,types);
+      return {engine:'IRON',pass:'operator-types',source:'std/type-pass.iron',sourceSha256:source.sha256,
+        validatedAgainst:'host-type-checker',committed:true,steps,...size};
+    }catch(err){fail('TYPE_PASS',program[0]?.pos,'Self-hosted type pass withheld: '+err.message);}
+  }
   function analyze(program,functions,imports,force,bootstrap,externalNames=new Set()) {
     if (program.slice(1).some(d=>d.kind==='mode') ||
         (program[0].kind==='mode' && !['strict','script'].includes(program[0].name)))
@@ -1034,6 +1441,8 @@ emit double(21)</pre>
     const strictTypes = !!force || (program[0].kind==='mode' && program[0].name==='strict');
     const rows = new Map(), reverse = new Map(), queue = [];
     const facts = new Map();
+    const refinementPass={engine:'host',pass:'closed-integer-intervals',queries:0,nodes:0,steps:0,fallback:Object.create(null)};
+    const query=(expr,env,kernel=false)=>refinementQuery(expr,env,kernel,bootstrap,refinementPass);
     for (const d of program) {
       const direct = new Set();
       rows.set(d,direct);
@@ -1048,12 +1457,12 @@ emit double(21)</pre>
       if (d.kind === 'kernel') {
         if (d.args.length !== 1 || !subset(d.args[0].bounds,[-2147483647,2147483647]) || d.type !== 'Int')
           fail('KERNEL',d.pos,'A kernel takes one Int[lo..hi] and returns Int.');
-        d.outputRange = interval(d.body,ranges,true);
+        d.outputRange = query(d.body,ranges,true);
         if (d.bounds && !subset(d.outputRange,d.bounds)) fail('REFINEMENT',d.pos,'Kernel result exceeds its contract.');
       }
       if (strictTypes && d.bounds) {
         const expr = d.kind==='input' ? d.expr : d.body;
-        if (expr && !subset(interval(expr,ranges),d.bounds))
+        if (expr && !subset(query(expr,ranges),d.bounds))
           fail('REFINEMENT',d.pos,'Result range is not statically established.',boundFix(expr,d.bounds));
       }
       walk(d,n=>{
@@ -1071,13 +1480,13 @@ emit double(21)</pre>
           reverse.get(f).add(d);
         }
         if (strictTypes) f.args.forEach((arg,i)=>{
-          if (arg.bounds && !subset(interval(n.args[i],ranges),arg.bounds))
+          if (arg.bounds && !subset(query(n.args[i],ranges),arg.bounds))
             fail('REFINEMENT',n.pos,'Cannot prove '+arg.name+' in '+arg.bounds.join('..')+'.',boundFix(n.args[i],arg.bounds));
         });
       });
       if (d.kind==='input') facts.set(d.name,d.bounds);
       if (d.kind==='let') {
-        const r = interval(d.expr,facts);
+        const r = strictTypes?query(d.expr,facts):interval(d.expr,facts);
         if (d.moved) facts.delete(d.moved.value);
         facts.set(d.name,r);
       }
@@ -1098,7 +1507,7 @@ emit double(21)</pre>
         fail('EFFECT',d.contract,'Contract for '+d.name+' must be '+replacement.trim()+'.',fix);
       }
     }
-    return {effects,strictTypes,rows:closed.rows,effectPass:closed.effectPass};
+    return {effects,strictTypes,rows:closed.rows,effectPass:closed.effectPass,refinementPass};
   }
   function simulation() {
     return {"Clock.now":()=>1700000000000,"Random.draw":([n])=>17%n,"Compute.Gpu.map":(_,cpu)=>cpu(),"std.gpu.map":(_,cpu)=>cpu()};
@@ -1157,14 +1566,22 @@ emit double(21)</pre>
   }
 
   function compile(source,{cache,strictTypes=false,[incremental]:previous,ceilings,[effectBootstrap]:bootstrap=false}={}) {
-    const program = reparse(source,previous);
+    // Eligible small sessions still commit the complete guest token array; the
+    // checker retains its independent per-definition cache. For larger files
+    // keep the existing host incremental reparse (without a second full lex).
+    const eligible=selfHostedLexer&&!bootstrap&&typeof source==='string'&&source.length<=selfHostedLexer.MAX_UNITS;
+    const lexical=!previous?.program||eligible?closeLex(source,bootstrap):null;
+    const program = lexical?new Parser(lexical.tokens).program():reparse(source,previous);
+    const parserPass=closeParser(program,lexical,bootstrap);
+    const lexPass=lexical?.lexPass||{engine:'host',pass:'lexical-tokenization',reason:bootstrap?'private-bootstrap':!selfHostedLexer?'browser-host-fallback':'warm-incremental-reparse'};
     const stats = {checked:0,reused:0};
-    const checker = new Checker();
+    const checker = new Checker([],!bootstrap);
     const functions = checker.check(program,cache,source,stats);
+    const typePass = closeTypes(program,bootstrap,checker);
     const analysis = analyze(program,functions,checker.imports,strictTypes,bootstrap);
     const guarantees=contracts.check({program,functions,limits,fail,Runtime,walk,checkBound,ceilings,...analysis});
     if(previous){previous.program=program;previous.source=source;}
-    return {program,functions,stats,effects:analysis.effects,strictTypes:analysis.strictTypes,guarantees,effectPass:analysis.effectPass};
+    return {program,functions,stats,effects:analysis.effects,statementEffects:program.map(d=>[...analysis.rows.get(d)].sort()),strictTypes:analysis.strictTypes,guarantees,lexPass,parserPass,typePass,resolverPass:checker.resolverStats,ownershipPass:checker.ownershipStats,globalPass:checker.globalStats,effectPass:analysis.effectPass,refinementPass:analysis.refinementPass};
   }
 
   // Editor-only Tier 1 frontend. Explicitly cannot enter Runtime or the proof,
@@ -1223,7 +1640,7 @@ emit double(21)</pre>
       this.functions = functions;
       this.report = report;
       this.sizes = new WeakMap();
-      this.remaining = limits.data;
+      this.remaining = options[parserCompilerData]===true?selfHostedParser.MAX_COMPILER_DATA:limits.data;
       this.outputLeft = limits.output;
       this.depth = 0;
       this.cases = 0;
@@ -1585,9 +2002,9 @@ emit double(21)</pre>
     try {
       if (!['check','verify','run'].includes(mode)) fail('MODE',null,'Use check, verify or run.');
       if (typeof source !== 'string') fail('SOURCE',null,'Expected source text.');
-      const {program,functions,stats,effects,strictTypes,guarantees,effectPass} = compile(source,options);
+      const {program,functions,stats,effects,strictTypes,guarantees,effectPass,typePass,lexPass,parserPass,refinementPass} = compile(source,options);
       if(guarantees.length)report.guarantees=guarantees;
-      Object.assign(report,{stats,effects,strictTypes,effectPass});
+      Object.assign(report,{stats,effects,strictTypes,effectPass,typePass,lexPass,parserPass,refinementPass});
       if (options.inspect) options.inspect(program);
       const rt = new Runtime(functions,report,options);
       if (rt.trace) report.trace = rt.trace;
@@ -1631,7 +2048,7 @@ emit double(21)</pre>
   }
   function replay(tape) {
     if(tape?.format==='IRON-NATIVE/1')tape=normalizeNative(tape);
-    if (!tape || tape.format!=='IRONTRACE/1' || ![version,'0.11.0','0.10.0','0.9.0','0.8.0','0.7.0','0.6.0','0.5.0','0.4.0','0.3.0'].includes(tape.version) || typeof tape.source!=='string' ||
+    if (!tape || tape.format!=='IRONTRACE/1' || ![version,'0.11.2','0.11.1','0.11.0','0.10.0','0.9.0','0.8.0','0.7.0','0.6.0','0.5.0','0.4.0','0.3.0'].includes(tape.version) || typeof tape.source!=='string' ||
         tape.source.length>limits.source || !Array.isArray(tape.events) || !tape.result ||
         typeof tape.policy!=='boolean' || typeof tape.strictTypes!=='boolean')
       throw new Error('Unsupported or malformed IRON trace.');
@@ -1674,7 +2091,10 @@ emit double(21)</pre>
     return run.tape;
   }
   function parse(source) { return new Parser(lex(source)).program(); }
-  const api={version,nativeTraceVersion,execute,compile,frontend,parse,limits,session,patch,simulation,capture,replay,domain,normalizeNative};
+  // Trusted static descriptors, copied for the independent semantic guest
+  // pipeline. No parser, checker, runtime or host capability is invoked.
+  function semanticRegistry(){return {keywords:[...keywords],services:[...operations].map(([path,row])=>[path,{effect:row.effect,sig:row.sig.slice()}])};}
+  const api={version,nativeTraceVersion,execute,compile,frontend,parse,limits,session,patch,simulation,capture,replay,domain,normalizeNative,semanticRegistry};
   // Node-only immutable load identity; browser UMD exports remain unchanged.
   if(typeof loadedSourceSha256==='string')Object.defineProperty(api,'loadedSourceSha256',{value:loadedSourceSha256});
   return Object.freeze(api);

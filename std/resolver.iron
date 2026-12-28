@@ -1,0 +1,26 @@
+# Bounded lexical resolver for function-local names. Compiled by the pinned
+# import-free IRON scalar bootstrap; host serializes AST and indexes spellings.
+# State = declaration depth * 256 + one-based binder event (1..255), or zero.
+# Shadowing is forbidden. -1 unknown, -2 duplicate, -3 malformed scope/state.
+fn resolveScope(depth: Int, op: Int) -> Int {
+  if depth < 0 or depth > 64 { -3 } else {
+    if op == 1 { if depth == 64 { -3 } else { depth + 1 } } else {
+      if op == 2 { if depth == 0 { -3 } else { depth - 1 } } else { -3 }
+    }
+  }
+}
+fn resolveBind(active: Int, depth: Int, site: Int) -> Int {
+  if active < 0 or depth < 0 or depth > 64 or site < 1 or site > 255 { -3 } else {
+    if active != 0 { -2 } else { depth * 256 + site }
+  }
+}
+fn resolveUse(active: Int) -> Int {
+  if active == 0 { -1 } else {
+    if active < 0 or active / 256 > 64 or active % 256 == 0 { -3 } else { active % 256 }
+  }
+}
+fn resolveRetire(active: Int, depth: Int) -> Int {
+  if active <= 0 or depth < 1 or depth > 64 or active % 256 == 0 { -3 } else {
+    if active / 256 == depth { 0 } else { -3 }
+  }
+}

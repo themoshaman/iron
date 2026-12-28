@@ -1,0 +1,16 @@
+# Stockroom catalog rows: [opening, reorder level, capacity].
+fn catalogRowValid(row: [Int]) -> Bool {
+  len(row) == 3 and at(row, 0) >= 0 and at(row, 1) >= 0 and
+  at(row, 2) > 0 and at(row, 2) <= 100000 and
+  at(row, 0) <= at(row, 2) and at(row, 1) <= at(row, 2)
+}
+
+pub fn catalogShape(skus: [Text], catalog: [[Int]]) -> Bool needs {} {
+  len(skus) > 0 and len(skus) <= 32 and len(skus) == len(catalog) and
+  all([catalogRowValid(row) for row in catalog])
+}
+
+pub fn catalogNames(skus: [Text]) -> Bool needs {} {
+  len(skus) == len(unique(skus)) and
+  all([width(sku) > 0 and width(sku) <= 64 and width(trimEnd(sku)) == width(sku) for sku in skus])
+}

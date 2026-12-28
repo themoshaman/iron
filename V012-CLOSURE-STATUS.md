@@ -1,0 +1,9 @@
+# Historical closure checkpoint — private 0.12.0 candidate
+
+This is a historical pre-RC checkpoint, not current release status. See RELEASE-NOTES.md and SOURCE-ACCEPTANCE.md. Publication was held at this checkpoint. The preceding tested private candidate was tree 9a331934d60d0be0b91db4e2c02722c4e31a4314 and is preserved, as are the public Apache-2.0 v0.11.2 and prior tags. This revised tree requires its own fresh exact acceptance.
+
+Additional functionality: guest ordinary wide parser and budget annotation grammar, separate independent semantic checking (including typed empty-list hints, local moves/edit-copy, gates, quantified checks, declared refinements and two contract families), static effect closure and trusted signature metadata, pure source→artifact semantic-compile with independently checked typed AST and artifact parity, semantic cohort through prior-stage guest lowering, six raw/scalar companion builds, and resident per-export invalidation with complete persistent key separation. Independent source/semantic scope does not authorize arbitrary service calls or unchecked artifact execution.
+
+Remaining release boundaries: general package/linker semantics and native/effectful portable execution, general contract and budget proofs, explicit resource/unsupported-shape refusals, and ordinary full compiler paths still depend on host components. The fixed compiler cohort, general bounded semantic path and separate post-oracle validation are not proof that the entire general compiler independently rebuilds itself. The bounded scalar repair workflow remains a separate verified demonstration, not a shipped general repair engine. Mac portable/native acceptance and any exact hosted matrix remain separate; no universal cross-platform or performance claim.
+
+Exact source, checksum, test and benchmark receipts are recorded separately rather than mixing historical or independent candidate counts.

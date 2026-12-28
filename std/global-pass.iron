@@ -1,0 +1,52 @@
+# Streaming global callable namespace. The host supplies spelling keys and
+# metadata rows. A packed guest state is kind*65536 + guest declaration ID.
+# Kinds: builtin=1, keyword=2, service alias=3, fn=4, gate=5, kernel=6.
+# No declaration may replace an occupied callable or reserved spelling.
+fn globalBind(active:Int, kind:Int, id:Int)->Int {
+  if active < 0 or active > 458751 or kind < 1 or kind > 6 or id < 1 or id > 65535 { -3 } else {
+    if active != 0 { -2 } else { kind*65536+id }
+  }
+}
+# An ordinary call resolves only to a callable, not a reserved word.
+fn globalLookup(active:Int)->Int {
+  if active < 0 or active > 458751 { -3 } else {
+    if active == 0 { 0 } else {
+      let kind=active/65536
+      let id=active%65536
+      if kind < 1 or kind > 6 or id == 0 { -3 } else {
+        if kind == 2 { 0 } else { id }
+      }
+    }
+  }
+}
+# Only kernel declarations can be used as the symbolic GPU kernel argument.
+fn globalKernel(active:Int)->Int {
+  if active < 0 or active > 458751 { -3 } else {
+    if active == 0 { 0 } else {
+      let kind=active/65536
+      let id=active%65536
+      if kind < 1 or kind > 6 or id == 0 { -3 } else {
+        if kind == 6 { id } else { 0 }
+      }
+    }
+  }
+}
+# Top-level value namespace is separate from the callable namespace.
+# Signed IDs preserve moved vs never bound. Lexical child scopes receive
+# snapshots of this guest state; restoring the parent discards child changes.
+fn valueTop(seen:Int)->Int {
+  if seen == 0 { 1 } else { if seen == 1 { -2 } else { -3 } }
+}
+fn valueBind(active:Int, id:Int)->Int {
+  if active < -65535 or active > 65535 or id < 1 or id > 65535 { -3 } else {
+    if active > 0 { -2 } else { id }
+  }
+}
+fn valueRead(active:Int)->Int {
+  if active < -65535 or active > 65535 { -3 } else {
+    if active > 0 { active } else { if active == 0 { 0 } else { -4 } }
+  }
+}
+fn valueMove(active:Int)->Int {
+  if active < 1 or active > 65535 { 0 } else { -active }
+}

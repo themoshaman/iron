@@ -1,0 +1,73 @@
+# IRON Bootstrap-profile sparse effect closure. Pure imported-free WASM.
+# Memory i32 masks [0,16000), CSR offsets at 65536, reversed edges at
+# 131072, work queue at 393216, tail at 1048572. Each capability is a bit.
+# Caller serializes direct effects and edges; guest performs all reachability.
+fn word(base: Int,i: Int)->Int {add(base,mul(i,4))}
+fn mask(i: Int)->Int {ld(word(0,i))}
+fn queuePush(i: Int)->Int {
+  let t=ld(1048572)
+  if lt(t,16000) {
+    let a=st(word(393216,t),i)
+    st(1048572,add(t,1))
+  }else{trap()}
+}
+fn seedRange(lo: Int,hi: Int,bit: Int)->Int {
+  if ge(lo,hi){0}else{
+    if eq(add(lo,1),hi){
+      if band(mask(lo),bit){queuePush(lo)}else{0}
+    }else{
+      let m=div(add(lo,hi),2)
+      let a=seedRange(lo,m,bit)
+      seedRange(m,hi,bit)
+    }
+  }
+}
+fn edgeRange(lo: Int,hi: Int,bit: Int,n: Int)->Int {
+  if ge(lo,hi){0}else{
+    if eq(add(lo,1),hi){
+      let user=ld(word(131072,lo))
+      if bor(lt(user,0),ge(user,n)){trap()}else{
+        let old=mask(user)
+        if band(old,bit){0}else{
+          let a=st(word(0,user),bor(old,bit))
+          queuePush(user)
+        }
+      }
+    }else{
+      let m=div(add(lo,hi),2)
+      let a=edgeRange(lo,m,bit,n)
+      edgeRange(m,hi,bit,n)
+    }
+  }
+}
+fn drainBatch(i: Int,end: Int,bit: Int,n: Int,e: Int)->Int {
+  if bor(ge(i,end),ge(i,ld(1048572))){i}else{
+    let node=ld(word(393216,i))
+    let lo=ld(word(65536,node))
+    let hi=ld(word(65536,add(node,1)))
+    if bor(lt(lo,0),bor(lt(hi,lo),gt(hi,e))){trap()}else{
+      let a=edgeRange(lo,hi,bit,n)
+      drainBatch(add(i,1),end,bit,n,e)
+    }
+  }
+}
+fn drainAll(i: Int,bit: Int,n: Int,e: Int)->Int {
+  if ge(i,ld(1048572)){i}else{
+    let next=drainBatch(i,add(i,128),bit,n,e)
+    drainAll(next,bit,n,e)
+  }
+}
+fn allBits(c: Int,caps: Int,n: Int,e: Int)->Int {
+  if ge(c,caps){0}else{
+    let bit=shl(1,c)
+    let reset=st(1048572,0)
+    let seeds=seedRange(0,n,bit)
+    let processed=drainAll(0,bit,n,e)
+    add(processed,allBits(add(c,1),caps,n,e))
+  }
+}
+fn closeGraph(n: Int,e: Int,caps: Int)->Int {
+  if bor(lt(n,1),bor(gt(n,16000),bor(lt(e,0),bor(gt(e,65536),bor(lt(caps,1),gt(caps,31)))))){trap()}else{
+    if bor(ne(ld(65536),0),ne(ld(word(65536,n)),e)){trap()}else{allBits(0,caps,n,e)}
+  }
+}

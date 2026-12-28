@@ -107,7 +107,7 @@ function entries(root){
     if(fs.existsSync(path.join(root,dir)))add(dir);
   }
   for(const name of fs.readdirSync(root).sort()){
-    if(['iron.js','package.json','check-hardware.cmd','SHA256SUMS','LICENSE','NOTICE','.gitattributes','.gitignore','SOURCE-DISTRIBUTION-MANIFEST.json','SOURCE-SMOKE.log'].includes(name)||name.endsWith('.md')||/^IRON-Lab-v[\d.]+\.html$/.test(name))add(name);
+    if(['iron.js','package.json','check-hardware.cmd','SHA256SUMS','LICENSE','NOTICE','.gitattributes','.gitignore','.npmignore','SOURCE-DISTRIBUTION-MANIFEST.json','SOURCE-SMOKE.log'].includes(name)||name.endsWith('.md')||/^IRON-Lab-v[\d.]+(?:-rc\.\d+)?\.html$/.test(name))add(name);
   }
   return list;
 }
@@ -175,8 +175,9 @@ function vscode(dest,root=ROOT){
   const version=require('./iron').version;manifest.version=version;
   const xmlEscape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
   const typeXML='<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
-    ['json','js','iron','py','md','c','ll','txt','lua'].map(x=>'<Default Extension="'+x+'" ContentType="application/octet-stream"/>').join('')+
-    '<Default Extension="vsixmanifest" ContentType="text/xml"/></Types>';
+    ['json','js','iron','py','md','c','ll','txt','lua','plist'].map(x=>'<Default Extension="'+x+'" ContentType="application/octet-stream"/>').join('')+
+    '<Default Extension="vsixmanifest" ContentType="text/xml"/><Default Extension="wasm" ContentType="application/wasm"/>'+
+    ['LICENSE','NOTICE'].filter(name=>fs.existsSync(path.join(root,name))).map(name=>'<Override PartName="/extension/'+name+'" ContentType="text/plain"/>').join('')+'</Types>';
   const vsixManifest='<?xml version="1.0" encoding="utf-8"?><PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">'+
     '<Metadata><Identity Language="en-US" Id="'+xmlEscape(manifest.name)+'" Version="'+xmlEscape(version)+'" Publisher="'+xmlEscape(manifest.publisher)+'"/>'+
     '<DisplayName>'+xmlEscape(manifest.displayName)+'</DisplayName><Description xml:space="preserve">'+xmlEscape(manifest.description)+'</Description><Tags>iron,language</Tags><Categories>Programming Languages</Categories>'+
@@ -193,6 +194,12 @@ function vscode(dest,root=ROOT){
   }
   // Include shipped compiler/runtime files and standard IRON passes. No workspace script.
   for(const dir of ['src','std','verification'])walk(root,dir,(name,p)=>rows.push(['extension/runtime/'+name,fs.readFileSync(p)]));
+  // The normal compiler's bounded IRON-authored guests require the preserved
+  // import-free scalar bootstrap compiler, even in the packaged editor host.
+  // Include that exact pinned artifact only, never the complete evidence tree.
+  const compilerName='evidence/temper/bootstrap-fixed-point/stage2.wasm',compiler=fs.readFileSync(localChild(root,compilerName));
+  if(crypto.createHash('sha256').update(compiler).digest('hex')!==require('./resolver-pass').PIN)throw Error('Pinned scalar compiler digest mismatch in editor package.');
+  rows.push(['extension/runtime/'+compilerName,compiler]);
   const bytes=zip(rows);write(dest,bytes);
   return {status:'written',file:path.resolve(dest),bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex'),entries:rows.length,extensionId:manifest.publisher+'.'+manifest.name};
 }

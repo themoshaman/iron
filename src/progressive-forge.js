@@ -11,8 +11,12 @@ function inspectDirectives(originalSource){
   const reserved=/^\s*@(sandbox|replayable)\b/;
   let closed=false;const directives=[];
   // Retain line endings and exact UTF-16 offsets, including diagnostic line locations.
-  const parts=originalSource.split(/(\r\n|\r|\n)/);
-  for(let i=0;i<parts.length;i+=2){
+  // The reserved spellings must appear literally before the per-line rule can
+  // match. Keep the directive decision inside this adapter, rather than
+  // allowing a caller to bypass the loaded implementation on an upgrade.
+  const hasReserved=originalSource.includes('@sandbox')||originalSource.includes('@replayable');
+  const parts=hasReserved?originalSource.split(/(\r\n|\r|\n)/):[originalSource];
+  if(hasReserved)for(let i=0;i<parts.length;i+=2){
     const line=parts[i],m=reserved.exec(line);
     if(m){
       if(closed||!new RegExp('^\\s*@'+m[1]+'\\s*$').test(line))
@@ -25,8 +29,9 @@ function inspectDirectives(originalSource){
   if(directives.includes('sandbox')&&directives.includes('replayable'))
     throw Error('@sandbox and @replayable cannot be combined yet: native sandbox recorder integration is not implemented.');
   const source=parts.join('');
+  const sourceSha256=sha(originalSource);
   return {source,originalSource,directives,sandbox:directives.includes('sandbox'),replayable:directives.includes('replayable'),
-    sourceSha256:sha(originalSource),normalizedSha256:sha(source)};
+    sourceSha256,normalizedSha256:source===originalSource?sourceSha256:sha(source)};
 }
 function readBounded(file,max){
   const st=fs.statSync(file);

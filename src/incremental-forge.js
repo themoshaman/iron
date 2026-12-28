@@ -68,9 +68,14 @@ function localFile(root,name){
  let file=root;for(const part of name.split('/')){file=path.join(file,part);try{need(!fs.lstatSync(file).isSymbolicLink(),'Symbolic links are not Forge inputs: '+name);}catch(e){if(e.code!=='ENOENT')throw e;}}
  return file;
 }
-function readRegular(file,max){
- need(!fs.lstatSync(file).isSymbolicLink(),'Symbolic file refused: '+file);
- const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));
+function readRegular(file,max,cacheRecord=false){
+ const before=fs.lstatSync(file);
+ need(!before.isSymbolicLink(),'Symbolic file refused: '+file);
+ // A malformed cache record must be a miss, not a blocking FIFO open.
+ // O_NONBLOCK also covers replacement by a FIFO between lstat and open;
+ // the existing opened-descriptor regular-file and size checks still apply.
+ if(cacheRecord)need(before.isFile(),'Expected bounded regular input: '+file);
+ const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(cacheRecord?(fs.constants.O_NONBLOCK||0):0));
  try{const st=fs.fstatSync(fd);need(st.isFile()&&st.size<=max,'Expected bounded regular input: '+file);
   const b=fs.readFileSync(fd);need(b.length<=max,'Input exceeds size limit: '+file);return b;
  }finally{fs.closeSync(fd);}
@@ -118,7 +123,7 @@ class Cache {
   try{
    const recordStat=fs.lstatSync(file);
    if(process.platform!=='win32')need(recordStat.uid===process.getuid()&&(recordStat.mode&0o077)===0,'Cache record is not owner-only.');
-   const bytes=readRegular(file,kind==='ast'?MAX_AST:MAX_SUMMARY),r=JSON.parse(bytes);
+   const bytes=readRegular(file,kind==='ast'?MAX_AST:MAX_SUMMARY,true),r=JSON.parse(bytes);
    need(obj(r)&&r.format===CACHE_FORMAT&&r.compiler===this.compiler&&r.kind===kind&&r.key===key&&obj(r.data)&&r.checksum===sha(JSON.stringify(r.data))&&typeof r.mac==='string'&&/^[a-f0-9]{64}$/.test(r.mac)&&crypto.timingSafeEqual(Buffer.from(r.mac,'hex'),Buffer.from(this.mac(kind,key,r.checksum),'hex')),'Cache envelope/authentication mismatch.');
    this.stats[hit]++;return r.data;
   }catch(e){this.stats[miss]++;if(e.code!=='ENOENT')this.stats.invalidRecords++;return null;}
@@ -126,11 +131,22 @@ class Cache {
  put(kind,key,data){
   if(!this.directory)return;
   const dir=this[kind+'Dir'],file=path.join(dir,key+'.json'),tmp=path.join(dir,'.tmp-'+crypto.randomUUID());
-  const checksum=sha(JSON.stringify(data));
-  const envelope=JSON.stringify({format:CACHE_FORMAT,compiler:this.compiler,kind,key,checksum,mac:this.mac(kind,key,checksum),data});
+  // Encode the payload once. The envelope is byte-identical to a second
+  // JSON.stringify over the same fields, including the authenticated digest.
+  const payload=JSON.stringify(data),checksum=sha(payload);
+  const header=JSON.stringify({format:CACHE_FORMAT,compiler:this.compiler,kind,key,checksum,mac:this.mac(kind,key,checksum)});
+  const envelope=header.slice(0,-1)+',"data":'+payload+'}';
   if(Buffer.byteLength(envelope)>(kind==='ast'?MAX_AST:MAX_SUMMARY))return;
-  try{fs.writeFileSync(tmp,envelope,{flag:'wx',mode:0o600});fs.renameSync(tmp,file);this.stats.writes++;}
-  finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp);}
+  try{fs.writeFileSync(tmp,envelope,{flag:'wx',mode:0o600});
+   try{fs.renameSync(tmp,file);this.stats.writes++;}
+   catch(e){
+    // A directory at a record pathname cannot be atomically replaced by a
+    // regular file. Leave it intact; the freshly checked source is the result.
+    if(!['EISDIR','ENOTDIR','EEXIST','ENOTEMPTY','EPERM'].includes(e.code))throw e;
+    let directory=false;try{directory=fs.lstatSync(file).isDirectory();}catch{}
+    if(!directory)throw e;
+   }
+  }finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp);}
  }
 }
 function sourceRecord(file){
@@ -154,6 +170,39 @@ function parseCached(cache,src){
 function compact(report){
  return {status:report.status,error:report.error??null,exports:report.exports??[],effects:report.effects??{},usedEffects:report.usedEffects??[],deferred:report.deferred??[],strictTypes:report.strictTypes??false,stats:report.stats??{checked:0,reused:0}};
 }
+// Conservative resident dependency footprint: collect every exact AST string
+// matching a direct export name, not just calls. This includes symbolic kernel
+// names, local names and any future string-valued reference represented in the
+// existing parser. False positives only cause extra checking.
+function externalFootprint(program,external){
+ const names=new Set(external.map(x=>x.name)),used=new Set(),todo=[program];
+ while(todo.length){const x=todo.pop();if(typeof x==='string'){if(names.has(x))used.add(x);}else if(x&&typeof x==='object')for(const v of Object.values(x))todo.push(v);}
+ return [...used].sort();
+}
+// Only skip a checked resident module if the whole direct namespace remains
+// identical (including ordering) and every changed row is valid and unused.
+// The predicate is deliberately stricter than frontend's external validator;
+// unsupported shapes fall through to the ordinary complete-interface check.
+function ordinaryExternalRow(d){
+ const type=t=>typeof t==='string'&&/^\[{0,8}(?:Int|Bool|Text|Decision|Py)\]{0,8}$/.test(t)&&(t.match(/\[/g)||[]).length===(t.match(/\]/g)||[]).length;
+ const range=r=>r===null||r===undefined||(Array.isArray(r)&&r.length===2&&r.every(Number.isSafeInteger)&&r[0]<=r[1]);
+ return d&&d.kind==='fn'&&typeof d.name==='string'&&/^[_A-Za-z]\w*$/.test(d.name)&&type(d.type)&&range(d.bounds)&&Array.isArray(d.args)&&d.args.every(a=>a&&typeof a.name==='string'&&type(a.type)&&range(a.bounds))&&Array.isArray(d.effects)&&d.effects.every(e=>typeof e==='string'&&/^[A-Za-z][A-Za-z0-9_.]*$/.test(e));
+}
+function sameUsedInterfaces(previous,next){
+ const old=previous.dependencyExports,footprint=previous.summary.externalFootprint;
+ if(previous.summary.status!=='checked'||!Array.isArray(old)||!Array.isArray(footprint)||old.length!==next.length)return false;
+ const used=new Set(footprint);
+ for(let i=0;i<old.length;i++){
+  const a=old[i],b=next[i];if(a===b)continue;if(a.length!==b.length)return false;
+  for(let j=0;j<a.length;j++){
+   // Names/order unchanged also preserves collision checks against all local
+   // definitions, aliases, keywords and other dependencies.
+   if(a[j].name!==b[j].name)return false;
+   if(JSON.stringify(a[j])!==JSON.stringify(b[j])&&(used.has(b[j].name)||!ordinaryExternalRow(b[j])))return false;
+  }
+ }
+ return true;
+}
 function summarize(cache,src,depInterfaces,opts){
  const key=h(cache.compiler,'summary',src.digest,depInterfaces.map(x=>[x.name,x.hash]),opts.strictTypes,opts.allow);
  const prior=cache.get('summary',key);
@@ -162,9 +211,13 @@ function summarize(cache,src,depInterfaces,opts){
  let summary;
  if(parsed.error){summary={status:'error',error:parsed.error,exports:[],effects:{},usedEffects:[],deferred:[],strictTypes:opts.strictTypes,stats:{checked:0,reused:0}};}
  else {
-  // The persistent AST record is pristine. The real checker mutates an AST
-  // with type/effect annotations; never cache that mutated tree as parse data.
-  summary=compact(Iron.frontend(src.text,{parsed:structuredClone(parsed.program),external,strictTypes:opts.strictTypes}));
+  // parseCached returns a fresh parsed tree or a fresh JSON-decoded copy
+  // from the authenticated store. Any disk publication has completed before
+  // this call; no in-memory AST is retained. The checker may mutate this
+  // exclusively owned tree without cloning or changing the pristine record.
+  const footprint=externalFootprint(parsed.program,external);
+  summary=compact(Iron.frontend(src.text,{parsed:parsed.program,external,strictTypes:opts.strictTypes}));
+  if(summary.status==='checked')summary.externalFootprint=footprint;
   if(summary.status==='checked'&&opts.allow!==null){
    const denied=summary.usedEffects.filter(e=>!opts.allow.includes(e));
    if(denied.length){summary={...summary,status:'error',exports:[],error:{code:'CAPABILITY',line:1,column:1,message:'Module capability ceiling excludes '+denied.join(', ')+'.'}};}
@@ -191,7 +244,7 @@ class Workspace {
   need(!fs.lstatSync(this.manifestPath).isSymbolicLink(),'Forge manifest changed to symlink.');
   need(sha(readRegular(this.manifestPath,MAX_MANIFEST))===this.manifestHash,'Forge manifest changed; reopen workspace graph.');
  }
- resetMetrics(){this.cache.reset();this.work={sourceFilesRead:0,sourceBytesRead:0,modulesChecked:0,modulesCached:0,modulesUnchanged:0,modulesBlocked:0,interfaceChanges:0};}
+ resetMetrics(){this.cache.reset();this.work={sourceFilesRead:0,sourceBytesRead:0,modulesChecked:0,modulesCached:0,modulesUnchanged:0,modulesInterfaceReused:0,modulesBlocked:0,interfaceChanges:0};}
  readModule(spec){const file=localFile(this.root,spec.relative),src=sourceRecord(file);this.work.sourceFilesRead++;this.work.sourceBytesRead+=src.bytes;return src;}
  evaluate(name,src=null){
   const spec=this.modules.get(name),previous=this.records.get(name);
@@ -209,11 +262,20 @@ class Workspace {
    const targetKey=h(this.cache.compiler,'summary',meta.digest,interfaces.map(x=>[x.name,x.hash]),spec.strictTypes,spec.allow);
    if(previous?.key===targetKey){this.work.modulesUnchanged++;return false;}
    if(!src)src=this.readModule(spec);
+   const dependencyExports=interfaces.map(x=>x.exports);
+   // Exact bytes and complete valid namespace are required; never skip
+   // changed source, a prior failed/blocked module, or an unavailable dependency.
+   // Keep the ordinary complete-interface persistent key. Do not publish a
+   // new disk summary merely from this resident shortcut.
+   if(previous&&previous.source.digest===src.digest&&sameUsedInterfaces(previous,dependencyExports)){
+    this.records.set(name,{...previous,key:targetKey,dependencyExports});
+    this.work.modulesUnchanged++;this.work.modulesInterfaceReused++;return false;
+   }
    // A non-listed file might have changed externally; if we must read it
    // during dependency propagation, always use the newly observed digest.
    const checked=summarize(this.cache,src,interfaces,spec),summary=checked.summary;
    if(checked.cached)this.work.modulesCached++;else this.work.modulesChecked++;
-   rec={source:{digest:src.digest,bytes:src.bytes,physicalLines:src.physicalLines},key:checked.key,summary,interfaceHash:interfaceHash(summary)};
+   rec={source:{digest:src.digest,bytes:src.bytes,physicalLines:src.physicalLines},key:checked.key,summary,interfaceHash:interfaceHash(summary),dependencyExports};
   }
   const changed=previous?.interfaceHash!==rec.interfaceHash;
   if(changed)this.work.interfaceChanges++;

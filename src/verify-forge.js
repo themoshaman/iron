@@ -14,9 +14,9 @@ function canon(x){
 const key=x=>SHA(canon(x)),clone=x=>JSON.parse(canon(x));
 // Snapshot the files associated with this loaded verifier/compiler. A long-lived
 // process must restart after source updates rather than certify stale module exports.
-const ROOT=P.resolve(__dirname,'..'),TCB_PATHS=['iron.js','checks.js','complexity.js','effect-pass.js','verify-forge.js'].map(f=>P.join(ROOT,'src',f)).concat([P.join(ROOT,'std','effects.iron'),P.join(ROOT,'verification','ownership.py'),P.join(ROOT,'package.json'),process.execPath]);
+const ROOT=P.resolve(__dirname,'..'),TCB_PATHS=['iron.js','checks.js','complexity.js','effect-pass.js','effect-sparse-pass.js','bootstrap-guest.js','type-pass.js','lexer-pass.js','parser-pass.js','refinement-pass.js','resolver-pass.js','ownership-pass.js','global-pass.js','bootstrap-normal-guest.js','verify-forge.js'].map(f=>P.join(ROOT,'src',f)).concat([P.join(ROOT,'std','effects.iron'),P.join(ROOT,'std','effects-sparse.iron'),P.join(ROOT,'std','type-pass.iron'),P.join(ROOT,'std','lexer-pass.iron'),P.join(ROOT,'std','lexer-wasm.iron'),P.join(ROOT,'std','parser-pass.iron'),P.join(ROOT,'std','refinement-pass.iron'),P.join(ROOT,'std','resolver.iron'),P.join(ROOT,'std','ownership-pass.iron'),P.join(ROOT,'std','global-pass.iron'),P.join(ROOT,'evidence','temper','bootstrap-fixed-point','stage2.wasm'),P.join(ROOT,'verification','ownership.py'),P.join(ROOT,'package.json'),process.execPath]);
 const loadedFiles=Object.fromEntries(TCB_PATHS.map(p=>[p,SHA(F.readFileSync(p))]));
-const loadedModules=new Map([['iron.js',I],['checks.js',require('./checks')],['complexity.js',require('./complexity')],['effect-pass.js',require('./effect-pass')]].map(([f,m])=>[P.join(ROOT,'src',f),m.loadedSourceSha256]));
+const loadedModules=new Map([['iron.js',I],['checks.js',require('./checks')],['complexity.js',require('./complexity')],['effect-pass.js',require('./effect-pass')],['effect-sparse-pass.js',require('./effect-sparse-pass')],['bootstrap-guest.js',require('./bootstrap-guest')],['type-pass.js',require('./type-pass')],['lexer-pass.js',require('./lexer-pass')],['parser-pass.js',require('./parser-pass')],['refinement-pass.js',require('./refinement-pass')],['resolver-pass.js',require('./resolver-pass')],['ownership-pass.js',require('./ownership-pass')],['global-pass.js',require('./global-pass')],['bootstrap-normal-guest.js',require('./bootstrap-normal-guest')]].map(([f,m])=>[P.join(ROOT,'src',f),m.loadedSourceSha256]));
 const loadedTcb=key({files:Object.fromEntries(TCB_PATHS.map(p=>[p===process.execPath?'node-executable':P.relative(ROOT,p),loadedFiles[p]])),versions:process.versions,compilerVersion:I.version,platform:process.platform,arch:process.arch});
 function tcb(){
  for(const [p,h] of loadedModules)need(typeof h==='string'&&h===loadedFiles[p],'loaded verifier/compiler TCB changed before verifier import; restart before verification');
@@ -54,7 +54,18 @@ class Cache{
   const p=P.join(this.dir,k+'.json');
   try{
    const st=F.lstatSync(p);if(!st.isFile()||st.isSymbolicLink()||st.uid!==this.uid||(st.mode&0o077)||st.size>2097152)return null;
-   const raw=F.readFileSync(p,'utf8'), envelope=JSON.parse(raw);
+   // Validate the opened descriptor as well as the pathname. A replacement
+   // FIFO must never block the local cache lookup, and a growing record must
+   // not bypass the existing byte limit.
+   const fd=F.openSync(p,F.constants.O_RDONLY|(F.constants.O_NOFOLLOW||0)|(F.constants.O_NONBLOCK||0));
+   let raw;try{
+    const opened=F.fstatSync(fd);if(!opened.isFile()||opened.uid!==this.uid||(opened.mode&0o077)||opened.size>2097152)return null;
+    const bytes=Buffer.allocUnsafe(opened.size+1);let n=0;
+    while(n<bytes.length){const count=F.readSync(fd,bytes,n,bytes.length-n,null);if(!count)break;n+=count;}
+    if(n!==opened.size)return null;
+    raw=bytes.subarray(0,n).toString('utf8');
+   }finally{F.closeSync(fd);}
+   const envelope=JSON.parse(raw);
    if(!envelope||Array.isArray(envelope)||Object.keys(envelope).length!==2||!Object.hasOwn(envelope,'record')||!Object.hasOwn(envelope,'mac')||raw!==JSON.stringify(envelope))return null;
    const {record,mac}=envelope;
    if(!record||Array.isArray(record)||Object.keys(record).length!==4||!Object.hasOwn(record,'result')||typeof mac!=='string'||!/^[a-f0-9]{64}$/.test(mac)||record.key!==k||record.kind!==kind||record.format!==FMT)return null;
@@ -67,7 +78,18 @@ class Cache{
   const record={format:FMT,key:k,kind,result},text=JSON.stringify({record,mac:this.mac(record)});
   if(Buffer.byteLength(text)>2097152)return;
   const tmp=P.join(this.dir,'.'+C.randomBytes(16).toString('hex')+'.tmp');
-  F.writeFileSync(tmp,text,{flag:'wx',mode:0o600});try{F.renameSync(tmp,P.join(this.dir,k+'.json'));}finally{if(F.existsSync(tmp))F.unlinkSync(tmp);}
+  const destination=P.join(this.dir,k+'.json');
+  F.writeFileSync(tmp,text,{flag:'wx',mode:0o600});
+  try{
+   try{F.renameSync(tmp,destination);}
+   catch(e){
+    // A directory at a malformed record path cannot be replaced atomically;
+    // preserve it and return the newly verified result, not an I/O verdict.
+    if(!['EISDIR','ENOTDIR','EEXIST','ENOTEMPTY','EPERM'].includes(e.code))throw e;
+    let directory=false;try{directory=F.lstatSync(destination).isDirectory();}catch{}
+    if(!directory)throw e;
+   }
+  }finally{if(F.existsSync(tmp))F.unlinkSync(tmp);}
  }
 }
 const SOLVER=`import sys,os,json,hashlib,ctypes as c

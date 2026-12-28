@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.12.0-rc.1 — feature-frozen research candidate
+
+- Bounded IRON-authored lexer/parser, lexical/global name and ownership passes, operator types, interval refinement and transitive effect closure; explicit host comparison and resource boundaries remain.
+- Opt-in independent semantic source check and pure source-to-portable-artifact compilation. Actual guest decisions produce typed ASTs consumed by the prior guest lowerer; independent ordinary typed-AST/artifact parity is required before an artifact file is written.
+- Portable IR expands to the documented pure edit/copy, Decision gate/guard, quantified verification and supported contract behaviors. Host-operation metadata can be checked without executing effects; external-service portable execution remains withheld.
+- Fixed-source six-component portable semantic cohort and companion raw/scalar compiler builds; reproducible scoped artifacts, not complete general compiler self-hosting.
+- Resident Tier 1 per-export invalidation and persistent cache identity separation, with explicit cache-generation and restart guidance.
+- Correctness-only local cache record handling: nonregular, malformed, or unusable AST, summary, proof and finite-test records are not trusted. Refuse nonregular input without blocking; preserve occupied directory records and compute or verify the source normally. Authentication, proof and source-result checks remain required.
+- Stockroom bounded four-package inventory reconciliation example, locked synthetic fixtures and independent oracle; the 10,240-movement stress run consists of 80 separate 128-event batches.
+- Source packaging, local install, deterministic VSIX and exact versioned browser assets; source-only Apache-2.0 distribution.
+
+The RC does not establish general proof/repair, full compiler self-hosting,
+Mac validation, native/effectful portable execution or production assurance.
+Exact final RC results are recorded separately in [source acceptance](SOURCE-ACCEPTANCE.md).
+Earlier development and benchmark measurements are historical, not RC results.
+
 ## v0.11.2-temper-preview — audit maintenance
 
 - Share exact safe-integer and duplicate-key decoding across run, parallel, auto and mock inputs; reject invalid UTF-8 rather than replacing bytes.

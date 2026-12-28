@@ -1,7 +1,7 @@
 'use strict';
 // Import-free checked compiler loader. No ordinary IRON parser, AST, lowerer,
 // stage-0 compiler or code generation in this file.
-const crypto=require('node:crypto');
+const crypto=require('node:crypto'),fs=require('node:fs');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const OUTPUT=131072,MAX_OUTPUT=131072,MAX_SOURCE=65536;
 function compileNormalWith(compiler,source){
@@ -23,3 +23,5 @@ function compileNormalWith(compiler,source){
  return target;
 }
 module.exports={compileNormalWith,sha};
+
+Object.defineProperty(module.exports,'loadedSourceSha256',{value:sha(fs.readFileSync(__filename))});

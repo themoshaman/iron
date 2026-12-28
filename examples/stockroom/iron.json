@@ -1,0 +1,1 @@
+{"name":"stockroom","entry":"main.iron","allow":["Clock"],"dependencies":{"catalog":"vendor/catalog","movements":"vendor/movements","report":"vendor/report"}}

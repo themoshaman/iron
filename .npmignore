@@ -1,0 +1,25 @@
+# Local tools and transient build output
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+*.log
+!SOURCE-SMOKE.log
+*.irontrace
+!evidence/**/*.irontrace
+iron-failure-*
+.iron-cache/
+dist/
+build/
+*.vsix
+# Private local keys and device evidence, never commit them
+*.pem
+*.key
+*.pfx
+*.p12
+
+# The source manifest checks these exact project metadata bytes.
+!.gitignore
+!.npmignore

@@ -1,0 +1,33 @@
+use Clock.now as stockroomClock
+
+pub fn stockroomTimestamp() -> Int needs { Clock } { stockroomClock() }
+
+fn reportTotal(events: [[Int]], reason: Int) -> Int {
+  sum([at(e, 1) for e in events if at(e, 2) == reason])
+}
+
+fn reportRow(catalog: [[Int]], events: [[Int]], sku: Int) -> [Int] {
+  let row = at(catalog, sku)
+  let opening = at(row, 0)
+  let selected = [e for e in events if at(e, 0) == sku]
+  let received = reportTotal(selected, 1)
+  let shipped = 0 - reportTotal(selected, 2)
+  let correction = reportTotal(selected, 3)
+  let ending = opening + received - shipped + correction
+  let threshold = at(row, 1)
+  let capacity = at(row, 2)
+  let reorder = if ending <= threshold { capacity - ending } else { 0 }
+  [opening, received, shipped, correction, ending, threshold, capacity, reorder]
+}
+
+pub fn stockroomRows(catalog: [[Int]], events: [[Int]]) -> [[Int]] needs {} {
+  [reportRow(catalog, events, i) for i in range(0, len(catalog))]
+}
+
+pub fn stockroomRollup(rows: [[Int]]) -> [Int] needs {} {
+  [sum([at(row, col) for row in rows]) for col in [0, 1, 2, 3, 4, 7]]
+}
+
+pub fn stockroomAlerts(skus: [Text], rows: [[Int]]) -> [Text] needs {} {
+  [at(skus, i) for i in range(0, len(skus)) if at(at(rows, i), 7) > 0]
+}

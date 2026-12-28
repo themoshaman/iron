@@ -115,7 +115,19 @@ edit that preserves signature, refinement and effects does not recheck its
 clients. A changed public effect/range/type row invalidates direct clients;
 if their interface or validity changes, their reverse dependents are checked
 or marked blocked. A repaired dependency can reuse previously accepted
-summaries. Unreported external file edits are **not** detected by a delta
+summaries. Resident sessions additionally avoid rechecking a previously accepted module when
+its own source bytes are unchanged, all direct dependency export names and their
+order are unchanged, and only unused externally visible rows changed. The
+frontend records a conservative parsed-name footprint (false positives may
+cost extra checks). All changed rows must be valid and outside that footprint.
+Changes to namespace membership, invalid or blocked dependencies, changed local
+source, and previously failed modules take the normal full-interface path.
+`work.modulesInterfaceReused` counts these resident-only skips; it is a subset
+of `modulesUnchanged`. The persistent cache still uses the complete dependency
+interface key; a resident shortcut does not publish a newly keyed disk summary.
+This is not a fresh-process CLI or function-granularity cache guarantee.
+
+Unreported external file edits are **not** detected by a delta
 unless encountered during required propagation; use the full scan to discover
 them. Manifest changes require reopening the graph and are refused on stale
 sessions.

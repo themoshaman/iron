@@ -12,14 +12,15 @@ test('signed zero follows interpreter semantics with and without cache',t=>{
 });
 test('loaded compiler change refuses stale process instead of publishing stale cache',t=>{
  const d=temp(t),root=P.resolve(__dirname,'..');
- for(const f of ['src/verify-forge.js','src/iron.js','src/checks.js','src/complexity.js','src/effect-pass.js','std/effects.iron','verification/ownership.py','package.json']){const q=P.join(d,f);F.mkdirSync(P.dirname(q),{recursive:true});F.copyFileSync(P.join(root,f),q);}
+ for(const f of ['src/verify-forge.js','src/iron.js','src/checks.js','src/complexity.js','src/effect-pass.js','src/effect-sparse-pass.js','src/bootstrap-guest.js','src/type-pass.js','src/lexer-pass.js','src/parser-pass.js','src/refinement-pass.js','src/resolver-pass.js','src/ownership-pass.js','src/global-pass.js','src/bootstrap-normal-guest.js','std/parser-pass.iron','std/refinement-pass.iron','std/resolver.iron','std/ownership-pass.iron','std/global-pass.iron','evidence/temper/bootstrap-fixed-point/stage2.wasm','std/effects.iron','std/effects-sparse.iron','std/type-pass.iron','std/lexer-pass.iron','std/lexer-wasm.iron','verification/ownership.py','package.json']){const q=P.join(d,f);F.mkdirSync(P.dirname(q),{recursive:true});F.copyFileSync(P.join(root,f),q);}
  const X=require(P.join(d,'src/verify-forge')),s='verify "actual" {true}',cacheDir=P.join(d,'cache');
  A.equal(X.verify(s,{cacheDir}).status,'verified');
  const compiler=P.join(d,'src/iron.js'),before=F.readFileSync(compiler,'utf8'),after=before.replace("case 'literal': return n.value;","case 'literal': return typeof n.value==='boolean'?!n.value:n.value;");
  A.notEqual(before,after);F.writeFileSync(compiler,after);
  A.throws(()=>X.verify(s,{cacheDir}),/loaded verifier\/compiler TCB changed; restart/);
- const fresh=S.spawnSync(process.execPath,['-e','const V=require(process.argv[1]);const r=V.verify(process.argv[2],{cacheDir:process.argv[3]});console.log(JSON.stringify({status:r.status,cache:r.tests.cache}))',P.join(d,'src/verify-forge'),s,cacheDir],{encoding:'utf8'});
- A.equal(fresh.status,0,fresh.stderr);A.deepEqual(JSON.parse(fresh.stdout),{status:'failed',cache:'miss'});
+ const fresh=S.spawnSync(process.execPath,['-e','const V=require(process.argv[1]);const r=V.verify(process.argv[2],{cacheDir:process.argv[3]});console.log(JSON.stringify({status:r.status,cache:r.tests.cache,error:r.tests.report.error?.code}))',P.join(d,'src/verify-forge'),s,cacheDir],{encoding:'utf8'});
+ // Expanded parser detects the deliberately mutated evaluator before any cacheable result.
+ A.equal(fresh.status,0,fresh.stderr);A.deepEqual(JSON.parse(fresh.stdout),{status:'error',cache:'not-cacheable',error:'PARSE_PASS'});
 });
 test('timeout/unknown is never persisted and later actual UNSAT is separately identified',t=>{
  const cacheDir=temp(t),s='fn f(x:Int[0..30],y:Int[0..30],z:Int[0..10])->Int ensure output>=0 { (x*y-z)*(x*y-z)+(y*z-x)*(y*z-x)+(z*x-y)*(z*x-y) }';
@@ -30,8 +31,13 @@ test('timeout/unknown is never persisted and later actual UNSAT is separately id
  const c=V.verify(proof,{cacheDir,timeoutMs:10000});A.equal(c.status,'verified');A.equal(c.proofs[0].solver,'unsat');A.equal(c.proofs[0].compilerVersion,I.version);A.match(c.proofs[0].compilerTcbSha256,/^[a-f0-9]{64}$/);A.match(c.proofs[0].solverIdentitySha256,/^[a-f0-9]{64}$/);A.notEqual(c.proofs[0].key,a.proofs[0].key);A.equal(F.readdirSync(cacheDir).length,1);
 });
 test('actual solver identity change invalidates proof even with identical source',t=>{
- const cacheDir=temp(t),aLib='/usr/lib/x86_64-linux-gnu/libz3.so.4',bLib='/tmp/iron-temper-venv/lib/python3.12/site-packages/z3/lib/libz3.so';
- if(!F.existsSync(aLib)||!F.existsSync(bLib)){t.skip('two genuine Z3 runtimes unavailable');return;}
+ const cacheDir=temp(t),aLib=process.env.IRON_TEST_Z3_PRIMARY||'/usr/lib/x86_64-linux-gnu/libz3.so.4',bLib=process.env.IRON_TEST_Z3_SECONDARY||'/tmp/iron-temper-venv/lib/python3.12/site-packages/z3/lib/libz3.so';
+ if(!F.existsSync(aLib)||!F.existsSync(bLib)){
+  // CI can require this optional gate with explicit, independently installed
+  // genuine solver paths. An explicit configuration failure is not a skip.
+  A.ok(!process.env.IRON_TEST_Z3_PRIMARY&&!process.env.IRON_TEST_Z3_SECONDARY,'Configured second genuine Z3 test runtime is missing.');
+  t.skip('two genuine Z3 runtimes unavailable');return;
+ }
  const [a,b]=[aLib,bLib].map(lib=>withEnv({IRON_Z3:lib},()=>V.verify(proof,{cacheDir})));
  for(const r of [a,b]){A.equal(r.status,'verified');A.equal(r.proofs[0].solver,'unsat');A.equal(r.proofs[0].cache,'miss');A.equal(r.proofs[0].compilerVersion,I.version);}
  A.notEqual(a.proofs[0].solverIdentitySha256,b.proofs[0].solverIdentitySha256);A.notEqual(a.proofs[0].key,b.proofs[0].key);

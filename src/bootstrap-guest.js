@@ -1,6 +1,7 @@
 'use strict';
 // Runtime byte transport only. Does not import, call or depend on stage-0.
-const crypto=require('node:crypto');
+const crypto=require('node:crypto'),fs=require('node:fs');
+const loadedSourceSha256=crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex');
 const MAX_SOURCE=65536;
 const OUTPUT=131072,MAX_OUTPUT=131072;
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
@@ -29,3 +30,5 @@ function compileWith(compilerBytes,source){
   return bytes;
 }
 module.exports={compileWith,validCompiler,sha};
+
+Object.defineProperty(module.exports,'loadedSourceSha256',{value:loadedSourceSha256});
